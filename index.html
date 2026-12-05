@@ -878,10 +878,12 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .project-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr)); gap: 12px; }
 .project-stats p { margin-top: 0; }
 .project-stats strong { display: block; margin-top: 3px; font-size: 21px; line-height: 1.2; }
+.project-stats .detail { margin-top: 6px; padding-inline: 0; min-height: 44px; text-align: left; }
 .project-add { justify-content: flex-end; }
 .project-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 .project-item-foot { margin-top: 12px; }
 .project-item-foot small { color: var(--muted); }
+.project-item[tabindex="-1"] { scroll-margin-block-start: 76px; }
 .content-tools,.content-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
 .content-tools { justify-content: space-between; }
 .content-filters { flex: 1 1 360px; }
@@ -897,6 +899,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .content-title small { display: block; color: var(--muted); }
 .content-title .project-note { margin-top: 4px; font-size: 12px; }
 .content-table small { display: block; color: var(--muted); }
+.content-kpi-link { padding: 0; min-height: 44px; color: var(--accent); font-weight: 650; text-align: left; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .content-table .content-mobile-meta,.content-note-fold,.content-quick { display: none; }
 .content-metric-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .content-metric-fields .field-note { grid-column: 1/-1; }
@@ -2005,13 +2008,14 @@ function meter(label,percent){
  const value=Math.round(Math.min(100,Math.max(0,percent)));
  return `<progress class="progress-label" value="${value}" max="100" aria-label="${esc(label)}"></progress><div class="progress-visual" aria-hidden="true"><span style="--target:${value}%"></span></div>`;
 }
-function projectSummary(p){
+function projectSummary(p,client){
  const hit=p.kpis.filter(k=>kpiResult(k).hit).length,published=p.content.filter(c=>c.status==='Terbit').length,done=p.tasks.filter(t=>t.status==='Selesai').length;
  const ratio=p.tasks.length?100*done/p.tasks.length:0;
+ const link=(label,tab)=>client?btn(label,'workspaceTab:'+tab,'detail'):'';
  return `<div class="project-stats" aria-label="Ringkasan progres">
-  <section class="panel"><p>KPI tercapai</p><strong>${hit} dari ${p.kpis.length}</strong></section>
-  <section class="panel"><p>Konten terbit</p><strong>${published} dari ${p.content.length}</strong></section>
-  <section class="panel"><p>Tugas selesai</p><strong>${done} dari ${p.tasks.length}</strong>${meter('Progres tugas',ratio)}</section>
+  <section class="panel"><p>KPI tercapai</p><strong>${hit} dari ${p.kpis.length}</strong>${link('Lihat KPI','kpis')}</section>
+  <section class="panel"><p>Konten terbit</p><strong>${published} dari ${p.content.length}</strong>${link('Lihat konten','content')}</section>
+  <section class="panel"><p>Tugas selesai</p><strong>${done} dari ${p.tasks.length}</strong>${meter('Progres tugas',ratio)}${link('Lihat tugas','tasks')}</section>
  </div><section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p></section>`;
 }
 function projectItems(p,kind,edit){
@@ -2024,9 +2028,11 @@ function projectItems(p,kind,edit){
  return `<div class="stack">${add?`<div class="actions project-add">${add}</div>`:''}${cards.join('')}</div>`;
 }
 function projectKpi(k,edit){
- const outcome=kpiResult(k),target=formatKpiTarget(k.type,k.target);
- return `<article class="panel project-item"><div class="row"><h3>${esc(k.title)}</h3><span class="pill">${outcome.status}</span></div>
- <p>${esc(k.type)}, ${showDate(k.due)}${k.source?', '+esc(k.source):''}</p>${facts([['Realisasi',formatKpiValue(k.type,k.actual)],['Target',target]])}
+ const outcome=kpiResult(k),spec=kpiSpecs[k.type];
+ const fields=[['Target',formatKpiTarget(k.type,k.target)],['Realisasi',formatKpiValue(k.type,k.actual)],['Jenis KPI',k.type],['Kategori KPI',spec?.category],['Tenggat',showDate(k.due)]];
+ if(k.source)fields.push(['Sumber data',k.source]);
+ return `<article class="panel project-item" id="workspace-kpi-${esc(k.id)}" tabindex="-1" aria-labelledby="kpi-title-${esc(k.id)}"><div class="row"><h3 id="kpi-title-${esc(k.id)}">${esc(k.title)}</h3><span class="pill">${outcome.status}</span></div>
+ ${facts(fields)}
  ${meter('Capaian '+k.title,outcome.percent)}${k.note?`<p class="project-note">${esc(k.note)}</p>`:''}
  <div class="row project-item-foot"><small>Diperbarui ${showDate(k.updated)}</small>${edit?btn('Perbarui KPI','workspaceItem:kpis/'+k.id):''}</div></article>`;
 }
@@ -2042,23 +2048,28 @@ function formatKpiTarget(type,value){
 function projectTask(t,edit){
  return `<article class="panel project-item"><div class="row"><h3>${esc(t.title)}</h3><span class="pill">${esc(t.status)}</span></div>
  <p>Tenggat ${showDate(t.due)}</p>${t.note?`<p class="project-note">${esc(t.note)}</p>`:''}
- ${edit?`<div class="actions">${btn('Edit tugas','workspaceItem:tasks/'+t.id)}</div>`:''}</article>`;
+ ${t.updated||edit?`<div class="row project-item-foot">${t.updated?`<small>Diperbarui ${showDate(t.updated)}</small>`:''}
+  ${edit?btn('Edit tugas','workspaceItem:tasks/'+t.id):''}</div>`:''}</article>`;
 }
 function contentKpiChoices(p){
  const linked=p.kpis.map(k=>({value:'project:'+k.id,label:k.title,detail:'KPI kerja sama, '+k.type}));
  const metrics=Object.entries(kpiSpecs).map(([name,spec])=>({value:'metric:'+name,label:name,detail:spec.category}));
  return [{value:'',label:'Belum ditentukan'},...linked,...metrics];
 }
-function contentKpiLabel(c,p){
- if(c.kpi?.startsWith('project:')){
-  const k=p.kpis.find(item=>item.id===c.kpi.slice(8));
-  return k?.title||'KPI kerja sama';
+function linkedContentKpi(p,selection){
+ return selection?.startsWith('project:')?p.kpis.find(k=>k.id===selection.slice(8)):null;
+}
+function contentKpiDisplay(c,p){
+ const linked=linkedContentKpi(p,c.kpi);
+ if(linked){
+  const label=role==='umkm'?`<button type="button" class="content-kpi-link" data-do="workspaceKpi:${esc(linked.id)}">${esc(linked.title)}</button>`:esc(linked.title);
+  return label+`<small>${esc(contentMetricType(p,c.kpi,c))}</small>`;
  }
- return c.kpi?.startsWith('metric:')?c.kpi.slice(7):'—';
+ return c.kpi?.startsWith('metric:')?esc(c.kpi.slice(7)):c.kpi?.startsWith('project:')?'KPI kerja sama':'—';
 }
 function contentMetricType(p,selection,previous){
  if(selection&&selection===previous?.kpi&&previous.tracking?.type)return previous.tracking.type;
- if(selection.startsWith('project:'))return p.kpis.find(k=>k.id===selection.slice(8))?.type||'';
+ if(selection.startsWith('project:'))return linkedContentKpi(p,selection)?.type||'';
  return selection.startsWith('metric:')?selection.slice(7):'';
 }
 function contentMeasurementCells(c){
@@ -2078,8 +2089,7 @@ function contentSheet(p,editable,add){
     ${c.pillar?`<small class="content-wide-meta">${esc(c.pillar)}</small>`:''}
     ${c.note?`<p class="project-note content-wide-meta">${esc(c.note)}</p><details class="content-note-fold"><summary>Catatan${icon('chevron-down')}</summary><p class="project-note">${esc(c.note)}</p></details>`:''}</td>
    <td role="cell" data-column="Jenis konten" class="content-wide-meta">${esc(c.format)}</td><td role="cell" data-column="Kanal" class="content-wide-meta">${esc(c.channel)}</td>
-   <td role="cell" data-column="Tanggal publikasi" class="content-wide-meta">${showDate(c.due)}</td><td role="cell" data-column="KPI" class="content-kpi"><div>${esc(contentKpiLabel(c,p))}
-    ${c.kpi?.startsWith('project:')?`<small>${esc(contentMetricType(p,c.kpi,c))}</small>`:''}</div></td>
+   <td role="cell" data-column="Tanggal publikasi" class="content-wide-meta">${showDate(c.due)}</td><td role="cell" data-column="KPI" class="content-kpi"><div>${contentKpiDisplay(c,p)}</div></td>
    ${contentMeasurementCells(c)}
    <td role="cell" data-column="Status" class="content-status"><span class="pill">${esc(c.status)}</span></td>
    ${editable?`<td role="cell" class="content-edit-cell"><button type="button" class="circle-btn content-edit" aria-label="Edit konten ${esc(c.title)}" data-do="workspaceItem:content/${esc(c.id)}">${icon('pencil')}</button>
@@ -2097,9 +2107,11 @@ function contentSheet(p,editable,add){
 function partnershipPage(){
  const a=me(),p=ownProject(workspaceId,a);
  if(!p)return projectList();
- const pending=p.status==='pending',editable=canUpdateWorkspace(p,a);
+ const pending=p.status==='pending',editable=canUpdateWorkspace(p,a),client=a.id===p.clientId;
+ const lastUpdate=client?[...p.kpis,...p.content,...p.tasks].reduce((latest,item)=>item.updated>latest?item.updated:latest,''):'';
  const head=`<div class="stack"><div class="actions">${btn('Kembali ke daftar','workspaceList')}</div><section class="panel"><div class="row"><h2>${esc(p.title)}</h2><span class="pill">${projectStatus[p.status]}</span></div>
- <p>${esc(projectPartner(p,a))}${p.confirmed?', mulai '+showDate(p.confirmed):''}${p.finished?', selesai '+showDate(p.finished):''}</p></section>`;
+ <p>${esc(projectPartner(p,a))}${p.confirmed?', mulai '+showDate(p.confirmed):''}${p.finished?', selesai '+showDate(p.finished):''}</p>
+ ${lastUpdate?`<p>Diperbarui ${showDate(lastUpdate)}</p>`:''}</section>`;
  if(pending){
   const outgoing=p.requestedBy===a.id;
   const choices=outgoing?btn('Tarik ajakan','projectDecision:'+p.id+'/withdraw'):
@@ -2109,7 +2121,7 @@ function partnershipPage(){
  if(!['active','done'].includes(p.status))return head+`<section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p></section></div>`;
  const tabs=`<div class="project-tabs" role="group" aria-label="Bagian ruang kerja">${Object.entries(projectTabs).map(([key,label])=>`<button type="button" data-do="workspaceTab:${key}" aria-pressed="${workspaceTab===key}">${label}</button>`).join('')}</div>`;
  const status=p.status==='active'&&a.type==='agency'&&!editable?'<p class="info">Aktifkan langganan dan verifikasi agensi agar bisa memperbarui ruang kerja.</p>':'';
- const body=workspaceTab==='summary'?projectSummary(p):projectItems(p,workspaceTab,editable);
+ const body=workspaceTab==='summary'?projectSummary(p,client):projectItems(p,workspaceTab,editable);
  const finish=workspaceTab==='summary'&&editable?`<div class="actions">${btn('Tandai selesai','projectDecision:'+p.id+'/finish')}</div>`:'';
  return head+tabs+status+body+finish+'</div>';
 }
@@ -2274,6 +2286,14 @@ function changeWorkspaceTab(tab){
  workspaceTab=tab;
  render();
  document.querySelector(`[data-do="workspaceTab:${tab}"]`)?.focus({preventScroll:true});
+}
+function goToWorkspaceKpi(id){
+ const p=ownProject(workspaceId);
+ if(!p?.kpis.some(k=>k.id===id))return;
+ changeWorkspaceTab('kpis');
+ const item=$('workspace-kpi-'+id);
+ item?.scrollIntoView({block:'nearest'});
+ item?.focus({preventScroll:true});
 }
 
 const paymentStatuses={pending:'Menunggu konfirmasi',paid:'Berhasil',failed:'Gagal',expired:'Kedaluwarsa',cancelled:'Dibatalkan'};
@@ -2804,6 +2824,7 @@ function pilotAction(name,arg){
  else if(name==='workspaceItem')workspaceItemForm(arg);
  else if(name==='contentNumbers')openContentNumbers(arg);
  else if(name==='workspaceTab')changeWorkspaceTab(arg);
+ else if(name==='workspaceKpi')goToWorkspaceKpi(arg);
  else if(name==='profileSettings')go('settings',0,phoneQuery.matches?'menu':'profile');
  else if(name==='settingsSection')go('settings',0,arg);
  else if(name==='reminderSettings'&&me()&&me().type!=='ops')reminderSettings();
