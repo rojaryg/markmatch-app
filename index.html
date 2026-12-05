@@ -897,6 +897,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .content-title small { display: block; color: var(--muted); }
 .content-title .project-note { margin-top: 4px; font-size: 12px; }
 .content-table small { display: block; color: var(--muted); }
+.content-table .content-mobile-meta,.content-note-fold,.content-quick { display: none; }
 .content-metric-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .content-metric-fields .field-note { grid-column: 1/-1; }
 .content-edit { width: 44px; height: 44px; }
@@ -912,9 +913,44 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .content-edit-cell { text-align: right; }
  .content-filters .field { max-width: none; }
 }
+@media (max-width: 720px) {
+ .content-tools { display: grid; gap: 8px; }
+ .content-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+ .content-tools>.primary { width: 100%; min-height: 44px; }
+ .content-filters .pick-trigger { min-height: 44px; min-width: 0; padding-inline: 10px; font-size: 14px; }
+ .content-table tr.content-row { position: relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; gap: 7px 8px; }
+ .content-table .content-title { grid-column: 1/-1; margin: 0; padding: 0; order: 0; }
+ .content-editable .content-title { padding-inline-end: 48px; }
+ .content-table .content-title strong { font-size: 16px; line-height: 1.3; }
+ .content-table .content-mobile-meta { display: block; margin-top: 3px; }
+ .content-table .content-wide-meta { display: none; }
+ .content-table td.content-status { grid-column: 1/-1; display: block; padding: 0; order: 1; }
+ .content-table td.content-status::before { display: none; }
+ .content-table td.content-kpi { grid-column: 1/-1; padding: 5px 0 0; border-top: 1px solid var(--line); order: 2; }
+ .content-table td.content-target,.content-table td.content-actual {
+  display: flex; flex-direction: column; gap: 2px; align-items: flex-start; min-width: 0;
+  padding: 8px 10px; border-radius: 12px; background: var(--layer); font-weight: 640;
+ }
+ .content-table td.content-target { order: 3; }
+ .content-table td.content-actual { order: 4; }
+ .content-table td.content-target::before,.content-table td.content-actual::before,.content-table .content-actual small { font-size: 12px; font-weight: 500; }
+ .content-row:not(.content-has-kpi) :is(.content-kpi,.content-target,.content-actual) { display: none; }
+ .content-table .content-edit-cell { display: contents; }
+ .content-table .content-edit { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; background: var(--layer); }
+ .content-quick { display: block; grid-column: 1/-1; order: 5; }
+ .content-quick button { width: 100%; min-height: 44px; }
+ .content-note-fold { display: block; }
+ .content-note-fold summary { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); cursor: pointer; list-style: none; }
+ .content-note-fold summary::-webkit-details-marker { display: none; }
+ .content-note-fold .icon { width: 15px; height: 15px; }
+ .content-note-fold[open] .icon { rotate: 180deg; }
+ #workspaceItemForm:has([name="itemKind"][value="content"])>.formgrid,#contentNumbersForm>.formgrid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; }
+ #workspaceItemForm:has([name="itemKind"][value="content"]) .formgrid .field,#contentNumbersForm .field { min-width: 0; }
+ #workspaceItemForm:has([name="itemKind"][value="content"]) .pick-trigger { min-width: 0; min-height: 44px; padding-inline: 10px; }
+ .content-quick-title { margin-bottom: 12px; font-weight: 650; }
+}
 @media (max-width: 480px) {
  .project-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
- .content-metric-fields { grid-template-columns: minmax(0,1fr); }
 }
 /* Pengaturan akun */
 .settings-layout { display: flex; align-items: flex-start; gap: clamp(16px,3vw,32px); max-width: 1050px; }
@@ -2028,23 +2064,26 @@ function contentMetricType(p,selection,previous){
 function contentMeasurementCells(c){
  const {type,target,actual}=c.tracking||{};
  const status=target!=null?kpiResult(c.tracking).status:'';
- return `<td role="cell" data-column="Target">${esc(formatKpiTarget(type,target))}</td>
-  <td role="cell" data-column="Realisasi"><div>${esc(formatKpiValue(type,actual))}${status?`<small>${status}</small>`:''}</div></td>`;
+ return `<td role="cell" data-column="Target" class="content-target">${esc(formatKpiTarget(type,target))}</td>
+  <td role="cell" data-column="Realisasi" class="content-actual"><div>${esc(formatKpiValue(type,actual))}${status?`<small>${status}</small>`:''}</div></td>`;
 }
 function contentSheet(p,editable,add){
  const byChannel=['Semua kanal',...contentChannels],byStatus=['Semua status',...contentStates];
  const entries=p.content.filter(c=>(!workspaceChannel||c.channel===workspaceChannel)&&(!workspaceContentStatus||c.status===workspaceContentStatus))
   .sort((a,b)=>a.due.localeCompare(b.due)||a.title.localeCompare(b.title,'id'));
  const columns=['Judul konten','Jenis konten','Kanal','Tanggal publikasi','KPI','Target','Realisasi','Status'];
- const rows=entries.map(c=>`<tr role="row">
-   <td role="cell" class="content-title"><strong>${esc(c.title)}</strong>${c.pillar?`<small>${esc(c.pillar)}</small>`:''}
-    ${c.note?`<p class="project-note">${esc(c.note)}</p>`:''}</td>
-   <td role="cell" data-column="Jenis konten">${esc(c.format)}</td><td role="cell" data-column="Kanal">${esc(c.channel)}</td>
-   <td role="cell" data-column="Tanggal publikasi">${showDate(c.due)}</td><td role="cell" data-column="KPI"><div>${esc(contentKpiLabel(c,p))}
+ const rows=entries.map(c=>`<tr role="row" class="content-row${c.kpi?' content-has-kpi':''}${editable?' content-editable':''}">
+   <td role="cell" class="content-title"><strong>${esc(c.title)}</strong>
+    <small class="content-mobile-meta">${esc(c.channel)}, ${esc(c.format)}, ${showDate(c.due)}${c.pillar?', '+esc(c.pillar):''}</small>
+    ${c.pillar?`<small class="content-wide-meta">${esc(c.pillar)}</small>`:''}
+    ${c.note?`<p class="project-note content-wide-meta">${esc(c.note)}</p><details class="content-note-fold"><summary>Catatan${icon('chevron-down')}</summary><p class="project-note">${esc(c.note)}</p></details>`:''}</td>
+   <td role="cell" data-column="Jenis konten" class="content-wide-meta">${esc(c.format)}</td><td role="cell" data-column="Kanal" class="content-wide-meta">${esc(c.channel)}</td>
+   <td role="cell" data-column="Tanggal publikasi" class="content-wide-meta">${showDate(c.due)}</td><td role="cell" data-column="KPI" class="content-kpi"><div>${esc(contentKpiLabel(c,p))}
     ${c.kpi?.startsWith('project:')?`<small>${esc(contentMetricType(p,c.kpi,c))}</small>`:''}</div></td>
    ${contentMeasurementCells(c)}
-   <td role="cell" data-column="Status"><span class="pill">${esc(c.status)}</span></td>
-   ${editable?`<td role="cell" class="content-edit-cell"><button type="button" class="circle-btn content-edit" aria-label="Edit konten ${esc(c.title)}" data-do="workspaceItem:content/${esc(c.id)}">${icon('pencil')}</button></td>`:''}
+   <td role="cell" data-column="Status" class="content-status"><span class="pill">${esc(c.status)}</span></td>
+   ${editable?`<td role="cell" class="content-edit-cell"><button type="button" class="circle-btn content-edit" aria-label="Edit konten ${esc(c.title)}" data-do="workspaceItem:content/${esc(c.id)}">${icon('pencil')}</button>
+    ${c.kpi?`<div class="content-quick">${btn('Catat angka','contentNumbers:'+c.id)}</div>`:''}</td>`:''}
   </tr>`).join('');
  const emptyRow=`<tr role="row"><td role="cell" colspan="${columns.length+Number(editable)}"><p>${p.content.length?'Belum ada konten yang sesuai dengan filter ini.':'Belum ada rencana konten.'}</p></td></tr>`;
  const filters=p.content.length?`<div class="content-filters">${choose('Kanal','contentFilterChannel',byChannel,workspaceChannel||byChannel[0])}
@@ -2103,8 +2142,7 @@ function workspaceItemForm(spec){
    hiddenField('contentMetricType','')+
    `<div id="contentMeasurements" class="wide content-metric-fields" hidden>
     <p id="contentMetricGuide" class="field-note" role="status"></p>
-    ${input('Target konten (opsional)','contentTarget','','number','step="any" disabled')}
-    ${input('Realisasi konten (opsional)','contentActual','','number','step="any" placeholder="Belum diukur" disabled')}
+    ${contentNumberFields(null,true)}
    </div>`;
  }else{
   detail=date+choose('Status tugas','itemStatus',taskStates,item.status);
@@ -2159,6 +2197,42 @@ function readKpiNumbers(spec,targetValue,actualValue,targetRequired){
  }
  return {target,actual};
 }
+function contentNumberFields(tracking,disabled=false){
+ const shared='step="any" inputmode="decimal"'+(disabled?' disabled':'');
+ return input('Target','contentTarget',tracking?.target,'number',shared+' placeholder="Opsional"')+
+  input('Realisasi','contentActual',tracking?.actual,'number',shared+' placeholder="Belum diukur"');
+}
+function trackingForContent(p,item,kpi,val){
+ const type=contentMetricType(p,kpi,item);
+ if(type!==val('contentMetricType'))throw Error('Jenis KPI sudah berubah. Buka ulang formulir konten.');
+ const spec=Object.hasOwn(kpiSpecs,type)?kpiSpecs[type]:null;
+ if(!spec)return null;
+ const numbers=readKpiNumbers(spec,val('contentTarget'),val('contentActual'),false);
+ return numbers.target!==null||numbers.actual!==null?{type,...numbers}:null;
+}
+function openContentNumbers(id){
+ db=loadDB();
+ const p=ownProject(workspaceId),item=p?.content.find(c=>c.id===id);
+ if(!canUpdateWorkspace(p,me())||!item?.kpi)return;
+ const type=contentMetricType(p,item.kpi,item);
+ if(!Object.hasOwn(kpiSpecs,type))return;
+ const spec=kpiSpecs[type];
+ const fields=hiddenField('projectId',p.id)+hiddenField('itemId',id)+hiddenField('itemVersion',item.version||'')+hiddenField('contentMetricType',type)+
+  `<p id="quickMetricGuide" class="field-note wide">${esc(type)}, satuan ${esc(spec.unit)}. Target ${spec.lower?'maksimum':'minimum'}.</p>`+contentNumberFields(item.tracking);
+ modal('Catat angka',`<p class="form-note content-quick-title">${esc(item.title)}</p>`+form('contentNumbersForm',fields,'Simpan angka','close'));
+ setKpiBounds(spec,$('contentTarget'),$('contentActual'),'quickMetricGuide');
+}
+function updateContentNumbers(a,val){
+ const p=ownProject(val('projectId'),a),id=val('itemId'),item=p?.content.find(c=>c.id===id);
+ if(!canUpdateWorkspace(p,a)||!item?.kpi)throw Error('Angka hanya bisa diperbarui oleh agensi pada kerja sama aktif.');
+ if((item.version||'')!==val('itemVersion'))throw Error('Konten sudah berubah. Buka kembali formulir.');
+ item.tracking=trackingForContent(p,item,item.kpi,val);
+ item.updated=today();
+ item.version=uid();
+ return {msg:'Angka konten tersimpan.',after:()=>requestAnimationFrame(()=>{
+  document.querySelector(`[data-do="contentNumbers:${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+ })};
+}
 function updateWorkspaceItem(a,val){
  const p=ownProject(val('projectId'),a),kind=val('itemKind'),id=val('itemId');
  if(!canUpdateWorkspace(p,a)||!['kpis','content','tasks'].includes(kind))throw Error('Perubahan hanya tersedia untuk agensi pada kerja sama aktif.');
@@ -2181,11 +2255,7 @@ function updateWorkspaceItem(a,val){
    if(!contentChannels.includes(channel)||!contentFormats.includes(format)||!contentKpiChoices(p).some(option=>option.value===kpi)||(pillar&&!contentPillars.includes(pillar))){
     throw Error('Periksa kanal, jenis, KPI, dan pilar konten.');
    }
-   const type=contentMetricType(p,kpi,old);
-   if(type!==val('contentMetricType'))throw Error('Jenis KPI sudah berubah. Buka ulang formulir konten.');
-   const spec=Object.hasOwn(kpiSpecs,type)?kpiSpecs[type]:null;
-   const numbers=spec?readKpiNumbers(spec,val('contentTarget'),val('contentActual'),false):null;
-   const tracking=numbers&&(numbers.target!==null||numbers.actual!==null)?{type,...numbers}:null;
+   const tracking=trackingForContent(p,old,kpi,val);
    Object.assign(patch,{channel,format,kpi,pillar,tracking});
   }
  }
@@ -2732,6 +2802,7 @@ function pilotAction(name,arg){
  else if(name==='workspace')showWorkspace(arg);
  else if(name==='workspaceList')showWorkspace(null);
  else if(name==='workspaceItem')workspaceItemForm(arg);
+ else if(name==='contentNumbers')openContentNumbers(arg);
  else if(name==='workspaceTab')changeWorkspaceTab(arg);
  else if(name==='profileSettings')go('settings',0,phoneQuery.matches?'menu':'profile');
  else if(name==='settingsSection')go('settings',0,arg);
@@ -2848,7 +2919,7 @@ document.addEventListener('change',e=>{
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
 
-const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','projectInviteForm','projectDecisionForm','workspaceItemForm'];
+const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm'];
 function withDB(callback){
  const run=()=>{db=loadDB();return callback()};
  return navigator.locks?navigator.locks.request(dbKey,run):Promise.resolve().then(run);
@@ -2871,6 +2942,7 @@ function updatePilotForm(el,fd){
   case 'projectInviteForm':return createProject(a,val);
   case 'projectDecisionForm':return updateProjectDecision(a,val);
   case 'workspaceItemForm':return updateWorkspaceItem(a,val);
+  case 'contentNumbersForm':return updateContentNumbers(a,val);
   case 'reviewForm':return decideVerification(a,val);
   case 'invoiceForm':return createInvoice(a,val);
   case 'invoiceDecision':return resolveInvoice(a,val);
