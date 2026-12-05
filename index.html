@@ -882,15 +882,35 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .project-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 .project-item-foot { margin-top: 12px; }
 .project-item-foot small { color: var(--muted); }
-.project-calendar { width: min(100%,520px); }
-.project-calendar .calendar-grid { grid-template-columns: repeat(7,minmax(0,1fr)); }
-.project-calendar .calendar-head { margin-bottom: 10px; }
-.project-calendar .project-day { height: auto; min-height: 36px; min-width: 0; padding: 2px; }
-.project-calendar .project-day small { font-size: 9px; line-height: 1; }
-.project-calendar-actions .actions { margin-top: 0; }
+.content-tools,.content-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.content-tools { justify-content: space-between; }
+.content-filters { flex: 1 1 360px; }
+.content-filters .field { flex: 1 1 140px; max-width: 260px; }
+.content-sheet { border: 1px solid var(--line); border-radius: 17px; }
+.content-table { width: 100%; table-layout: fixed; border-spacing: 0; text-align: left; }
+.content-table th,.content-table td { padding: 12px 10px; vertical-align: top; overflow-wrap: anywhere; }
+.content-table th { background: var(--layer); font-weight: 675; }
+.content-table th:first-child { width: 25%; border-start-start-radius: 16px; }
+.content-table th:last-child { border-start-end-radius: 16px; }
+.content-table th:nth-child(7) { width: 66px; }
+.content-table td { border-top: 1px solid var(--line); }
+.content-title small { display: block; color: var(--muted); }
+.content-title .project-note { margin-top: 4px; font-size: 12px; }
+.content-edit { width: 44px; height: 44px; }
+@media (max-width: 940px) {
+ .content-table,.content-table tbody,.content-table tr { display: block; }
+ .content-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+ .content-table tr { padding: 12px 14px; }
+ .content-table tr+tr { border-top: 1px solid var(--line); }
+ .content-table td { display: block; border: 0; padding: 4px 0; }
+ .content-table td[data-column] { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; justify-items: start; }
+ .content-table td[data-column]::before { content: attr(data-column); color: var(--muted); }
+ .content-table .content-title { margin-bottom: 6px; }
+ .content-edit-cell { text-align: right; }
+ .content-filters .field { max-width: none; }
+}
 @media (max-width: 480px) {
  .project-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
- .project-calendar .calendar-grid { gap: 2px; }
 }
 /* Pengaturan akun */
 .settings-layout { display: flex; align-items: flex-start; gap: clamp(16px,3vw,32px); max-width: 1050px; }
@@ -1759,16 +1779,86 @@ async function showContact(target,id){
 // Ruang kerja hanya terlihat oleh kedua akun yang tercatat dalam kerja sama.
 const projectStatus={pending:'Menunggu konfirmasi',active:'Aktif',declined:'Ditolak',withdrawn:'Ditarik',done:'Selesai'};
 const projectTabs={summary:'Ringkasan',kpis:'KPI',content:'Kalender konten',tasks:'Tugas'};
-const kpiUnits={
- 'Jangkauan':'akun','Impresi':'tayangan','Interaksi':'interaksi','Pengikut baru':'pengikut',
- 'Klik tautan':'klik','Prospek':'prospek','Konversi':'konversi','Penjualan':'pesanan',
- 'Pendapatan':'Rp','Tingkat interaksi':'%','Tingkat konversi':'%'
+const kpiGroups={
+ 'Media sosial':[
+  ['Jangkauan','akun','Akun unik yang melihat konten pada periode yang dipilih.'],
+  ['Impresi','tayangan','Jumlah penayangan konten, termasuk penayangan berulang.'],
+  ['Tayangan video','tayangan','Jumlah video ditonton menurut definisi kanal.'],
+  ['Durasi tonton rata-rata','detik','Waktu tonton rata-rata per tayangan video.'],
+  ['Tingkat tonton sampai selesai','%','Persentase tayangan video yang mencapai akhir.'],
+  ['Interaksi','interaksi','Jumlah tindakan seperti suka, komentar, bagikan, dan simpan.'],
+  ['Suka','tindakan','Jumlah suka pada konten.'],
+  ['Komentar','komentar','Jumlah komentar pada konten.'],
+  ['Dibagikan','tindakan','Jumlah konten dibagikan ke orang lain.'],
+  ['Disimpan','tindakan','Jumlah konten disimpan oleh audiens.'],
+  ['Tingkat interaksi','%','Akun yang berinteraksi dibagi akun yang dijangkau.'],
+  ['Pengikut baru','pengikut','Jumlah akun yang mulai mengikuti selama periode tersebut.'],
+  ['Kunjungan profil','kunjungan','Jumlah kunjungan ke profil.'],
+  ['Klik tautan','klik','Jumlah klik tautan dari profil atau konten.']
+ ],
+ 'Produksi konten':[
+  ['Konten terbit','konten','Jumlah konten yang sudah diterbitkan.'],
+  ['Publikasi tepat waktu','%','Persentase konten yang terbit sesuai jadwal.']
+ ],
+ 'Iklan berbayar':[
+  ['Belanja iklan','Rp','Total biaya yang dibelanjakan. Target berfungsi sebagai batas.','lower'],
+  ['Klik iklan','klik','Jumlah klik iklan yang tercatat pada platform iklan.'],
+  ['Rasio klik iklan (CTR)','%','Klik iklan dibagi impresi iklan.'],
+  ['Biaya per klik (CPC)','Rp','Belanja iklan dibagi jumlah klik.','lower'],
+  ['Biaya per seribu impresi (CPM)','Rp','Belanja iklan dibagi impresi, lalu dikalikan seribu.','lower'],
+  ['Konversi iklan','konversi','Konversi yang diatribusikan ke iklan sesuai pengaturan platform.'],
+  ['Biaya per konversi (CPA)','Rp','Belanja iklan dibagi jumlah konversi yang diatribusikan.','lower'],
+  ['Biaya per prospek (CPL)','Rp','Belanja iklan dibagi jumlah prospek yang diatribusikan.','lower'],
+  ['Imbal hasil iklan (ROAS)','×','Nilai konversi yang diatribusikan dibagi belanja iklan. Masukkan 3 untuk 3×.']
+ ],
+ 'Website dan SEO':[
+  ['Sesi website','sesi','Jumlah sesi yang tercatat di website.'],
+  ['Sesi dari pencarian organik','sesi','Jumlah sesi website yang berasal dari pencarian tanpa iklan.'],
+  ['Impresi pencarian','tayangan','Jumlah penayangan tautan situs di hasil pencarian.'],
+  ['Klik organik','klik','Klik dari hasil pencarian organik ke website.'],
+  ['Rasio klik organik (CTR)','%','Klik organik dibagi impresi pencarian.'],
+  ['Posisi rata-rata pencarian','posisi','Posisi rata-rata hasil teratas dari situs pada impresi yang diukur. Posisi 1 terbaik.','lower'],
+  ['Tingkat interaksi website','%','Sesi yang memenuhi kriteria interaksi dibagi seluruh sesi.'],
+  ['Tingkat konversi','%','Persentase sesi yang menghasilkan aksi sasaran.']
+ ],
+ 'Prospek dan penjualan':[
+  ['Prospek','prospek','Jumlah calon pelanggan yang tercatat.'],
+  ['Prospek berkualitas','prospek','Calon pelanggan yang memenuhi syarat yang disepakati tim.'],
+  ['Konversi','konversi','Jumlah aksi sasaran, seperti pendaftaran atau permintaan penawaran.'],
+  ['Penjualan','pesanan','Jumlah pesanan pada periode yang dipilih.'],
+  ['Pendapatan','Rp','Total pendapatan pada sumber yang dipilih selama periode pengukuran.']
+ ],
+ 'Toko online':[
+  ['Tambah ke keranjang','kejadian','Jumlah aksi tambah ke keranjang. Gunakan hitungan aksi dari sumber data yang sama.'],
+  ['Mulai checkout','kejadian','Jumlah aksi memulai checkout.'],
+  ['Nilai pesanan rata-rata (AOV)','Rp','Pendapatan pesanan dibagi jumlah pesanan.'],
+  ['Tingkat pembelian ulang','%','Persentase pelanggan yang kembali membeli dalam periode yang ditetapkan.']
+ ],
+ 'Email dan WhatsApp':[
+  ['Tingkat buka email','%','Persentase email terkirim yang tercatat dibuka. Angkanya dapat dipengaruhi pemindaian otomatis.'],
+  ['Tingkat klik email','%','Persentase email terkirim dengan setidaknya satu klik terukur.'],
+  ['Tingkat berhenti berlangganan','%','Persentase penerima email yang berhenti berlangganan.','lower'],
+  ['Tingkat email gagal terkirim','%','Email gagal terkirim dibagi jumlah email yang dikirim.','lower'],
+  ['Percakapan WhatsApp baru','percakapan','Jumlah percakapan baru yang dicatat tim untuk kampanye.']
+ ]
 };
+const kpiSpecs=Object.fromEntries(Object.entries(kpiGroups).flatMap(([category,entries])=>
+ entries.map(([name,unit,detail,direction])=>[name,{category,unit,detail,lower:direction==='lower',min:unit==='posisi'?1:0,max:unit==='%'?100:1e12}])));
+const kpiChoices=category=>kpiGroups[category].map(([name,,detail])=>({value:name,label:name,detail}));
+
+function kpiResult(k){
+ const spec=kpiSpecs[k.type];
+ if(k.actual==null)return {hit:false,percent:0,status:'Belum diukur'};
+ const hit=spec?.lower?k.actual<=k.target:k.actual>=k.target;
+ const percent=hit?100:100*(spec?.lower?k.target/k.actual:k.actual/k.target);
+ return {hit,percent,status:hit?'Tercapai':'Belum tercapai'};
+}
 const taskStates=['Belum mulai','Dikerjakan','Selesai'];
-const contentStates=['Direncanakan','Dikerjakan','Terjadwal','Terbit'];
-const contentFormats=['Foto','Karosel','Video pendek','Video panjang','Cerita','Artikel','Email','Lainnya'];
-const contentChannels=channels.filter(channel=>channel!==noChannel);
-let workspaceId=null,workspaceTab='summary',workspaceMonth='',workspaceDay='';
+const contentStates=['Direncanakan','Dikerjakan','Siap ditinjau','Perlu revisi','Terjadwal','Terbit'];
+const contentFormats=['Foto','Karosel','Video pendek','Video panjang','Cerita','Siaran langsung','Artikel','Email','Infografis','Lainnya'];
+const contentPillars=['Edukasi','Promosi','Hiburan','Komunitas','Testimoni','Di balik layar','Informasi'];
+const contentChannels=[...channels.filter(channel=>channel!==noChannel),'LinkedIn','Email'];
+let workspaceId=null,workspaceTab='summary',workspaceChannel='',workspaceContentStatus='';
 const projectRows=()=>db.projects||[];
 const participant=(p,a)=>!!p&&!!a&&(p.clientId===a.id||p.agencyId===a.id);
 const ownProjects=a=>projectRows().filter(p=>participant(p,a));
@@ -1776,7 +1866,6 @@ const ownProject=(id,a=me())=>ownProjects(a).find(p=>p.id===id);
 const pendingFor=a=>ownProjects(a).filter(p=>p.status==='pending'&&p.requestedBy!==a.id).length;
 const canUpdateWorkspace=(p,a)=>p?.status==='active'&&p.agencyId===a?.id&&canEditAgency(a);
 const projectPartner=(p,a)=>a.id===p.clientId?p.agencyName:p.clientName;
-const monthStart=day=>day.slice(0,7)+'-01';
 
 function eligiblePartnership(actor,partnerId){
  if(!['umkm','agency'].includes(actor?.type))return null;
@@ -1864,7 +1953,7 @@ function projectList(){
 }
 function setWorkspace(id){
  workspaceId=ownProject(id)?.id||null;
- workspaceTab='summary';workspaceMonth=monthStart(today());workspaceDay='';
+ workspaceTab='summary';workspaceChannel='';workspaceContentStatus='';
 }
 function showWorkspace(id){
  if(id&&!ownProject(id))return;
@@ -1877,7 +1966,7 @@ function meter(label,percent){
  return `<progress class="progress-label" value="${value}" max="100" aria-label="${esc(label)}"></progress><div class="progress-visual" aria-hidden="true"><span style="--target:${value}%"></span></div>`;
 }
 function projectSummary(p){
- const hit=p.kpis.filter(k=>k.actual>=k.target).length,published=p.content.filter(c=>c.status==='Terbit').length,done=p.tasks.filter(t=>t.status==='Selesai').length;
+ const hit=p.kpis.filter(k=>kpiResult(k).hit).length,published=p.content.filter(c=>c.status==='Terbit').length,done=p.tasks.filter(t=>t.status==='Selesai').length;
  const ratio=p.tasks.length?100*done/p.tasks.length:0;
  return `<div class="project-stats" aria-label="Ringkasan progres">
   <section class="panel"><p>KPI tercapai</p><strong>${hit} dari ${p.kpis.length}</strong></section>
@@ -1888,17 +1977,19 @@ function projectSummary(p){
 function projectItems(p,kind,edit){
  const label={kpis:'KPI',content:'konten',tasks:'tugas'}[kind];
  const add=edit?btn('Tambah '+label,'workspaceItem:'+kind,'primary'):'';
- if(kind==='content')return projectCalendar(p,edit,add);
+ if(kind==='content')return contentSheet(p,edit,add);
  const items=p[kind];
  if(!items.length)return empty('Belum ada '+label,edit?'Tambahkan '+label+' pertama untuk kerja sama ini.':'Agensi belum menambahkan '+label+'.',add);
  const cards=items.map(item=>kind==='kpis'?projectKpi(item,edit):projectTask(item,edit));
  return `<div class="stack">${add?`<div class="actions project-add">${add}</div>`:''}${cards.join('')}</div>`;
 }
 function projectKpi(k,edit){
- const unit=kpiUnits[k.type],fmt=value=>unit==='Rp'?money(value):projectNumber(value)+(unit==='%'?'%':' '+unit);
- return `<article class="panel project-item"><div class="row"><h3>${esc(k.title)}</h3><span class="pill">${k.actual>=k.target?'Tercapai':'Belum tercapai'}</span></div>
- <p>${esc(k.type)}, target ${showDate(k.due)}</p>${facts([['Realisasi',fmt(k.actual)],['Target',fmt(k.target)]])}
- ${meter('Capaian '+k.title,100*k.actual/k.target)}${k.note?`<p class="project-note">${esc(k.note)}</p>`:''}
+ const spec=kpiSpecs[k.type],outcome=kpiResult(k),unit=spec?.unit||'';
+ const fmt=value=>value==null?'—':unit==='Rp'?money(value):projectNumber(value)+(['%','×'].includes(unit)?unit:' '+unit);
+ const target=(spec?.lower?'Maks. ':'')+fmt(k.target);
+ return `<article class="panel project-item"><div class="row"><h3>${esc(k.title)}</h3><span class="pill">${outcome.status}</span></div>
+ <p>${esc(k.type)}, ${showDate(k.due)}${k.source?', '+esc(k.source):''}</p>${facts([['Realisasi',fmt(k.actual)],['Target',target]])}
+ ${meter('Capaian '+k.title,outcome.percent)}${k.note?`<p class="project-note">${esc(k.note)}</p>`:''}
  <div class="row project-item-foot"><small>Diperbarui ${showDate(k.updated)}</small>${edit?btn('Perbarui KPI','workspaceItem:kpis/'+k.id):''}</div></article>`;
 }
 function projectTask(t,edit){
@@ -1906,23 +1997,38 @@ function projectTask(t,edit){
  <p>Tenggat ${showDate(t.due)}</p>${t.note?`<p class="project-note">${esc(t.note)}</p>`:''}
  ${edit?`<div class="actions">${btn('Edit tugas','workspaceItem:tasks/'+t.id)}</div>`:''}</article>`;
 }
-function projectCalendar(p,edit,add){
- const month=workspaceMonth||monthStart(today()),offset=(new Date(month+'T00:00:00Z').getUTCDay()+6)%7;
- const monthEntries=p.content.filter(c=>c.due.slice(0,7)===month.slice(0,7)).sort((a,b)=>a.due.localeCompare(b.due));
- const counts=new Map();
- for(const entry of monthEntries)counts.set(entry.due,(counts.get(entry.due)||0)+1);
- const days=calendarDays(month).map(day=>{
-  const qty=counts.get(day)||0;
-  return `<button type="button" class="day-button project-day" data-do="workspaceDay:${day}" aria-pressed="${workspaceDay===day}" aria-label="${showDate(day)}, ${qty} konten"${day===today()?' aria-current="date"':''}><span>${Number(day.slice(-2))}</span>${qty?`<small aria-hidden="true">${qty}</small>`:''}</button>`;
- }).join('');
- const shown=workspaceDay?monthEntries.filter(c=>c.due===workspaceDay):monthEntries;
- return `<div class="stack"><section class="panel project-calendar">
- <div class="calendar-head"><button type="button" class="circle-btn" data-do="workspaceMonth:-1" aria-label="Bulan sebelumnya">${icon('chevron-left')}</button><strong>${monthName.format(Date.parse(month))}</strong><button type="button" class="circle-btn" data-do="workspaceMonth:1" aria-label="Bulan berikutnya">${icon('chevron-right')}</button></div>
- <div class="calendar-grid">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(weekday=>`<span>${weekday}</span>`).join('')}${'<span aria-hidden="true"></span>'.repeat(offset)}${days}</div></section>
- <div class="row project-calendar-actions"><h3>${workspaceDay?showDate(workspaceDay):'Agenda bulan ini'}</h3><div class="actions">${workspaceDay?btn('Lihat sebulan','workspaceClearDay'):''}${add}</div></div>
- ${shown.length?shown.map(c=>`<article class="panel project-item"><div class="row"><h3>${esc(c.title)}</h3><span class="pill">${esc(c.status)}</span></div>
- <p>${showDate(c.due)}, ${esc(c.channel)}, ${esc(c.format)}</p>${c.note?`<p class="project-note">${esc(c.note)}</p>`:''}
- ${edit?`<div class="actions">${btn('Edit konten','workspaceItem:content/'+c.id)}</div>`:''}</article>`).join(''):'<p class="info">Belum ada konten untuk periode ini.</p>'}</div>`;
+function contentKpiChoices(p){
+ const linked=p.kpis.map(k=>({value:'project:'+k.id,label:k.title,detail:'KPI kerja sama, '+k.type}));
+ const metrics=Object.entries(kpiSpecs).map(([name,spec])=>({value:'metric:'+name,label:name,detail:spec.category}));
+ return [{value:'',label:'Belum ditentukan'},...linked,...metrics];
+}
+function contentKpiLabel(c,p){
+ if(c.kpi?.startsWith('project:')){
+  const k=p.kpis.find(item=>item.id===c.kpi.slice(8));
+  return k?.title||'KPI kerja sama';
+ }
+ return c.kpi?.startsWith('metric:')?c.kpi.slice(7):'—';
+}
+function contentSheet(p,editable,add){
+ const byChannel=['Semua kanal',...contentChannels],byStatus=['Semua status',...contentStates];
+ const entries=p.content.filter(c=>(!workspaceChannel||c.channel===workspaceChannel)&&(!workspaceContentStatus||c.status===workspaceContentStatus))
+  .sort((a,b)=>a.due.localeCompare(b.due)||a.title.localeCompare(b.title,'id'));
+ const columns=['Judul konten','Jenis konten','Kanal','Tanggal publikasi','KPI','Status'];
+ const rows=entries.map(c=>`<tr role="row">
+   <td role="cell" class="content-title"><strong>${esc(c.title)}</strong>${c.pillar?`<small>${esc(c.pillar)}</small>`:''}
+    ${c.note?`<p class="project-note">${esc(c.note)}</p>`:''}</td>
+   <td role="cell" data-column="Jenis konten">${esc(c.format)}</td><td role="cell" data-column="Kanal">${esc(c.channel)}</td>
+   <td role="cell" data-column="Tanggal publikasi">${showDate(c.due)}</td><td role="cell" data-column="KPI">${esc(contentKpiLabel(c,p))}</td>
+   <td role="cell" data-column="Status"><span class="pill">${esc(c.status)}</span></td>
+   ${editable?`<td role="cell" class="content-edit-cell"><button type="button" class="circle-btn content-edit" aria-label="Edit konten ${esc(c.title)}" data-do="workspaceItem:content/${esc(c.id)}">${icon('pencil')}</button></td>`:''}
+  </tr>`).join('');
+ const emptyRow=`<tr role="row"><td role="cell" colspan="${editable?7:6}"><p>${p.content.length?'Belum ada konten yang sesuai dengan filter ini.':'Belum ada rencana konten.'}</p></td></tr>`;
+ const filters=p.content.length?`<div class="content-filters">${choose('Kanal','contentFilterChannel',byChannel,workspaceChannel||byChannel[0])}
+  ${choose('Status','contentFilterStatus',byStatus,workspaceContentStatus||byStatus[0])}</div>`:'';
+ return `<div class="stack">${filters||add?`<div class="content-tools">${filters}${add}</div>`:''}
+  <div class="content-sheet"><table role="table" class="content-table" aria-label="Rencana konten">
+   <thead role="rowgroup"><tr role="row">${columns.map(label=>`<th role="columnheader" scope="col">${label}</th>`).join('')}${editable?'<th role="columnheader" scope="col">Aksi</th>':''}</tr></thead>
+   <tbody role="rowgroup">${rows||emptyRow}</tbody></table></div></div>`;
 }
 
 function partnershipPage(){
@@ -1953,23 +2059,43 @@ function workspaceItemForm(spec){
  const old=id?p[kind].find(item=>item.id===id):null;
  if(id&&!old)return;
  const label={kpis:'KPI',content:'konten',tasks:'tugas'}[kind];
- const item=old||{id:uid(),due:kind==='content'?(workspaceDay||today()):plusDay(today(),7),target:1,actual:0};
+ const item=old||{id:uid(),due:kind==='content'?today():plusDay(today(),7)};
  const fields=hiddenField('projectId',p.id)+hiddenField('itemId',item.id)+hiddenField('itemVersion',item.version||'')+hiddenField('itemKind',kind)
   +input(kind==='content'?'Judul konten':'Nama '+label,'itemTitle',item.title,'text','required maxlength="100"',true);
  const date=dateField(kind==='content'?'Tanggal publikasi':'Tenggat','itemDate',item.due);
  let detail;
  if(kind==='kpis'){
-  detail=choose('Jenis KPI','metricType',Object.keys(kpiUnits),item.type)+date+
-   input('Target','metricTarget',item.target,'number','required min="0.01" max="1000000000000" step="any"')+
-   input('Realisasi','metricActual',item.actual,'number','required min="0" max="1000000000000" step="any"');
+  const category=kpiSpecs[item.type]?.category||Object.keys(kpiGroups)[0];
+  detail=choose('Kategori KPI','metricCategory',Object.keys(kpiGroups),category)+pickField('Jenis KPI','metricType',kpiChoices(category),item.type)+
+   '<p id="metricGuide" class="field-note wide" role="status"></p>'+date+
+   input('Sumber data (opsional)','metricSource',item.source,'text','maxlength="100" placeholder="Contoh: Instagram Insights"')+
+   input('Target','metricTarget',item.target,'number','required step="any"')+
+   input('Realisasi (opsional)','metricActual',item.actual,'number','step="any" placeholder="Belum diukur"');
  }else if(kind==='content'){
-  detail=date+choose('Kanal','contentChannel',contentChannels,item.channel)+choose('Format','contentFormat',contentFormats,item.format)+
-   choose('Status konten','itemStatus',contentStates,item.status);
+  detail=choose('Jenis konten','contentFormat',contentFormats,item.format)+choose('Kanal','contentChannel',contentChannels,item.channel)+date+
+   choose('Status konten','itemStatus',contentStates,item.status)+
+   pickField('KPI terkait','contentKpi',contentKpiChoices(p),item.kpi)+
+   pickField('Pilar konten','contentPillar',[{value:'',label:'Belum ditentukan'},...contentPillars.map(label=>({value:label,label}))],item.pillar);
  }else{
   detail=date+choose('Status tugas','itemStatus',taskStates,item.status);
  }
  const notes=field('Catatan (opsional)','itemNote',`<textarea id="itemNote" name="itemNote" maxlength="1200">${esc(item.note)}</textarea>`,true);
  modal((old?'Edit ':'Tambah ')+label,form('workspaceItemForm',fields+detail+notes,'Simpan '+label,'close'));
+ if(kind==='kpis'){
+  guideKpiInput();
+  $('metricCategory').addEventListener('change',()=>{replaceChoices($('metricType'),kpiChoices($('metricCategory').value));guideKpiInput()});
+  $('metricType').addEventListener('change',guideKpiInput);
+ }
+}
+function guideKpiInput(){
+ const spec=kpiSpecs[$('metricType').value];
+ const target=$('metricTarget'),actual=$('metricActual');
+ $('metricGuide').textContent=spec.detail+' Satuan '+spec.unit+'. Target '+(spec.lower?'maksimum.':'minimum.');
+ target.min=spec.lower?spec.min:Math.max(spec.min,0.01);
+ actual.min=spec.min;
+ target.max=actual.max=spec.max;
+ target.setAttribute('aria-describedby','metricGuide');
+ actual.setAttribute('aria-describedby','metricGuide');
 }
 function updateWorkspaceItem(a,val){
  const p=ownProject(val('projectId'),a),kind=val('itemKind'),id=val('itemId');
@@ -1980,41 +2106,40 @@ function updateWorkspaceItem(a,val){
  if(!title||!dateAvailable(due,{dataset:{}}))throw Error('Isi judul dan tanggal yang valid.');
  const patch={id,title,due,note,updated:today(),version:uid()};
  if(kind==='kpis'){
-  const type=val('metricType'),target=Number(val('metricTarget')),actual=Number(val('metricActual'));
-  if(!Object.hasOwn(kpiUnits,type)||!val('metricActual')||!Number.isFinite(target)||!Number.isFinite(actual)||target<=0||actual<0||target>1e12||actual>1e12){
-   throw Error('Isi jenis KPI, target lebih besar dari nol, dan realisasi yang valid.');
+  const type=val('metricType'),spec=kpiSpecs[type],target=Number(val('metricTarget'));
+  const actualValue=val('metricActual'),actual=actualValue===''?null:Number(actualValue);
+  const valid=value=>Number.isFinite(value)&&value>=spec.min&&value<=spec.max;
+  if(!Object.hasOwn(kpiSpecs,type)||spec.category!==val('metricCategory')||!val('metricTarget')||!valid(target)||(!spec.lower&&target<=0)||(actual!==null&&!valid(actual))){
+   throw Error('Periksa jenis KPI, target, dan realisasi sesuai satuannya.');
   }
-  if(kpiUnits[type]==='%'&&(target>100||actual>100))throw Error('Gunakan angka maksimal 100 untuk KPI persentase.');
-  Object.assign(patch,{type,target,actual});
+  Object.assign(patch,{type,target,actual,source:val('metricSource')});
  }else{
   const status=val('itemStatus'),statuses=kind==='content'?contentStates:taskStates;
   if(!statuses.includes(status))throw Error('Pilih status yang valid.');
   patch.status=status;
   if(kind==='content'){
-   const channel=val('contentChannel'),format=val('contentFormat');
-   if(!contentChannels.includes(channel)||!contentFormats.includes(format))throw Error('Pilih kanal dan format konten.');
-   Object.assign(patch,{channel,format});
+   const channel=val('contentChannel'),format=val('contentFormat'),kpi=val('contentKpi'),pillar=val('contentPillar');
+   if(!contentChannels.includes(channel)||!contentFormats.includes(format)||!contentKpiChoices(p).some(option=>option.value===kpi)||(pillar&&!contentPillars.includes(pillar))){
+    throw Error('Periksa kanal, jenis, KPI, dan pilar konten.');
+   }
+   Object.assign(patch,{channel,format,kpi,pillar});
   }
  }
  if(old)Object.assign(old,patch);
  else items.push(patch);
  return {msg:kind==='kpis'?'KPI tersimpan.':kind==='content'?'Konten tersimpan.':'Tugas tersimpan.',after:()=>{
   workspaceTab=kind;
-  if(kind==='content'){workspaceMonth=monthStart(due);workspaceDay=''}
+  if(kind==='content'){
+   if(workspaceChannel&&patch.channel!==workspaceChannel)workspaceChannel='';
+   if(workspaceContentStatus&&patch.status!==workspaceContentStatus)workspaceContentStatus='';
+  }
  }};
 }
-function changeWorkspaceView(action,arg){
- if(!ownProject(workspaceId))return;
- if(action==='workspaceTab'&&Object.hasOwn(projectTabs,arg))workspaceTab=arg;
- else if(action==='workspaceMonth'&&['-1','1'].includes(arg)){
-  workspaceMonth=monthStep(workspaceMonth||monthStart(today()),Number(arg));workspaceDay='';
- }else if(action==='workspaceDay'&&dateAvailable(arg,{dataset:{}})&&monthStart(arg)===workspaceMonth){
-  workspaceDay=arg===workspaceDay?'':arg;
- }else if(action==='workspaceClearDay'){workspaceDay=''}
- else return;
+function changeWorkspaceTab(tab){
+ if(!ownProject(workspaceId)||!Object.hasOwn(projectTabs,tab))return;
+ workspaceTab=tab;
  render();
- const target=document.querySelector(`[data-do="${CSS.escape(action+(arg?':'+arg:''))}"]`);
- (target||document.querySelector('.project-calendar .calendar-head button'))?.focus({preventScroll:true});
+ document.querySelector(`[data-do="workspaceTab:${tab}"]`)?.focus({preventScroll:true});
 }
 
 const paymentStatuses={pending:'Menunggu konfirmasi',paid:'Berhasil',failed:'Gagal',expired:'Kedaluwarsa',cancelled:'Dibatalkan'};
@@ -2543,7 +2668,7 @@ function pilotAction(name,arg){
  else if(name==='workspace')showWorkspace(arg);
  else if(name==='workspaceList')showWorkspace(null);
  else if(name==='workspaceItem')workspaceItemForm(arg);
- else if(['workspaceTab','workspaceMonth','workspaceDay','workspaceClearDay'].includes(name))changeWorkspaceView(name,arg);
+ else if(name==='workspaceTab')changeWorkspaceTab(arg);
  else if(name==='profileSettings')go('settings',0,phoneQuery.matches?'menu':'profile');
  else if(name==='settingsSection')go('settings',0,arg);
  else if(name==='reminderSettings'&&me()&&me().type!=='ops')reminderSettings();
@@ -2599,6 +2724,11 @@ document.addEventListener('click',e=>{
 // Ringkasan dropdown multi-pilih selalu mengikuti kotak centang.
 document.addEventListener('change',e=>{
  const source=e.target,group=source.closest?.('.multi-field');
+ if(source.id==='contentFilterChannel'||source.id==='contentFilterStatus'){
+  if(source.id==='contentFilterChannel')workspaceChannel=contentChannels.includes(source.value)?source.value:'';
+  else workspaceContentStatus=contentStates.includes(source.value)?source.value:'';
+  render();$(source.id+'-trigger')?.focus({preventScroll:true});return;
+ }
  let trigger=source.dataset?.picker?$(source.id+'-trigger'):null;
  if(group&&source.type==='checkbox'){
   const input=group.querySelector('[data-picker=multi]');
@@ -3201,7 +3331,7 @@ function validateForm(form){
 }
 const tooltipTargets=[
  '.side .nav','.side .logout','.top .circle-btn','.top-user',
- '.close','.drawer-close','.calendar-head .circle-btn','.input-action','.package-edit'
+ '.close','.drawer-close','.calendar-head .circle-btn','.input-action','.package-edit','.content-edit'
 ].map(selector=>selector+'[aria-label]').join(',');
 let tipAnchor=null,tipTimer;
 function tooltipTarget(node){
