@@ -884,14 +884,23 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  }
 }
 /* Ruang kerja bersama */
-.project-tabs { display: flex; flex-wrap: wrap; padding: 4px; gap: 4px; border-radius: 16px; background: var(--layer-high); }
-.project-tabs button { flex: 1 1 auto; min-height: 44px; padding: 6px 10px; border-radius: 12px; font-weight: 650; }
-.project-tabs button[aria-pressed="true"] { background: var(--accent-box); color: var(--on-box); }
+.project-header { display: flex; flex-wrap: wrap; align-items: center; gap: 13px 16px; margin-bottom: 4px; }
+.project-identity { display: flex; flex: 1 1 min(315px,100%); align-items: center; gap: 13px; min-width: 0; }
+.project-back { flex: none; width: 48px; height: 48px; background: var(--layer-high); color: var(--ink); }
+.project-heading { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.project-heading-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.project-heading-line h1 { font-size: clamp(23px,3vw,34px); line-height: 1.15; letter-spacing: -.03em; }
+.project-heading p { margin-top: 3px; }
+.project-updated { font-size: 12px; }
+.project-tabs { display: flex; flex: 0 1 auto; min-width: 0; max-width: 100%; padding: 4px; gap: 3px; border-radius: 999px; background: var(--layer-high); }
+.project-tabs button { min-width: 0; min-height: 44px; padding: 6px clamp(10px,1.2vw,18px); border-radius: inherit; font-weight: 650; white-space: nowrap; }
+.project-tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+@media (hover:hover) { .project-tabs button:not([aria-pressed="true"]):hover { background: var(--layer); } }
 .project-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 .project-item-foot { margin-top: 12px; }
 .project-item-foot small { color: var(--muted); }
 .project-item[tabindex="-1"] { scroll-margin-block-start: 76px; }
-.project-back .icon,.project-stats .detail .icon,.project-tab-short { display: none; }
+.project-tab-short { display: none; }
 .project-section { display: grid; gap: 13px; min-width: 0; }
 .content-tools,.content-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
 .content-tools { justify-content: space-between; }
@@ -961,32 +970,30 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  #workspaceItemForm:has([name="itemKind"][value="content"]) .pick-trigger { min-width: 0; min-height: 44px; padding-inline: 10px; }
  .content-quick-title { margin-bottom: 12px; font-weight: 650; }
 }
-@media (max-width: 480px) {
- .project-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
 @media (max-width: 720px) {
  .project-workspace--client {
   --project-top: calc(max(6px,env(safe-area-inset-top)) + 52px);
   --project-scroll-margin: calc(var(--project-top) + 60px);
   gap: 10px;
  }
- .project-workspace--client .panel { padding: 14px; border-radius: 17px; }
- .project-workspace--client .project-back {
-  padding-inline: 6px 12px; min-height: 44px; border: 0; color: var(--accent);
+ .project-header { display: contents; }
+ .project-identity { align-items: flex-start; gap: 9px; }
+ .project-back { width: 44px; height: 44px; }
+ .project-heading-line h1 { font-size: clamp(21px,5.8vw,27px); }
+ .project-tabs {
+  display: grid; grid-template-columns: minmax(0,1.24fr) minmax(0,.76fr) repeat(2,minmax(0,1fr)); gap: 2px;
  }
- .project-back .icon,.project-tab-short { display: inline-block; }
- .project-workspace--client :is(.project-header,.project-item) .row:first-child {
+ .project-tabs button { padding-inline: 2px; font-size: 13px; }
+ .project-workspace--client .panel { padding: 14px; border-radius: 17px; }
+ .project-tab-short { display: inline-block; }
+ .project-workspace--client .project-item .row:first-child {
   display: flex; align-items: flex-start; gap: 5px 10px;
  }
- .project-workspace--client :is(.project-header,.project-item) .row:first-child :is(h2,h3) { flex: 1 1 130px; }
- .project-workspace--client .project-header p { margin-top: 4px; }
- .project-workspace--client .project-updated { font-size: 12px; }
+ .project-workspace--client .project-item .row:first-child h3 { flex: 1 1 130px; }
  .project-workspace--client .project-tabs {
   position: sticky; z-index: 2; top: var(--project-top);
-  display: grid; grid-template-columns: minmax(0,1.24fr) minmax(0,.76fr) repeat(2,minmax(0,1fr));
-  gap: 2px; box-shadow: 0 0 0 4px var(--surface);
+  box-shadow: 0 0 0 4px var(--surface);
  }
- .project-workspace--client .project-tabs button { min-width: 0; padding-inline: 2px; font-size: 13px; }
  .project-tab-full { display: none; }
  .project-workspace--client .project-section { display: grid; gap: 10px; min-width: 0; }
  .project-workspace--client :is(.project-section,.project-item[tabindex="-1"]) { scroll-margin-block-start: var(--project-scroll-margin); }
@@ -1223,6 +1230,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
 <svg style="display:none" aria-hidden="true"><defs>
+<symbol id="lucide-arrow-left" viewBox="0 0 24 24">
+ <path d="m12 19-7-7 7-7" />
+ <path d="M19 12H5" />
+</symbol>
 <symbol id="lucide-arrow-right" viewBox="0 0 24 24">
  <path d="M5 12h14" />
  <path d="m12 5 7 7-7 7" />
@@ -1754,7 +1765,7 @@ function go(next,restoreY=0,section){
   playMotion($('pageHead'),motion.name,motion.direction);
   playMotion($('view'),motion.name,motion.direction);
   staggerIn($('view').querySelector('.grid,.stack'));
-  ((next==='settings'&&settingsSection!=='menu'&&$('settings-title'))||$('homeTitle')||$('title')).focus({preventScroll:true});
+  ((next==='settings'&&settingsSection!=='menu'&&$('settings-title'))||$('workspace-title')||$('homeTitle')||$('title')).focus({preventScroll:true});
  });
 }
 function modal(title,content){
@@ -2578,27 +2589,33 @@ function partnershipPage(){
  const a=me(),p=ownProject(workspaceId,a);
  if(!p)return projectList();
  const pending=p.status==='pending',editable=canUpdateWorkspace(p,a),client=a.id===p.clientId;
+ const open=['active','done'].includes(p.status);
  const lastUpdate=client?[...p.kpis,...p.content,...p.tasks].reduce((latest,item)=>item.updated>latest?item.updated:latest,''):'';
- const back=client?`<button type="button" class="secondary project-back" data-do="workspaceList">${icon('chevron-left')}Kembali ke daftar</button>`:btn('Kembali ke daftar','workspaceList');
- const head=`<div class="stack${client?' project-workspace--client':''}"><div class="actions">${back}</div><section class="panel project-header"><div class="row"><h2>${esc(p.title)}</h2><span class="pill">${projectStatus[p.status]}</span></div>
- <p>${esc(projectPartner(p,a))}${p.confirmed?', mulai '+showDate(p.confirmed):''}${p.finished?', selesai '+showDate(p.finished):''}</p>
- ${lastUpdate?`<p class="project-updated">Diperbarui ${showDate(lastUpdate)}</p>`:''}</section>`;
+ const tabs=open?`<div class="project-tabs" role="group" aria-label="Bagian ruang kerja">${Object.entries(projectTabs).map(([key,label])=>{
+  const text=key==='content'?`<span class="project-tab-full">${label}</span><span class="project-tab-short">Konten</span>`:label;
+  return `<button type="button" aria-label="${label}" data-do="workspaceTab:${key}" aria-pressed="${workspaceTab===key}">${text}</button>`;
+ }).join('')}</div>`:'';
+ const head=`<div class="stack${client?' project-workspace--client':''}">
+  <header class="project-header">
+   <div class="project-identity">
+    <button type="button" class="circle-btn project-back" data-do="workspaceList" aria-label="Kembali ke daftar">${icon('arrow-left')}</button>
+    <div class="project-heading"><div class="project-heading-line"><h1 id="workspace-title" tabindex="-1">${esc(p.title)}</h1><span class="pill">${projectStatus[p.status]}</span></div>
+     <p>${esc(projectPartner(p,a))}${p.confirmed?', mulai '+showDate(p.confirmed):''}${p.finished?', selesai '+showDate(p.finished):''}</p>
+     ${lastUpdate?`<p class="project-updated">Diperbarui ${showDate(lastUpdate)}</p>`:''}
+    </div>
+   </div>${tabs}
+  </header>`;
  if(pending){
   const outgoing=p.requestedBy===a.id;
   const choices=outgoing?btn('Tarik ajakan','projectDecision:'+p.id+'/withdraw'):
    btn('Setujui kerja sama','projectDecision:'+p.id+'/accept','primary')+btn('Tolak ajakan','projectDecision:'+p.id+'/decline');
   return head+`<section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p><p class="info">${outgoing?'Menunggu konfirmasi dari pasanganmu.':'Ajakan tersedia untuk kamu konfirmasi.'}</p><div class="actions">${choices}</div></section></div>`;
  }
- if(!['active','done'].includes(p.status))return head+`<section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p></section></div>`;
- const tabs=`<div class="project-tabs" role="group" aria-label="Bagian ruang kerja">${Object.entries(projectTabs).map(([key,label])=>{
-  const compact=client&&key==='content';
-  const text=compact?`<span class="project-tab-full">${label}</span><span class="project-tab-short">Konten</span>`:label;
-  return `<button type="button" aria-label="${label}" data-do="workspaceTab:${key}" aria-pressed="${workspaceTab===key}">${text}</button>`;
- }).join('')}</div>`;
+ if(!open)return head+`<section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p></section></div>`;
  const status=p.status==='active'&&a.type==='agency'&&!editable?'<p class="info">Aktifkan langganan dan verifikasi agensi agar bisa memperbarui ruang kerja.</p>':'';
  const body=workspaceTab==='summary'?projectSummary(p):projectItems(p,workspaceTab,editable);
  const finish=workspaceTab==='summary'&&editable?`<div class="actions">${btn('Tandai selesai','projectDecision:'+p.id+'/finish')}</div>`:'';
- return head+tabs+status+`<div class="project-section">${body}</div>`+finish+'</div>';
+ return head+status+`<div class="project-section">${body}</div>`+finish+'</div>';
 }
 
 function workspaceItemForm(spec){
@@ -3324,7 +3341,7 @@ function render(){
  if($('auth').firstChild)$('auth').innerHTML='';
  const names=navByRole[role];
  if(page!=='settings'&&!(role==='umkm'&&page==='result')&&!names.includes(page))page=resolveSettingsPage(initialPage(user));
- $('pageHead').hidden=page==='home';
+ $('pageHead').hidden=page==='home'||(page==='partnerships'&&!!ownProject(workspaceId,user));
  renderNav(names);
  $('title').textContent=pages[page][0];
  if(page==='settings')$('profileButton').setAttribute('aria-current','page');
@@ -4064,7 +4081,7 @@ function validateForm(form){
 }
 const tooltipTargets=[
  '.side .nav','.side .logout','.top .circle-btn','.top-user',
- '.close','.drawer-close','.workspace-month-arrow','.workspace-day-add','.workspace-task-check','.calendar-head .circle-btn','.input-action','.package-edit','.content-edit'
+ '.close','.drawer-close','.project-back','.workspace-month-arrow','.workspace-day-add','.workspace-task-check','.calendar-head .circle-btn','.input-action','.package-edit','.content-edit'
 ].map(selector=>selector+'[aria-label]').join(',');
 let tipAnchor=null,tipTimer;
 function tooltipTarget(node){
