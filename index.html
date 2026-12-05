@@ -866,7 +866,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
   :root[data-form-compact] .form-actions>button { min-height: 44px; }
 }
 
-.prototype-note,.sample-label { color: var(--muted); font-size: .85rem; }
+.sample-label { color: var(--muted); font-size: .85rem; }
 .sample-label { display: inline-flex; align-items: center; gap: 5px; }
 .sample-label .icon { width: 14px; height: 14px; }
 .field-note { margin: 0; }
@@ -912,16 +912,15 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .content-table th { background: var(--layer); font-weight: 675; }
 .content-table th:first-child { width: 22%; border-start-start-radius: 16px; }
 .content-table th:last-child { border-start-end-radius: 16px; }
-.content-table th.content-action { width: 66px; }
+.content-table th.content-action { width: 126px; }
 .content-table td { border-top: 1px solid var(--line); }
 .content-title small { display: block; color: var(--muted); }
 .content-title .project-note { margin-top: 4px; font-size: 12px; }
 .content-table small { display: block; color: var(--muted); }
 .content-kpi-link { padding: 0; min-height: 44px; color: var(--accent); font-weight: 650; text-align: left; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
-.content-table .content-mobile-meta,.content-note-fold,.content-quick { display: none; }
+.content-table .content-mobile-meta,.content-note-fold { display: none; }
 .content-metric-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .content-metric-fields .field-note { grid-column: 1/-1; }
-.content-edit { width: 44px; height: 44px; }
 @media (max-width: 1060px) {
  .content-table,.content-table tbody,.content-table tr { display: block; }
  .content-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -941,7 +940,6 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .content-filters .pick-trigger { min-height: 44px; min-width: 0; padding-inline: 10px; font-size: 14px; }
  .content-table tr.content-row { position: relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; gap: 7px 8px; }
  .content-table .content-title { grid-column: 1/-1; margin: 0; padding: 0; order: 0; }
- .content-editable .content-title { padding-inline-end: 48px; }
  .content-table .content-title strong { font-size: 16px; line-height: 1.3; }
  .content-table .content-mobile-meta { display: block; margin-top: 3px; }
  .content-table td.content-wide-meta,.content-table .content-wide-meta { display: none; }
@@ -956,10 +954,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .content-table td.content-actual { order: 4; }
  .content-table td.content-target::before,.content-table td.content-actual::before,.content-table .content-actual small { font-size: 12px; font-weight: 500; }
  .content-row:not(.content-has-kpi) :is(.content-kpi,.content-target,.content-actual) { display: none; }
- .content-table .content-edit-cell { display: contents; }
- .content-table .content-edit { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; background: var(--layer); }
- .content-quick { display: block; grid-column: 1/-1; order: 5; }
- .content-quick button { width: 100%; min-height: 44px; }
+ .content-table .content-edit-cell { grid-column: 1/-1; order: 5; justify-self: end; padding: 0; }
  .content-note-fold { display: block; }
  .content-note-fold summary { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); cursor: pointer; list-style: none; }
  .content-note-fold summary::-webkit-details-marker { display: none; }
@@ -1059,8 +1054,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .workspace-data-table th:first-child { width: 33%; }
 .workspace-data-table tr>th[scope="row"] { background: transparent; border-top: 1px solid var(--line); }
 .workspace-data-table .progress-visual { height: 5px; }
-.workspace-data-actions button { min-height: 44px; }
-.workspace-data-actions .actions { gap: 4px; }
+.workspace-data-actions { text-align: right; }
 .workspace-view-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--layer-high); }
 .workspace-view-switch button { min-width: 66px; padding: 0 13px; border-radius: inherit; font-weight: 650; }
 .workspace-view-switch button[aria-pressed="true"] { background: var(--accent-box); color: var(--on-box); }
@@ -1069,7 +1063,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .workspace-calendar-tools>.workspace-filters { width: 100%; }
 .workspace-month-head h3 { min-width: 0; font-size: clamp(16px,2vw,21px); text-align: center; }
 .workspace-month-arrow,.workspace-day-add { background: var(--layer); }
-.workspace-month-arrow .icon,.workspace-day-add .icon,.workspace-task-check .icon { width: 18px; height: 18px; }
+.workspace-month-arrow .icon,.workspace-day-add .icon { width: 18px; height: 18px; }
 .workspace-filters { justify-content: flex-start; min-width: 0; }
 .workspace-filters .field { min-width: 0; }
 .workspace-calendar-content { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 10px; min-width: 0; }
@@ -1109,11 +1103,9 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .workspace-task-main { display: flex; gap: 7px; align-items: flex-start; min-width: 0; }
 .workspace-task-main>div { min-width: 0; }
 .workspace-task-main .detail { padding-inline: 0; text-align: left; min-height: 44px; }
-.workspace-task-check { flex: none; background: var(--layer); color: var(--accent); }
 .workspace-task-facts,.workspace-task-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .workspace-task-facts { color: var(--muted); }
 .workspace-task-foot small { color: var(--muted); }
-.workspace-task-foot button { min-height: 44px; }
 .workspace-overdue { color: var(--notice-ink); background: var(--notice); border-radius: 8px; padding: 3px 6px; }
 @media (min-width: 1180px) {
  .workspace-calendar-content { grid-template-columns: minmax(0,2.25fr) minmax(220px,1fr); }
@@ -1145,8 +1137,40 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .workspace-data-table td[data-column] .progress-visual { display: none; }
 }
 @media (hover:hover) {
- .workspace-view-switch button:not([aria-pressed="true"]):hover,.workspace-task-check:hover,.workspace-day:not([aria-pressed="true"]):hover { background: var(--layer-high); }
+ .workspace-view-switch button:not([aria-pressed="true"]):hover,.workspace-day:not([aria-pressed="true"]):hover { background: var(--layer-high); }
  .workspace-upcoming-link:hover strong,.workspace-kpi-preview:hover strong { color: var(--accent); }
+}
+
+.workspace-linked-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.workspace-linked-row>button { flex: 1; min-width: 0; }
+.workspace-actions { display: inline-flex; flex: none; position: relative; justify-self: end; }
+.workspace-action-toggle { display: none; }
+.workspace-action-items { display: flex; align-items: center; gap: 2px; }
+.workspace-action-button { width: 34px; min-width: 34px; height: 38px; color: var(--accent); }
+.workspace-action-button .icon,.workspace-action-toggle .icon { width: 18px; height: 18px; }
+.workspace-action-button span { display: none; }
+.workspace-day-card>.workspace-actions { justify-self: end; }
+@media (hover:hover) and (pointer:fine) {
+ .workspace-action-items { opacity: 0; pointer-events: none; transition: opacity var(--motion-effects-default) var(--motion-effects); }
+ .workspace-action-target:hover .workspace-action-items,.workspace-actions:focus-within>.workspace-action-items {
+  opacity: 1; pointer-events: auto;
+ }
+}
+@media (hover:none),(pointer:coarse) {
+ .workspace-action-toggle { display: grid; background: var(--layer-high); color: var(--ink); }
+ .workspace-action-items { display: none; }
+ .workspace-action-toggle[aria-expanded="true"]+.workspace-action-items {
+  position: absolute; inset-block-start: calc(100% + 4px); inset-inline-end: 0; z-index: 6;
+  display: grid; align-items: stretch; width: min(185px,calc(100vw - 32px)); padding: 4px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow);
+  animation: appear-effects var(--motion-effects-default) var(--motion-effects);
+ }
+ .workspace-action-button { display: flex; gap: 8px; align-items: center; justify-content: flex-start; width: 100%; height: auto; min-height: 44px; padding: 5px 8px; border-radius: 10px; text-align: left; }
+ .workspace-action-button span { display: inline; }
+}
+@media (max-width: 720px) and (hover:none),(max-width: 720px) and (pointer:coarse) {
+ .content-editable .content-title { padding-inline-end: 48px; }
+ .content-table .content-edit-cell { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
 }
 
 /* Pengaturan akun */
@@ -1280,6 +1304,11 @@ SOFTWARE.
  <rect width="18" height="18" x="3" y="3" rx="2" />
  <path d="M12 3v18" />
 </symbol>
+<symbol id="lucide-ellipsis" viewBox="0 0 24 24">
+ <circle cx="12" cy="12" r="1" />
+ <circle cx="19" cy="12" r="1" />
+ <circle cx="5" cy="12" r="1" />
+</symbol>
 <symbol id="lucide-eye" viewBox="0 0 24 24">
  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
  <circle cx="12" cy="12" r="3" />
@@ -1360,6 +1389,9 @@ SOFTWARE.
  <path d="M20 12h2" />
  <path d="m6.34 17.66-1.41 1.41" />
  <path d="m19.07 4.93-1.41 1.41" />
+</symbol>
+<symbol id="lucide-trash-2" viewBox="0 0 24 24">
+ <path d="M3 6h18m-2 0v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6m3 0V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-6 5v6m4-6v6" />
 </symbol>
 <symbol id="lucide-user-round" viewBox="0 0 24 24">
  <circle cx="12" cy="8" r="5" />
@@ -1560,11 +1592,11 @@ function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fa
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{notify('Penyimpanan browser tidak tersedia.');return false}}
 function seedDB(){
  const day=dayAt(0),until=addMonths(day,1);
- const exampleVerification={status:'approved',audit:[{status:'approved',actor:'Tim operasional contoh',at:new Date().toISOString(),reason:'Akun ilustrasi untuk prototipe.'}]};
+ const exampleVerification={status:'approved',audit:[{status:'approved',actor:'Tim operasional',at:new Date().toISOString(),reason:''}]};
  const fresh={offset:0,contacts:[],reminders:[],accounts:[
   {id:'u1',type:'umkm',name:'Kopi Dinda',owner:'Dinda Prameswari',email:'dinda@example.test',demo:true,verification:structuredClone(exampleVerification),history:[],rights:[],brief:null},
   {id:'a1',type:'agency',name:'NexaSocial Agency',owner:'Raka Mahendra',email:'nexa@example.test',demo:true,verification:structuredClone(exampleVerification),history:[{id:'demo-monthly',planId:'monthly',amount:800000,date:day,method:paymentMethods[0],status:'paid',start:day,until}],access:{id:'demo-monthly',planId:'monthly',start:day,until},profile:nexaProfile()},
-  {id:'ops1',type:'ops',name:'Petugas demo',demo:true}
+  {id:'ops1',type:'ops',name:'Petugas verifikasi',demo:true}
  ]};
  prepareDemoPreset(fresh);
  return fresh;
@@ -1621,7 +1653,10 @@ const today=()=>dayAt(db.offset);
 
 function daysLeft(a){return a?.access?.until?Math.round((Date.parse(a.access.until)-Date.parse(today()))/dateUnit):0}
 function active(a){return !!a?.access&&daysLeft(a)>0}
-function displayName(a){return a.type==='agency'&&a.profile?a.profile.name:a.name}
+function displayName(a){
+ if(a.demo&&a.type==='ops')return 'Petugas verifikasi';
+ return a.type==='agency'&&a.profile?a.profile.name:a.name;
+}
 function accessName(a){return a.type==='agency'?'Langganan':'Paket'}
 function accountStatus(a){
  const name=accessName(a);
@@ -1878,8 +1913,8 @@ function home(){
 }
 function matchCard(a,client){
  const offers=matchedPackages(a,client),price=money(offers[0].price);
- return `<article class="card" data-card="${esc(a.id)}"><div class="cover"><canvas class="poster" data-poster="${esc(a.id)}" width="700" height="340" aria-label="Ilustrasi portofolio contoh"></canvas></div>
-  <div class="card-body"><h3 class="agency-name">${esc(a.name)}</h3>${a.demo?'<span class="sample-label">Data contoh</span>':'<span class="sample-label">'+icon('badge-check')+' Terverifikasi</span>'}
+ return `<article class="card" data-card="${esc(a.id)}"><div class="cover"><canvas class="poster" data-poster="${esc(a.id)}" width="700" height="340" aria-label="Ilustrasi portofolio"></canvas></div>
+  <div class="card-body"><h3 class="agency-name">${esc(a.name)}</h3>${a.demo?'':'<span class="sample-label">'+icon('badge-check')+' Terverifikasi</span>'}
   <div class="meta">${icon('map-pin')}${esc(a.city)}</div>${tags(a.specialties)}<p class="why">${esc(matchReason(a,client,offers[0]))}</p>
   <div class="price-row"><div class="price-inner"><div><small>Penawaran cocok mulai</small><strong>${price}</strong></div>${btn('Lihat penawaran','detail:'+a.id,'detail')}</div></div></div></article>`;
 }
@@ -1920,7 +1955,7 @@ function details(id){
  }).join('');
  const works=a.works||[];
  const contactHint=matches.length&&!hasContact(a)&&!contactRight(me(),a.id)?'<p class="info">Agensi belum menambahkan kontak. Coba lihat agensi lain yang cocok.</p>':'';
- modal(a.name,`<p>${esc(a.about)}</p>${a.demo?'<p class="sample-label">Profil dan portofolio contoh</p>':''}${facts([['Kota',a.city],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)],...(works.length?[]:[['Portofolio',a.portfolio]])])}${works.length?`<details class="fold work-fold"><summary>Portofolio (${works.length} karya)${icon('chevron-down')}</summary><div class="fold-body">${worksList(works)}</div></details>`:''}<h3 class="audit-title">Penawaran layanan</h3>${chooser}${offers}${contactHint}<div class="actions">${contactAction(a)}${partnershipAction(id)}</div>`);
+ modal(a.name,`<p>${esc(a.about)}</p>${facts([['Kota',a.city],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)],...(works.length?[]:[['Portofolio',a.portfolio]])])}${works.length?`<details class="fold work-fold"><summary>Portofolio (${works.length} karya)${icon('chevron-down')}</summary><div class="fold-body">${worksList(works)}</div></details>`:''}<h3 class="audit-title">Penawaran layanan</h3>${chooser}${offers}${contactHint}<div class="actions">${contactAction(a)}${partnershipAction(id)}</div>`);
  if(compact)wireOffers();
 }
 // ---------- Portofolio: daftar karya agensi ----------
@@ -2023,7 +2058,7 @@ function eligibleClients(){
 function leads(){
  const a=myAgency(),eligible=eligibleClients();
  if(!eligible.length)return empty('Belum ada peluang yang sesuai','Periksa layanan, industri, harga penawaran, dan kesediaan menerima klien baru.',btn('Lihat profil','studio'));
- return `<div class="stack">${eligible.map(b=>`<article class="lead"><div class="row"><div><p class="kicker">${esc(b.sector)}</p><h2>${esc(b.name)}</h2></div>${tags([recommendation(b).service,...(b.demo?['Data contoh']:[])])}</div><p>${esc(b.goal)} lewat ${esc(b.channel)}</p><p class="why">${esc(matchReason(a,b))}</p><div class="actions">${btn('Lihat kebutuhan','client:'+b.id)}</div></article>`).join('')}</div>`;
+ return `<div class="stack">${eligible.map(b=>`<article class="lead"><div class="row"><div><p class="kicker">${esc(b.sector)}</p><h2>${esc(b.name)}</h2></div>${tags([recommendation(b).service])}</div><p>${esc(b.goal)} lewat ${esc(b.channel)}</p><p class="why">${esc(matchReason(a,b))}</p><div class="actions">${btn('Lihat kebutuhan','client:'+b.id)}</div></article>`).join('')}</div>`;
 }
 function showClient(id){
  if(!canEditAgency(me()))return go('studio');
@@ -2033,7 +2068,7 @@ function showClient(id){
  const right=contactRight(db.accounts.find(o=>o.id===b.ownerId),a.id);
  const action=right&&hasContact(b)?btn('Buka kontak UMKM','contactClient:'+id,'primary'):
   `<p class="info">${right?'UMKM belum membagikan kontak.':'Kontak tersedia setelah UMKM memiliki akses untuk pasangan ini dan membagikan kontaknya.'}</p>`;
- modal(b.name,`<p>${esc(recommendation(b).reason)}${b.demo?' Data contoh.':''}</p>${facts([['Tujuan',b.goal],['Industri',b.sector],['Kanal aktif',b.channel],['Anggaran maksimal',money(b.budget)]])}<h3 class="audit-title">Penawaranmu yang sesuai</h3>${compact?offerPicker(packs.map(p=>({label:p.name,detail:money(p.price)}))):''}${packs.map((p,i)=>`<div data-offer="${i}"${compact&&i?' hidden':''}>${packageBlock(p)}</div>`).join('')}<div class="actions">${action}${partnershipAction(id)}</div>`);
+ modal(b.name,`<p>${esc(recommendation(b).reason)}</p>${facts([['Tujuan',b.goal],['Industri',b.sector],['Kanal aktif',b.channel],['Anggaran maksimal',money(b.budget)]])}<h3 class="audit-title">Penawaranmu yang sesuai</h3>${compact?offerPicker(packs.map(p=>({label:p.name,detail:money(p.price)}))):''}${packs.map((p,i)=>`<div data-offer="${i}"${compact&&i?' hidden':''}>${packageBlock(p)}</div>`).join('')}<div class="actions">${action}${partnershipAction(id)}</div>`);
  if(compact)wireOffers();
 }
 function contactAction(agency){
@@ -2285,20 +2320,119 @@ function meter(label,percent){
 function datedItems(items){
  return [...items].sort((a,b)=>(a.due||'').localeCompare(b.due||'')||a.title.localeCompare(b.title,'id'));
 }
-function projectSummary(p){
+const workspaceItemLabels={kpis:'KPI',content:'konten',tasks:'tugas'};
+function workspaceActions(kind,item,region){
+ const id=item.id,title=item.title;
+ const itemActions={
+  kpis:[['pencil','Perbarui KPI','workspaceItem:kpis/'+id]],
+  content:[...(item.kpi?[['chart-line','Catat angka','contentNumbers:'+id]]:[]),['pencil','Edit konten','workspaceItem:content/'+id,'Edit konten '+title]],
+  tasks:[...(item.status!=='Selesai'?[['check','Tandai selesai','workspaceTaskDone:'+id,'Tandai selesai: '+title]]:[]),['pencil','Edit tugas','workspaceItem:tasks/'+id]],
+  numbers:[['chart-line','Catat angka','contentNumbers:'+id],...(item.tracking?[['trash-2','Hapus angka','contentNumbersClear:'+id]]:[])],
+  project:[['pencil','Edit kerja sama','workspaceProjectEdit:'+id],['check','Tandai selesai','projectDecision:'+id+'/finish']]
+ };
+ const actions=itemActions[kind];
+ if(workspaceItemLabels[kind])actions.push(['trash-2','Hapus '+workspaceItemLabels[kind],'workspaceRemove:'+kind+'/'+id]);
+ const panel='workspace-actions-'+region+'-'+id;
+ return `<div class="workspace-actions">
+  <button type="button" class="circle-btn workspace-action-toggle" data-workspace-toggle aria-expanded="false" aria-controls="${esc(panel)}"
+   aria-label="Aksi untuk ${esc(title)}">${icon('ellipsis')}</button>
+  <div class="workspace-action-items" id="${esc(panel)}">${actions.map(([name,label,action,accessibleLabel=label])=>`<button type="button" class="circle-btn workspace-action-button"
+   data-do="${esc(action)}" aria-label="${esc(accessibleLabel)}">${icon(name)}<span>${esc(label)}</span></button>`).join('')}</div>
+ </div>`;
+}
+function toggleWorkspaceActions(target){
+ const toggle=target.closest('[data-workspace-toggle]');
+ $('view').querySelectorAll('[data-workspace-toggle][aria-expanded="true"]').forEach(button=>{
+  if(button===toggle)return;
+  const inside=button.parentElement.contains(target);
+  if(!inside||target.closest('.workspace-action-button')){
+   button.setAttribute('aria-expanded','false');
+   if(inside)button.focus({preventScroll:true});
+  }
+ });
+ if(!toggle)return false;
+ const expanded=toggle.getAttribute('aria-expanded')!=='true';
+ toggle.setAttribute('aria-expanded',String(expanded));
+ if(expanded){
+  const menu=$(toggle.getAttribute('aria-controls'));
+  if(menu.getBoundingClientRect().bottom>(window.visualViewport?.height||innerHeight))menu.scrollIntoView({block:'nearest'});
+ }
+ return true;
+}
+function focusWorkspaceAction(action){
+ const button=$('view').querySelector(`[data-do="${CSS.escape(action)}"]`);
+ if(!button)return;
+ const toggle=button.closest('.workspace-actions')?.querySelector('.workspace-action-toggle');
+ (toggle?.getClientRects().length?toggle:button).focus({preventScroll:true});
+}
+function workspaceRecordFields(p,item){
+ return hiddenField('projectId',p.id)+hiddenField('itemId',item.id)+hiddenField('itemVersion',item.version||'');
+}
+function touchWorkspaceItem(item){
+ item.updated=today();
+ item.version=uid();
+}
+function confirmWorkspaceRemoval(spec){
+ const [kind,id]=spec.split('/');
+ db=loadDB();
+ const p=ownProject(workspaceId),label=workspaceItemLabels[kind];
+ if(!Object.hasOwn(workspaceItemLabels,kind)||!canUpdateWorkspace(p,me()))return;
+ const item=p[kind].find(row=>row.id===id);
+ if(!item)return;
+ const title='Hapus '+label;
+ const note=kind==='kpis'?'Angka yang tersimpan pada konten terkait tetap tersedia.':kind==='content'?'Tautan pada tugas terkait akan dilepas.':'Tugas akan dihapus dari ruang kerja.';
+ const fields=workspaceRecordFields(p,item)+hiddenField('itemKind',kind);
+ modal(title,`<p class="form-note">${esc(item.title)}. ${note}</p>`+form('workspaceRemoveForm',fields,title,'close'));
+}
+function removeWorkspaceItem(a,val){
+ const p=ownProject(val('projectId'),a),kind=val('itemKind'),id=val('itemId');
+ if(!canUpdateWorkspace(p,a)||!Object.hasOwn(workspaceItemLabels,kind))throw Error('Ruang kerja sedang tidak bisa diperbarui.');
+ const items=p[kind],index=items.findIndex(item=>item.id===id);
+ if(index<0||(items[index].version||'')!==val('itemVersion'))throw Error('Data sudah berubah. Buka kembali ruang kerja.');
+ const [item]=items.splice(index,1);
+ if(kind==='kpis'){
+  p.content.filter(c=>c.kpi==='project:'+id).forEach(c=>{
+   const type=c.tracking?.type||item.type;
+   c.kpi=Object.hasOwn(kpiSpecs,type)?'metric:'+type:'';
+   touchWorkspaceItem(c);
+  });
+ }else if(kind==='content'){
+  p.tasks.filter(t=>t.contentId===id).forEach(t=>{t.contentId='';touchWorkspaceItem(t)});
+ }
+ return {msg:workspaceItemLabels[kind]+' dihapus.',after:()=>{
+  if(kind==='tasks'&&workspaceTaskPerson&&!items.some(t=>(t.assignee?'name:'+t.assignee:'none')===workspaceTaskPerson))workspaceTaskPerson='';
+ }};
+}
+function editWorkspaceProject(id){
+ db=loadDB();
+ const p=ownProject(id);
+ if(id!==workspaceId||!canUpdateWorkspace(p,me()))return;
+ const fields=hiddenField('projectId',p.id)+hiddenField('projectVersion',p.detailsVersion||'')
+  +input('Nama kerja sama','projectTitle',p.title,'text','required maxlength="100"',true)+area('Lingkup kerja','projectScope',p.scope);
+ modal('Edit kerja sama',form('workspaceProjectForm',fields,'Simpan perubahan','close'));
+}
+function updateWorkspaceProject(a,val){
+ const p=ownProject(val('projectId'),a);
+ if(!canUpdateWorkspace(p,a)||(p.detailsVersion||'')!==val('projectVersion'))throw Error('Kerja sama berubah. Buka kembali ruang kerja.');
+ const title=val('projectTitle'),scope=val('projectScope');
+ if(!title||!scope)throw Error('Isi nama dan lingkup kerja.');
+ Object.assign(p,{title,scope,detailsUpdated:today(),detailsVersion:uid()});
+ return {msg:'Kerja sama diperbarui.'};
+}
+function projectSummary(p,edit){
  const date=today(),total=p.content.length,published=p.content.filter(c=>c.status==='Terbit').length;
  const production=p.content.filter(c=>['Dikerjakan','Siap ditinjau','Perlu revisi'].includes(c.status)).length;
  const planned=total-published-production,done=p.tasks.filter(t=>t.status==='Selesai').length;
  const overdue=p.status==='active'?p.tasks.filter(t=>t.status!=='Selesai'&&t.due<date).length:0;
  const percent=total?Math.round(100*published/total):0;
  const next=p.status==='active'?datedItems(p.content).filter(c=>c.status!=='Terbit'&&c.due>=date).slice(0,4):[];
- const nextItems=next.map(c=>`<li><button type="button" class="workspace-upcoming-link" data-do="workspaceContent:${esc(c.id)}">
+ const nextItems=next.map(c=>`<li class="workspace-action-target"><div class="workspace-linked-row"><button type="button" class="workspace-upcoming-link" data-do="workspaceContent:${esc(c.id)}">
   <time datetime="${esc(c.due)}">${showDate(c.due)}</time><span><strong>${esc(c.title)}</strong><small>${esc(c.channel)}, ${esc(c.format)}</small></span><span class="pill">${esc(c.status)}</span>
- </button></li>`).join('');
+ </button>${edit?workspaceActions('content',c,'upcoming'):''}</div></li>`).join('');
  const metrics=p.kpis.slice(0,4).map(k=>{
   const result=kpiResult(k);
-  return `<li><button type="button" class="workspace-kpi-preview" data-do="workspaceKpi:${esc(k.id)}"><strong>${esc(k.title)}</strong>
-   <span>${k.actual==null?'Belum diukur':esc(formatKpiValue(k.type,k.actual))}</span></button>
+  return `<li class="workspace-action-target"><div class="workspace-linked-row"><button type="button" class="workspace-kpi-preview" data-do="workspaceKpi:${esc(k.id)}"><strong>${esc(k.title)}</strong>
+   <span>${k.actual==null?'Belum diukur':esc(formatKpiValue(k.type,k.actual))}</span></button>${edit?workspaceActions('kpis',k,'preview'):''}</div>
    ${meter('Capaian '+k.title,result.percent)}</li>`;
  }).join('');
  const achieved=p.kpis.filter(k=>kpiResult(k).hit).length;
@@ -2336,11 +2470,11 @@ function projectKpis(p,edit,add){
  const rows=entries.map(c=>{
   const {type,target,actual}=c.tracking||{},result=target==null?null:kpiResult(c.tracking);
   const status=result?.status||(actual==null?'Belum diukur':'Target belum diisi');
-  return `<tr role="row"><th scope="row" role="rowheader">${esc(c.title)}<div class="workspace-metric-type">${contentKpiDisplay(c,p)}</div></th>
+  return `<tr role="row" class="workspace-action-target"><th scope="row" role="rowheader">${esc(c.title)}<div class="workspace-metric-type">${contentKpiDisplay(c,p)}</div></th>
    <td role="cell" data-column="Target">${esc(target==null?'Belum diisi':formatKpiTarget(type,target))}</td>
    <td role="cell" data-column="Realisasi">${esc(actual==null?'Belum diukur':formatKpiValue(type,actual))}</td>
    <td role="cell" data-column="Pencapaian"><span class="pill">${status}</span>${result&&actual!=null?meter('Capaian '+c.title,result.percent):''}</td>
-   ${edit?`<td role="cell" class="workspace-data-actions"><div class="actions">${btn('Catat angka','contentNumbers:'+c.id)}${target!=null||actual!=null?btn('Hapus angka','contentNumbersClear:'+c.id,'detail'):''}</div></td>`:''}</tr>`;
+   ${edit?`<td role="cell" class="workspace-data-actions">${workspaceActions('numbers',c,'numbers')}</td>`:''}</tr>`;
  }).join('');
  const addData=edit?btn('Tambah data KPI',p.content.length?'workspaceMetricPicker':'workspaceItem:content','primary'):'';
  return `<div class="stack"><div class="workspace-toolbar"><h3>KPI kerja sama</h3>${add}</div>
@@ -2354,10 +2488,10 @@ function projectKpi(k,edit){
  const outcome=kpiResult(k),spec=kpiSpecs[k.type];
  const fields=[['Target',formatKpiTarget(k.type,k.target)],['Realisasi',formatKpiValue(k.type,k.actual)],['Jenis KPI',k.type],['Kategori KPI',spec?.category],['Tenggat',showDate(k.due)]];
  if(k.source)fields.push(['Sumber data',k.source]);
- return `<article class="panel project-item" id="workspace-kpi-${esc(k.id)}" tabindex="-1" aria-labelledby="kpi-title-${esc(k.id)}"><div class="row"><h3 id="kpi-title-${esc(k.id)}">${esc(k.title)}</h3><span class="pill">${outcome.status}</span></div>
+ return `<article class="panel project-item workspace-action-target" id="workspace-kpi-${esc(k.id)}" tabindex="-1" aria-labelledby="kpi-title-${esc(k.id)}"><div class="row"><h3 id="kpi-title-${esc(k.id)}">${esc(k.title)}</h3><span class="pill">${outcome.status}</span></div>
  ${facts(fields,'project-kpi-facts')}
  ${meter('Capaian '+k.title,outcome.percent)}${k.note?`<p class="project-note">${esc(k.note)}</p>`:''}
- <div class="row project-item-foot"><small>Diperbarui ${showDate(k.updated)}</small>${edit?btn('Perbarui KPI','workspaceItem:kpis/'+k.id):''}</div></article>`;
+ <div class="row project-item-foot"><small>Diperbarui ${showDate(k.updated)}</small>${edit?workspaceActions('kpis',k,'kpi'):''}</div></article>`;
 }
 function formatKpiValue(type,value){
  const unit=kpiSpecs[type]?.unit||'';
@@ -2397,15 +2531,14 @@ function projectTasks(p,edit,add){
  </div>`;
 }
 function projectTask(t,p,edit,late){
- const content=p.content.find(c=>c.id===t.contentId),complete=t.status==='Selesai';
- return `<article class="project-item workspace-task-row" id="workspace-task-${esc(t.id)}" tabindex="-1">
+ const content=p.content.find(c=>c.id===t.contentId);
+ return `<article class="project-item workspace-task-row workspace-action-target" id="workspace-task-${esc(t.id)}" tabindex="-1">
   <div class="workspace-task-main">
-   ${edit&&!complete?`<button type="button" class="circle-btn workspace-task-check" aria-label="Tandai selesai: ${esc(t.title)}" data-do="workspaceTaskDone:${esc(t.id)}">${icon('check')}</button>`:''}
    <div><h4>${esc(t.title)}</h4>${content?btn(content.title,'workspaceContent:'+content.id,'detail'):''}${t.note?`<p class="project-note">${esc(t.note)}</p>`:''}</div>
   </div>
   <div class="workspace-task-facts"><span>${esc(t.assignee||'Belum ditugaskan')}</span>
    <span class="${late?'workspace-overdue':''}">Tenggat ${showDate(t.due)}</span><span class="pill">${esc(t.status)}</span></div>
-  <div class="workspace-task-foot">${t.updated?`<small>Diperbarui ${showDate(t.updated)}</small>`:''}${edit?btn('Edit tugas','workspaceItem:tasks/'+t.id):''}</div>
+  <div class="workspace-task-foot">${t.updated?`<small>Diperbarui ${showDate(t.updated)}</small>`:''}${edit?workspaceActions('tasks',t,'tasks'):''}</div>
  </article>`;
 }
 function confirmWorkspaceRecord(action,id){
@@ -2413,7 +2546,7 @@ function confirmWorkspaceRecord(action,id){
  const p=ownProject(workspaceId),done=action==='taskDone',item=p?.[done?'tasks':'content'].find(c=>c.id===id);
  if(!canUpdateWorkspace(p,me())||!item||(done?item.status==='Selesai':!item.tracking))return;
  const title=done?'Tandai tugas selesai':'Hapus angka';
- const fields=hiddenField('projectId',p.id)+hiddenField('itemId',id)+hiddenField('itemVersion',item.version||'')+hiddenField('workspaceAction',action);
+ const fields=workspaceRecordFields(p,item)+hiddenField('workspaceAction',action);
  modal(title,`<p class="form-note">${esc(item.title)}. ${done?'Status tugas akan diperbarui.':'Target dan realisasi konten akan dikosongkan.'}</p>`+form('workspaceRecordForm',fields,title,'close'));
 }
 function updateWorkspaceRecord(a,val){
@@ -2423,7 +2556,7 @@ function updateWorkspaceRecord(a,val){
  if(!item||(item.version||'')!==val('itemVersion')||!done&&!item.tracking)throw Error('Data sudah berubah. Buka kembali ruang kerja.');
  if(done)item.status='Selesai';
  else item.tracking=null;
- item.updated=today();item.version=uid();
+ touchWorkspaceItem(item);
  if(done&&workspaceTaskStatus)workspaceTaskStatus='';
  return {msg:done?'Tugas selesai.':'Angka konten dikosongkan.'};
 }
@@ -2530,14 +2663,14 @@ function workspaceMonthGrid(p,entries,day,month,edit){
 }
 function workspaceDayCard(c,p,edit){
  const {type,target,actual}=c.tracking||{};
- return `<article class="panel workspace-day-card" tabindex="-1" id="workspace-content-${esc(c.id)}">
+ return `<article class="panel workspace-day-card workspace-action-target" tabindex="-1" id="workspace-content-${esc(c.id)}">
   <div class="row"><h3>${esc(c.title)}</h3><span class="pill">${esc(c.status)}</span></div>
   <p>${esc([c.pillar,c.format,c.channel].filter(Boolean).join(', '))}</p>
   ${c.kpi?`<div class="workspace-day-metric"><span>KPI</span><div>${contentKpiDisplay(c,p)}</div></div>
    <dl class="workspace-day-values"><div><dt>Target</dt><dd>${esc(target==null?'Belum diisi':formatKpiTarget(type,target))}</dd></div>
    <div><dt>Realisasi</dt><dd>${esc(actual==null?'Belum diukur':formatKpiValue(type,actual))}</dd></div></dl>`:''}
   ${c.note?`<p class="project-note">${esc(c.note)}</p>`:''}
-  ${edit?`<div class="actions">${c.kpi?btn('Catat angka','contentNumbers:'+c.id):''}${btn('Edit konten','workspaceItem:content/'+c.id)}</div>`:''}</article>`;
+  ${edit?workspaceActions('content',c,'day'):''}</article>`;
 }
 function refreshWorkspaceControl(action){
  render();
@@ -2567,7 +2700,7 @@ function goToWorkspaceContent(id){
 }
 function contentSheet(p,entries,editable){
  const columns=['Judul konten','Jenis konten','Kanal','Tanggal publikasi','KPI','Target','Realisasi','Status'];
- const rows=entries.map(c=>`<tr role="row" class="content-row${c.kpi?' content-has-kpi':''}${editable?' content-editable':''}">
+ const rows=entries.map(c=>`<tr role="row" class="content-row workspace-action-target${c.kpi?' content-has-kpi':''}${editable?' content-editable':''}">
    <td role="cell" class="content-title"><strong>${esc(c.title)}</strong>
     <small class="content-mobile-meta"><span>${esc(c.channel)}, ${esc(c.format)}</span>${role==='umkm'?' ':', '}<span>${showDate(c.due)}${c.pillar?', '+esc(c.pillar):''}</span></small>
     ${c.pillar?`<small class="content-wide-meta">${esc(c.pillar)}</small>`:''}
@@ -2576,8 +2709,7 @@ function contentSheet(p,entries,editable){
    <td role="cell" data-column="Tanggal publikasi" class="content-wide-meta">${showDate(c.due)}</td><td role="cell" data-column="KPI" class="content-kpi"><div>${contentKpiDisplay(c,p)}</div></td>
    ${contentMeasurementCells(c)}
    <td role="cell" data-column="Status" class="content-status"><span class="pill">${esc(c.status)}</span></td>
-   ${editable?`<td role="cell" class="content-edit-cell"><button type="button" class="circle-btn content-edit" aria-label="Edit konten ${esc(c.title)}" data-do="workspaceItem:content/${esc(c.id)}">${icon('pencil')}</button>
-    ${c.kpi?`<div class="content-quick">${btn('Catat angka','contentNumbers:'+c.id)}</div>`:''}</td>`:''}
+   ${editable?`<td role="cell" class="content-edit-cell">${workspaceActions('content',c,'list')}</td>`:''}
   </tr>`).join('');
  const emptyRow=`<tr role="row"><td role="cell" colspan="${columns.length+Number(editable)}"><p>${p.content.length?'Belum ada konten yang sesuai dengan filter ini.':'Belum ada rencana konten.'}</p></td></tr>`;
  return `<div class="content-sheet"><table role="table" class="content-table" aria-label="Rencana konten">
@@ -2590,19 +2722,20 @@ function partnershipPage(){
  if(!p)return projectList();
  const pending=p.status==='pending',editable=canUpdateWorkspace(p,a),client=a.id===p.clientId;
  const open=['active','done'].includes(p.status);
- const lastUpdate=client?[...p.kpis,...p.content,...p.tasks].reduce((latest,item)=>item.updated>latest?item.updated:latest,''):'';
+ const lastUpdate=client?[...p.kpis,...p.content,...p.tasks].reduce((latest,item)=>item.updated>latest?item.updated:latest,p.detailsUpdated||''):'';
  const tabs=open?`<div class="project-tabs" role="group" aria-label="Bagian ruang kerja">${Object.entries(projectTabs).map(([key,label])=>{
   const text=key==='content'?`<span class="project-tab-full">${label}</span><span class="project-tab-short">Konten</span>`:label;
   return `<button type="button" aria-label="${label}" data-do="workspaceTab:${key}" aria-pressed="${workspaceTab===key}">${text}</button>`;
  }).join('')}</div>`:'';
  const head=`<div class="stack${client?' project-workspace--client':''}">
   <header class="project-header">
-   <div class="project-identity">
+   <div class="project-identity workspace-action-target">
     <button type="button" class="circle-btn project-back" data-do="workspaceList" aria-label="Kembali ke daftar">${icon('arrow-left')}</button>
     <div class="project-heading"><div class="project-heading-line"><h1 id="workspace-title" tabindex="-1">${esc(p.title)}</h1><span class="pill">${projectStatus[p.status]}</span></div>
      <p>${esc(projectPartner(p,a))}${p.confirmed?', mulai '+showDate(p.confirmed):''}${p.finished?', selesai '+showDate(p.finished):''}</p>
      ${lastUpdate?`<p class="project-updated">Diperbarui ${showDate(lastUpdate)}</p>`:''}
     </div>
+   ${editable?workspaceActions('project',p,'project'):''}
    </div>${tabs}
   </header>`;
  if(pending){
@@ -2613,9 +2746,8 @@ function partnershipPage(){
  }
  if(!open)return head+`<section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p></section></div>`;
  const status=p.status==='active'&&a.type==='agency'&&!editable?'<p class="info">Aktifkan langganan dan verifikasi agensi agar bisa memperbarui ruang kerja.</p>':'';
- const body=workspaceTab==='summary'?projectSummary(p):projectItems(p,workspaceTab,editable);
- const finish=workspaceTab==='summary'&&editable?`<div class="actions">${btn('Tandai selesai','projectDecision:'+p.id+'/finish')}</div>`:'';
- return head+status+`<div class="project-section">${body}</div>`+finish+'</div>';
+ const body=workspaceTab==='summary'?projectSummary(p,editable):projectItems(p,workspaceTab,editable);
+ return head+status+`<div class="project-section">${body}</div>`+'</div>';
 }
 
 function workspaceItemForm(spec){
@@ -2627,7 +2759,7 @@ function workspaceItemForm(spec){
  if(id&&!old)return;
  const label={kpis:'KPI',content:'konten',tasks:'tugas'}[kind];
  const item=old||{id:uid(),due:kind==='content'?(workspaceTab==='content'&&currentWorkspaceContentMode()==='month'?workspaceCalendarDate(p):today()):plusDay(today(),7)};
- const fields=hiddenField('projectId',p.id)+hiddenField('itemId',item.id)+hiddenField('itemVersion',item.version||'')+hiddenField('itemKind',kind)
+ const fields=workspaceRecordFields(p,item)+hiddenField('itemKind',kind)+hiddenField('itemExisting',old?'1':'0')
   +input(kind==='content'?'Judul konten':'Nama '+label,'itemTitle',item.title,'text','required maxlength="100"',true);
  const date=dateField(kind==='content'?'Tanggal publikasi':'Tenggat','itemDate',item.due);
  let detail;
@@ -2734,17 +2866,14 @@ function updateContentNumbers(a,val){
  if(!canUpdateWorkspace(p,a)||!item?.kpi)throw Error('Angka hanya bisa diperbarui oleh agensi pada kerja sama aktif.');
  if((item.version||'')!==val('itemVersion'))throw Error('Konten sudah berubah. Buka kembali formulir.');
  item.tracking=trackingForContent(p,item,item.kpi,val);
- item.updated=today();
- item.version=uid();
- return {msg:'Angka konten tersimpan.',after:()=>requestAnimationFrame(()=>{
-  document.querySelector(`[data-do="contentNumbers:${CSS.escape(id)}"]`)?.focus({preventScroll:true});
- })};
+ touchWorkspaceItem(item);
+ return {msg:'Angka konten tersimpan.',after:()=>requestAnimationFrame(()=>focusWorkspaceAction('contentNumbers:'+id))};
 }
 function updateWorkspaceItem(a,val){
  const p=ownProject(val('projectId'),a),kind=val('itemKind'),id=val('itemId');
  if(!canUpdateWorkspace(p,a)||!['kpis','content','tasks'].includes(kind))throw Error('Perubahan hanya tersedia untuk agensi pada kerja sama aktif.');
  const items=p[kind],old=items.find(item=>item.id===id);
- if(!id||(old?.version||'')!==val('itemVersion'))throw Error('Data sudah berubah. Buka kembali formulir.');
+ if(!id||!!old!==(val('itemExisting')==='1')||(old?.version||'')!==val('itemVersion'))throw Error('Data sudah berubah. Buka kembali formulir.');
  const title=val('itemTitle'),due=val('itemDate'),note=val('itemNote');
  if(!title||!dateAvailable(due,{dataset:{}}))throw Error('Isi judul dan tanggal yang valid.');
  const patch={id,title,due,note,updated:today(),version:uid()};
@@ -2880,21 +3009,21 @@ function checkout(planId){
  const period=purchasePeriod(a,plan);
  const fields=hiddenField('invoiceId',uid())+hiddenField('planId',plan.id)+hiddenField('start',period?.start||'')+
   choose('Metode pembayaran','method',paymentMethods,paymentMethods[0],true);
- modal('Rincian pembayaran',`<p class="form-note">Simulasi Midtrans. Tidak ada biaya yang ditarik.</p>`+facts([
+ modal('Rincian pembayaran',`<p class="form-note">Tidak ada biaya yang ditarik.</p>`+facts([
   ['Produk',plan.label],['Biaya akses',money(plan.price)],['Cakupan',periodLabel(period)]
- ])+form('invoiceForm',fields,'Buat tagihan simulasi','close'));
+ ])+form('invoiceForm',fields,'Buat tagihan','close'));
 }
 function showInvoice(id){
  const a=me(),row=findInvoice(a,id);
  if(!row)return;
  const status=invoiceStatus(row),plan=planById(row.planId),next=nextClientStep(a);
- const steps=status==='pending'?form('invoiceDecision',hiddenField('invoiceId',id)+choose('Hasil simulasi','outcome',[
+ const steps=status==='pending'?form('invoiceDecision',hiddenField('invoiceId',id)+choose('Status pembayaran','outcome',[
   'Konfirmasi berhasil','Pembayaran gagal','Kedaluwarsa','Batalkan pembayaran'
- ],'Konfirmasi berhasil',true),'Terapkan hasil simulasi','close'):
+ ],'Konfirmasi berhasil',true),'Terapkan status','close'):
   status==='paid'?(row.agencyId?btn('Buka kontak agensi','contactAgency:'+row.agencyId,'primary'):a.type==='umkm'?btn(next.label,next.page,'primary'):btn('Kembali ke akun','account')):
   btn('Coba lagi atau ubah metode','checkout:'+row.planId,'primary');
  const pending=status==='pending'?'<p class="info">Paket baru aktif setelah pembayaran dikonfirmasi. Kamu bisa menutup panel dan membukanya lagi dari riwayat pembayaran.</p>':'';
- modal('Tagihan '+plan.label.toLowerCase(),`<p class="form-note">Pembayaran simulasi</p>`+facts([
+ modal('Tagihan '+plan.label.toLowerCase(),`<p class="form-note">Tidak ada biaya yang ditarik.</p>`+facts([
   ['Status',paymentStatuses[status]],['Total',money(row.amount)],['Metode',row.method],['Tanggal',showDate(row.date)],
   ...(row.agencyName?[['Agensi tujuan',row.agencyName]]:[]),['Cakupan',periodLabel(row.start?row:null)]
  ])+pending+(status==='pending'?steps:`<div class="actions">${steps}</div>`));
@@ -2919,7 +3048,7 @@ function resolveInvoice(a,val){
  const status=invoiceStatus(row);
  if(status!=='pending')return {msg:'Tagihan sudah diproses.',after:()=>showInvoice(row.id)};
  const next={'Konfirmasi berhasil':'paid','Pembayaran gagal':'failed','Kedaluwarsa':'expired','Batalkan pembayaran':'cancelled'}[val('outcome')];
- if(!next)throw Error('Pilih hasil simulasi.');
+ if(!next)throw Error('Pilih status pembayaran.');
  if(next!=='paid'){
   row.status=next;
   return {msg:paymentStatuses[next]+'.',after:()=>showInvoice(row.id)};
@@ -2937,7 +3066,7 @@ function resolveInvoice(a,val){
  else a.rights.push({id:row.id,planId:plan.id,start:today()});
  const landing=a.type==='umkm'?nextClientStep(a).page:verified(a)?'account':'verification';
  const after=()=>go(landing);
- return {msg:'Pembayaran simulasi berhasil.',after};
+ return {msg:'Pembayaran dikonfirmasi.',after};
 }
 const settingsItems={
  profile:{label:'Profil',icon:'user-round',view:profileSettings},
@@ -2946,7 +3075,7 @@ const settingsItems={
  billing:{label:'Riwayat pembayaran',icon:'inbox',view:billingSettings},
  contacts:{label:'Kontak agensi',icon:'briefcase-business',view:contactSettings},
  reminders:{label:'Pengingat',icon:'calendar-days',view:renewalSettings},
- demo:{label:'Alat demo',icon:'sparkles',view:demoSettings}
+ demo:{label:'Alat pengujian',icon:'sparkles',view:demoSettings}
 };
 let settingsSection='profile';
 
@@ -3036,33 +3165,33 @@ function contactSettings(a){
 }
 function renewalSettings(a){
  const reminder=(db.reminders||[]).find(r=>r.accountId===a.id&&r.accessId===a.access?.id&&a.reminder?.allowed);
- return `<p>Pengingat muncul menjelang akhir periode. Preferensi WhatsApp bisa dicoba dalam simulasi.</p>
-  ${reminder?`<p class="info">Pengingat WhatsApp disimulasikan pada ${showDate(reminder.date)}.</p>`:''}
+ return `<p>Pengingat muncul menjelang akhir periode.</p>
+  ${reminder?`<p class="info">Pengingat WhatsApp tercatat pada ${showDate(reminder.date)}.</p>`:''}
   <div class="actions">${btn(a.reminder?.allowed?'Ubah preferensi WhatsApp':'Atur WhatsApp','reminderSettings')}</div>`;
 }
 function demoSettings(){
- return `<p>Tanggal simulasi ${showDate(today())}</p><div class="actions">${btn('Majukan tanggal','clock')}${btn('Atur ulang data','resetDemo')}</div>`;
+ return `<p>Tanggal pengujian ${showDate(today())}</p><div class="actions">${btn('Majukan tanggal','clock')}${btn('Atur ulang data','resetDemo')}</div>`;
 }
 
 function reminderSettings(){
  const a=me(),pref=a.reminder;
- modal('Pengingat WhatsApp',`<p class="form-note">Preferensi disimpan dalam prototipe. Gunakan nomor contoh. Tidak ada pesan yang dikirim.</p>`+form('reminderForm',
+ modal('Pengingat WhatsApp',`<p class="form-note">Tidak ada pesan yang dikirim.</p>`+form('reminderForm',
   input('Nomor WhatsApp','wa',pref?.wa||'','tel','data-whatsapp autocomplete="tel" placeholder="+62 812 3456 7890"',true)+
   '<div class="wide"><label class="choice"><input type="checkbox" name="consent"'+(pref?.allowed?' checked':'')+'><span>Izinkan pengingat perpanjangan lewat WhatsApp</span></label></div>','Simpan preferensi','close'));
 }
 
 function verificationPage(a){
  const v=verificationOf(a),agency=a.type==='agency';
- const latest=[...v.audit].reverse().find(entry=>entry.reason);
+ const reason=[...v.audit].reverse().map(verificationReason).find(Boolean);
  const formReady=['unsubmitted','revise'].includes(v.status)&&(!agency||active(a));
  const next=nextClientStep(a);
  const action=v.status==='approved'?btn(agency?'Buka profil agensi':next.label,agency?'studio':next.page,'primary'):
   agency&&!active(a)&&!['rejected','suspended'].includes(v.status)?btn('Pilih langganan','account','primary'):'';
  const fields=formReady?form('verificationForm',
-  area(agency?'Bukti identitas penanggung jawab (contoh)':'Bukti keberadaan usaha (contoh)','proof',v.proof||'')+
+  area(agency?'Bukti identitas penanggung jawab':'Bukti keberadaan usaha','proof',v.proof||'')+
   (agency?area('Deskripsi atau tautan portofolio','portfolio',v.portfolio||a.profile.portfolio):''),'Kirim untuk ditinjau'):'';
  const detail={
-  unsubmitted:agency&&!active(a)?'Aktifkan langganan bulanan sebelum mengirim data verifikasi.':'Kirim data contoh untuk pemeriksaan akun.',
+  unsubmitted:agency&&!active(a)?'Aktifkan langganan bulanan sebelum mengirim data verifikasi.':'Kirim bukti untuk pemeriksaan akun.',
   pending:'Tim operasional akan meninjau bukti yang dikirim.',
   revise:'Lengkapi data berdasarkan catatan pemeriksaan, lalu kirim kembali.',
   approved:agency?'Profil dan penawaran dapat dicocokkan selama langganan aktif.':canSeeMatches(a)?'Akses diagnosis dan pencocokan tersedia sesuai paketmu.':'Pilih paket sebelum mengisi diagnosis.',
@@ -3070,9 +3199,10 @@ function verificationPage(a){
   suspended:'Akses pencocokan akun ini sedang ditangguhkan.'
  }[v.status];
  return `<div class="stack"><div class="row"><p id="verificationStatus">${detail}</p><span class="pill">${verificationStatuses[v.status]}</span></div>
-  ${latest?`<p class="info">${esc(latest.reason)}</p>`:''}${action?`<div class="actions">${action}</div>`:''}${fields}
-  ${v.status==='pending'?`<div class="settings-list"><div class="settings-row"><p>Tinjau pengajuan sebagai petugas demo di browser yang sama.</p>${demoMode?btn('Masuk sebagai petugas demo','quick:ops1'):'<a class="secondary" href="?demo">Buka mode demo</a>'}</div></div>`:''}</div>`;
+  ${reason?`<p class="info">${esc(reason)}</p>`:''}${action?`<div class="actions">${action}</div>`:''}${fields}
+  ${v.status==='pending'?`<div class="settings-list"><div class="settings-row">${demoMode?btn('Masuk sebagai petugas verifikasi','quick:ops1'):'<a class="secondary" href="?demo">Buka alat pengujian</a>'}</div></div>`:''}</div>`;
 }
+function verificationReason(row){return row.reason==='Akun ilustrasi untuk prototipe.'?'':row.reason}
 function updateVerification(a,data,status,actor,reason='',note=''){
  a.verification={...verificationOf(a),...data,status,audit:[...verificationOf(a).audit,{status,actor,reason,note,at:new Date().toISOString()}]};
 }
@@ -3088,8 +3218,8 @@ function submitVerification(a,val){
 function operations(){
  const list=db.accounts.filter(a=>a.type!=='ops'&&verificationOf(a).status!=='unsubmitted')
   .sort((a,b)=>Number(verificationOf(b).status==='pending')-Number(verificationOf(a).status==='pending'));
- const cards=list.map(a=>`<article class="panel"><div class="row"><div><h2>${esc(displayName(a))}</h2><p>${roleLabel[a.type]}${a.demo?', akun contoh':''}</p></div><span class="pill">${verificationStatuses[verificationOf(a).status]}</span></div><div class="actions">${btn('Periksa akun '+displayName(a),'review:'+a.id)}</div></article>`).join('');
- return `<div class="stack"><p class="info">Panel petugas untuk simulasi. Gunakan bukti dan informasi kontak contoh.</p>${cards||empty('Belum ada pengajuan verifikasi','Pengajuan muncul setelah pengguna mengirim bukti.')}</div>`;
+ const cards=list.map(a=>`<article class="panel"><div class="row"><div><h2>${esc(displayName(a))}</h2><p>${roleLabel[a.type]}</p></div><span class="pill">${verificationStatuses[verificationOf(a).status]}</span></div><div class="actions">${btn('Periksa akun '+displayName(a),'review:'+a.id)}</div></article>`).join('');
+ return `<div class="stack">${cards||empty('Belum ada pengajuan verifikasi','Pengajuan muncul setelah pengguna mengirim bukti.')}</div>`;
 }
 function reviewAccount(id){
  if(role!=='ops'||!demoMode)return;
@@ -3100,11 +3230,15 @@ function reviewAccount(id){
  const options=v.status==='pending'?['Setujui','Minta perbaikan','Tolak']:v.status==='approved'?['Tangguhkan']:[];
  const fields=hiddenField('accountId',id)+hiddenField('revision',v.audit.length)+pickField('Keputusan','decision',options.map(label=>({value:label,label})),undefined,true)+
   area('Alasan untuk pengguna','reason','')+field('Catatan internal (opsional)','note','<textarea id="note" name="note" maxlength="1200"></textarea>',true);
- const audit=v.audit.slice().reverse().map(row=>`<div class="ledger"><div><strong>${verificationStatuses[row.status]}</strong><p>${esc(row.reason||'Perubahan status')}${row.note?' / '+esc(row.note):''}</p></div><small>${esc(db.accounts.find(actor=>actor.id===row.actor)?.name||row.actor)}, ${esc(new Intl.DateTimeFormat('id-ID',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(row.at)))}</small></div>`).join('');
+ const audit=v.audit.slice().reverse().map(row=>{
+  const actor=db.accounts.find(a=>a.id===row.actor);
+  const name=actor?displayName(actor):row.actor==='Tim operasional contoh'?'Tim operasional':row.actor;
+  return `<div class="ledger"><div><strong>${verificationStatuses[row.status]}</strong><p>${esc(verificationReason(row)||'Perubahan status')}${row.note?' / '+esc(row.note):''}</p></div><small>${esc(name)}, ${esc(new Intl.DateTimeFormat('id-ID',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(row.at)))}</small></div>`;
+ }).join('');
  modal('Verifikasi '+displayName(a),facts([['Jenis akun',roleLabel[a.type]],['Penanggung jawab',a.owner],['Bukti',v.proof],...(a.type==='agency'?[['Portofolio',v.portfolio||a.profile.portfolio]]:[])])+ (options.length?form('reviewForm',fields,'Simpan keputusan','close'):'')+`<h3 class="audit-title">Riwayat pemeriksaan</h3>${audit}`);
 }
 function decideVerification(operator,val){
- if(operator.type!=='ops'||!demoMode)throw Error('Panel pemeriksaan hanya tersedia untuk petugas demo.');
+ if(operator.type!=='ops'||!demoMode)throw Error('Panel pemeriksaan hanya tersedia untuk petugas verifikasi.');
  const a=db.accounts.find(o=>o.id===val('accountId')&&o.type!=='ops');
  const v=verificationOf(a);
  const next={Setujui:'approved','Minta perbaikan':'revise',Tolak:'rejected',Tangguhkan:'suspended'}[val('decision')];
@@ -3144,7 +3278,7 @@ function demoEntry(label,id,iconName){
 function authBody(){
  if(authTab==='login'){
   const loginForm=form('loginForm',input('Email','email','','email','required maxlength="120" autocomplete="username"',true)+passwordField('Kata sandi','maxlength="64" autocomplete="current-password"'),'Masuk');
-  const quick=`<div class="demo" role="group" aria-label="Akun contoh"><p class="demo-label">Akun contoh</p>${demoEntry('Kopi Dinda (UMKM)','u1','house')}${demoEntry('NexaSocial (agensi)','a1','briefcase-business')}${demoMode?btn('Petugas demo','quick:ops1'):''}</div>`;
+  const quick=`<div class="demo" role="group" aria-label="Akses cepat"><p class="demo-label">Akses cepat</p>${demoEntry('Kopi Dinda (UMKM)','u1','house')}${demoEntry('NexaSocial (agensi)','a1','briefcase-business')}${demoMode?btn('Petugas verifikasi','quick:ops1'):''}</div>`;
   return quick+loginForm;
  }
  const picker=`<fieldset class="typepick wide"><legend>Jenis akun</legend>${[['umkm','UMKM','Cari agensi yang cocok'],['agency','Agensi','Temukan UMKM yang cocok']].map(([v,t,d],i)=>`<label class="choice"><input type="radio" name="type" value="${v}"${i===0?' checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</fieldset>`;
@@ -3153,7 +3287,7 @@ function authBody(){
 function authHTML(){
  const tabs=`<div class="seg" role="group" aria-label="Masuk atau daftar">${[['login','Masuk'],['signup','Daftar']].map(([k,l])=>`<button type="button" data-do="authTab:${k}" aria-pressed="${authTab===k}">${l}</button>`).join('')}</div>`;
  const sample=nexaProfile(),example=sample.packages[1];
- return `<div class="auth-shell"><section class="auth-card"><div class="auth-brand">${LOGO}<span>MarkMatch</span></div><h1 id="authTitle">${authHeading()}</h1><p class="prototype-note">Prototipe MarkMatch. Gunakan data contoh.</p>${tabs}<div id="authBody">${authBody()}</div></section><section class="auth-story" aria-labelledby="story-title"><h2 id="story-title">Cocokkan kebutuhan, bukan coba-coba.</h2><p>Temukan layanan pemasaran dan agensi terverifikasi yang sesuai dengan kebutuhan usahamu.</p>${matchNote(example.name,'Contoh penawaran '+sample.name,[['Layanan',example.service],['Harga jasa',money(example.price)],['Durasi',example.duration]])}</section></div>`;
+ return `<div class="auth-shell"><section class="auth-card"><div class="auth-brand">${LOGO}<span>MarkMatch</span></div><h1 id="authTitle">${authHeading()}</h1>${tabs}<div id="authBody">${authBody()}</div></section><section class="auth-story" aria-labelledby="story-title"><h2 id="story-title">Cocokkan kebutuhan, bukan coba-coba.</h2><p>Temukan layanan pemasaran dan agensi terverifikasi yang sesuai dengan kebutuhan usahamu.</p>${matchNote(example.name,'Contoh penawaran '+sample.name,[['Layanan',example.service],['Harga jasa',money(example.price)],['Durasi',example.duration]])}</section></div>`;
 }
 function renderAuth(){$('auth').innerHTML=authHTML();playMotion($('auth').querySelector('.auth-card'),'auth')}
 // Ganti Masuk/Daftar: penanda tab bergeser, formulir lama memudar, lalu formulir baru muncul
@@ -3384,6 +3518,8 @@ function pilotAction(name,arg){
   workspaceContentMode=arg;refreshWorkspaceControl('workspaceContentMode:'+arg);
  }
  else if(name==='workspaceMetricPicker')workspaceMetricPicker();
+ else if(name==='workspaceRemove')confirmWorkspaceRemoval(arg);
+ else if(name==='workspaceProjectEdit')editWorkspaceProject(arg);
  else if(name==='workspaceTaskDone')confirmWorkspaceRecord('taskDone',arg);
  else if(name==='contentNumbersClear')confirmWorkspaceRecord('clearNumbers',arg);
  else if(name==='profileSettings')go('settings',0,phoneQuery.matches?'menu':'profile');
@@ -3438,6 +3574,7 @@ document.addEventListener('click',e=>{
  }
  const searchField=e.target.closest('.search-field,.picker-search');
  if(searchField&&!e.target.closest('input'))searchField.querySelector('input').focus();
+ if(toggleWorkspaceActions(e.target))return;
  const button=e.target.closest('[data-do]');if(button){if(button.closest('#searchResults')){$('searchInput').focus();closeSearch(true)}handleAction(button.dataset.do)}
 });
 // Ringkasan dropdown multi-pilih selalu mengikuti kotak centang.
@@ -3508,12 +3645,16 @@ document.addEventListener('change',e=>{
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
 
-const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm','workspaceRecordForm'];
+const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm','workspaceRecordForm','workspaceRemoveForm','workspaceProjectForm'];
 function withDB(callback){
  const run=()=>{db=loadDB();return callback()};
  return navigator.locks?navigator.locks.request(dbKey,run):Promise.resolve().then(run);
 }
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  const toggle=$('view').querySelector('[data-workspace-toggle][aria-expanded="true"]');
+  if(toggle){e.preventDefault();toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});return}
+ }
  const day=e.target.closest('.workspace-day'),step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
  if(!day||!step)return;
  e.preventDefault();
@@ -3540,6 +3681,8 @@ function updatePilotForm(el,fd){
   case 'projectDecisionForm':return updateProjectDecision(a,val);
   case 'workspaceItemForm':return updateWorkspaceItem(a,val);
   case 'workspaceRecordForm':return updateWorkspaceRecord(a,val);
+  case 'workspaceRemoveForm':return removeWorkspaceItem(a,val);
+  case 'workspaceProjectForm':return updateWorkspaceProject(a,val);
   case 'contentNumbersForm':return updateContentNumbers(a,val);
   case 'reviewForm':return decideVerification(a,val);
   case 'invoiceForm':return createInvoice(a,val);
@@ -3553,9 +3696,9 @@ function updatePilotForm(el,fd){
   }
   case 'clockForm':{
    const days=Number(val('days'));
-   if(!demoMode||!Number.isInteger(days)||days<1||days>365)throw Error('Masukkan 1 sampai 365 hari di mode demo.');
+   if(!demoMode||!Number.isInteger(days)||days<1||days>365)throw Error('Masukkan 1 sampai 365 hari.');
    db.offset+=days;
-   return {msg:'Tanggal simulasi diperbarui.'};
+   return {msg:'Tanggal pengujian diperbarui.'};
   }
   case 'diagnosisForm':{
    if(!canDiagnose(a))throw Error('Verifikasi akun dan aktifkan akses sebelum mengisi diagnosis.');
@@ -4081,7 +4224,7 @@ function validateForm(form){
 }
 const tooltipTargets=[
  '.side .nav','.side .logout','.top .circle-btn','.top-user',
- '.close','.drawer-close','.project-back','.workspace-month-arrow','.workspace-day-add','.workspace-task-check','.calendar-head .circle-btn','.input-action','.package-edit','.content-edit'
+ '.close','.drawer-close','.workspace-action-button','.project-back','.workspace-month-arrow','.workspace-day-add','.workspace-task-check','.calendar-head .circle-btn','.input-action','.package-edit','.content-edit'
 ].map(selector=>selector+'[aria-label]').join(',');
 let tipAnchor=null,tipTimer;
 function tooltipTarget(node){
