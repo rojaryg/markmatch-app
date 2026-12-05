@@ -299,6 +299,18 @@ a { color: var(--accent); }
 .package-meta strong { color: var(--ink); }
 .package-card>ul { margin-block: 10px 0; padding-inline-start: 20px; }
 .diagnosis-form,.diagnosis-result { max-width: 720px; }
+.works { display: grid; gap: 10px; margin-top: 12px; }
+.work { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 13px 15px; }
+.work-head { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 12px; }
+.work h3 { font-size: 16px; margin: 2px 0 0; }
+.work-label { margin: 0; font-size: 12px; font-weight: 650; color: var(--accent); }
+.work-meta { margin: 3px 0 8px; font-size: 13px; }
+.work-results { margin-top: 10px; }
+.work-results ul { margin-block: 4px 0; padding-inline-start: 18px; }
+.portfolio-summary { margin-top: 8px; }
+.work-fold .works { margin-top: 0; }
+.work-remove { display: flex; justify-content: flex-start; margin-top: 12px; }
+@media (min-width: 1100px) { .portfolio-panel .works { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .result-count { font-size: 13px; }
 .offer { padding-bottom: 13px; border-bottom: 1px solid var(--line); }
 .notice,.ledger { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -1349,6 +1361,38 @@ const dateUnit=86400000;
 // Profil berikut adalah contoh untuk hasil pencocokan.
 // Setiap layanan punya agensi untuk semua industri, agar setiap hasil diagnosis punya pilihan.
 const productSectors = ['Kuliner','Fashion','Kecantikan','Kerajinan','Kesehatan','Perabot rumah','Elektronik','Otomotif','Pertanian'];
+// Contoh karya portofolio untuk setiap agensi contoh
+const workOf=(title,client,sector,service,year,summary,results)=>({title,client,sector,service,year,summary,results});
+const sampleWorks={
+ 'seed-ramai':[
+  workOf('Kalender unggahan harian','Teh Lestari','Kuliner','Media sosial',2025,'Kalender unggahan tiga kali seminggu dan balasan komentar harian untuk kedai teh di Medan.','Pengikut Instagram naik dari 1.200 ke 3.400 dalam 4 bulan\nRata-rata waktu balas komentar di bawah 2 jam'),
+  workOf('Seri video tips musim hujan','Bengkel Sinar Jaya','Otomotif','Media sosial',2024,'Video pendek tips merawat motor menjelang musim hujan, diunggah dua kali seminggu.','12 video Reels dalam 6 minggu\nPesan servis lewat DM naik 45%')],
+ 'seed-reka':[
+  workOf('Arahan visual katalog botani','Kebun Rupa','Kecantikan','Produksi konten',2025,'Moodboard dan sesi foto sabun serta minyak atsiri dengan nuansa kebun.','24 foto produk untuk katalog dan marketplace\nKlik pada foto utama naik 2,1 kali'),
+  workOf('Foto menu musim baru','Dapur Sambal Ceu Ani','Kuliner','Produksi konten',2024,'Sesi foto 18 menu untuk buku menu dan aplikasi pesan antar.','18 foto menu siap pakai\nPesanan lewat aplikasi naik 30% di bulan berikutnya')],
+ 'seed-titik':[
+  workOf('Iklan peluncuran koleksi','Orbit Studio','Fashion','Iklan digital',2025,'Tiga variasi materi iklan untuk peluncuran koleksi kaus lokal.','Pendapatan 3,4 kali biaya iklan selama 3 minggu\nBiaya per pembelian turun 28% dari kampanye sebelumnya'),
+  workOf('Konten masa pendaftaran','Kursus Bahasa Lingua','Pendidikan','Produksi konten',2024,'Delapan desain unggahan dan dua video testimoni untuk satu periode pendaftaran.','86 pendaftar baru dalam satu periode\nVideo testimoni ditonton 41 ribu kali')],
+ 'seed-cari':[
+  workOf('Halaman usaha dan pencarian lokal','Kedai Lentera','Kuliner','SEO & website',2025,'Halaman usaha responsif dan perapian profil bisnis di Google.','Masuk 3 besar untuk pencarian "kedai kopi Semarang Tengah"\nPanggilan dari Google Maps naik 60%'),
+  workOf('Website klinik sederhana','Klinik Gigi Ceria','Kesehatan','SEO & website',2024,'Website empat halaman dengan jadwal dokter dan tombol janji temu lewat WhatsApp.','120 janji temu lewat website dalam 3 bulan\nHalaman terbuka dalam kurang dari 2 detik')],
+ 'seed-suara':[
+  workOf('Peluncuran serum bersama kreator','Glow Harian','Kecantikan','Influencer marketing',2025,'Kolaborasi tiga kreator mikro untuk memperkenalkan serum baru.','Jangkauan gabungan 180 ribu akun\nKode promo kreator dipakai 640 kali'),
+  workOf('Ulasan camilan pedas','Keripik Mak Ijah','Kuliner','Influencer marketing',2024,'Lima kreator kuliner mencoba dan mengulas varian rasa baru.','Stok varian baru habis dalam 9 hari\n2.300 pengikut baru di TikTok')],
+ 'seed-lapak':[
+  workOf('Penataan toko marketplace','Batik Ayu','Fashion','Marketplace',2025,'Perapian judul, foto, dan etalase 40 produk batik, ditambah jadwal promo bulanan.','Penjualan bulanan naik 52% dalam 3 bulan\nRating toko naik dari 4,6 ke 4,9'),
+  workOf('Katalog perabot rotan','Rotan Kencana','Perabot rumah','Marketplace',2024,'Deskripsi dengan ukuran lengkap dan foto dimensi agar pembeli tidak salah pilih.','Retur karena salah ukuran turun 70%\nMasuk etalase pilihan marketplace selama 2 minggu')],
+ 'seed-pesan':[
+  workOf('Pengingat pesanan ulang','Roti Hangat','Kuliner','Email & WhatsApp',2025,'Jadwal pesan promo dan pengingat pesanan ulang untuk pelanggan langganan roti.','38% pelanggan memesan lagi dalam 30 hari\n82% pesan dibuka'),
+  workOf('Kabar sanggar lewat email','Sanggar Tari Sekar','Pendidikan','Email & WhatsApp',2024,'Buletin bulanan dan pengingat jadwal latihan untuk orang tua murid.','Kehadiran latihan naik 15%\n91% murid mendaftar ulang semester berikutnya')],
+ 'seed-rupa':[
+  workOf('Identitas merek tenun','Tenun Rasa','Kerajinan','Branding & desain',2025,'Logo, palet warna, dan panduan kemasan untuk usaha tenun rumahan.','Panduan merek 12 halaman\nKemasan baru dipakai di 3 toko oleh-oleh'),
+  workOf('Penyegaran logo apotek','Apotek Sehat Sentosa','Kesehatan','Branding & desain',2024,'Perapian logo lama agar jelas terbaca di papan nama dan media sosial.','Logo baru terpasang di 2 cabang\nSatu sistem warna untuk papan nama, struk, dan Instagram')],
+ nexa:[
+  workOf('Kalender konten kedai kopi','Kopi Sela','Kuliner','Media sosial',2025,'Kalender konten dan seri kampanye "Pagi di Sela" untuk kedai kopi di Jakarta Selatan.','Interaksi Instagram naik 3 kali lipat dalam 2 bulan\nKunjungan akhir pekan naik 25%'),
+  workOf('Iklan musim liburan','Penginapan Bukit Asri','Pariwisata','Iklan digital',2025,'Iklan Instagram dan Facebook untuk mengisi kamar selama libur sekolah.','Tingkat hunian 94% selama libur sekolah\nBiaya per pemesanan Rp38.000'),
+  workOf('Peluncuran perawatan rambut','Salon Rona','Kecantikan','Media sosial',2024,'Konten edukasi dan siaran langsung mingguan untuk produk perawatan rambut baru.','410 botol terjual di bulan pertama\n1.800 pengikut baru')]
+};
 const sampleAgencies = [
  {id:'seed-ramai',name:'Kanal Ramai',city:'Medan',about:'Pengelolaan akun media sosial dan kalender unggahan agar usaha tetap aktif menyapa pelanggan.',specialties:['Media sosial'],sectors:[...sectors],capacity:2,portfolio:'Teh Lestari — kalender unggahan dan balasan komentar harian.',email:'kanal-ramai@example.test',wa:'',packages:[
   {name:'Kelola Akun Bulanan',service:'Media sosial',price:2400000,duration:'1 bulan',items:'Kalender unggahan bulanan\n10 konten untuk satu akun\nBalasan komentar dan pesan pada jam kerja\nLaporan interaksi bulanan'}]},
@@ -1370,6 +1414,7 @@ const sampleAgencies = [
   {name:'Identitas Visual Dasar',service:'Branding & desain',price:3800000,duration:'4 minggu',items:'Logo dan variasinya\nPalet warna dan huruf\nPanduan merek satu halaman'},
   {name:'Penyegaran Logo',service:'Branding & desain',price:2500000,duration:'2 minggu',items:'Perapian logo yang sudah ada\nDua pilihan palet warna\nFile logo untuk media sosial dan kemasan'}]}
 ];
+sampleAgencies.forEach(a=>a.works=sampleWorks[a.id]||[]);
 const sampleClients = [
  {id:'benang',name:'Benang Sore',sector:'Fashion',goal:goals[0],obstacle:'Akun jarang terurus',channel:'TikTok',budget:4500000,email:'',wa:''},
  {id:'tanah',name:'Tanah Cerita',sector:'Kerajinan',goal:goals[1],obstacle:'Foto dan video produk terbatas',channel:'Marketplace',budget:2800000,email:'',wa:''},
@@ -1383,8 +1428,8 @@ const sampleClients = [
  {id:'senyum',name:'Klinik Senyum Sehat',sector:'Kesehatan',goal:'Mudah ditemukan secara online',obstacle:'Belum punya website atau halaman usaha',channel:'Google Maps',budget:3500000,email:'',wa:''},
  {id:'pintar',name:'Bimbel Pintar',sector:'Pendidikan',goal:'Membuat pelanggan membeli lagi',obstacle:'Belum punya daftar kontak pelanggan',channel:'WhatsApp',budget:2500000,email:'',wa:''}
 ];
-function emptyProfile(name){return {name,city:'',about:'',specialties:[],sectors:[],capacity:0,portfolio:'',email:'',wa:'',packages:[]}}
-function nexaProfile(){return {name:'NexaSocial Agency',city:'Jakarta Selatan',about:'Pengelolaan media sosial dan iklan untuk bisnis yang ingin membangun interaksi dengan pelanggan.',specialties:['Media sosial','Iklan digital'],sectors:['Kuliner','Fashion','Kecantikan','Jasa','Pariwisata'],capacity:2,portfolio:'Kopi Sela — konsep kalender konten dan seri kampanye kedai kopi.',email:'nexa@example.test',wa:'',art:{style:0,kicker:'Nexa / Seri kopi',title:['Kopi','Sela.'],tag:'Kampanye media sosial'},packages:[
+function emptyProfile(name){return {name,city:'',about:'',specialties:[],sectors:[],capacity:0,portfolio:'',email:'',wa:'',works:[],packages:[]}}
+function nexaProfile(){return {name:'NexaSocial Agency',city:'Jakarta Selatan',about:'Pengelolaan media sosial dan iklan untuk bisnis yang ingin membangun interaksi dengan pelanggan.',specialties:['Media sosial','Iklan digital'],sectors:['Kuliner','Fashion','Kecantikan','Jasa','Pariwisata'],capacity:2,portfolio:'Kopi Sela — konsep kalender konten dan seri kampanye kedai kopi.',email:'nexa@example.test',wa:'',art:{style:0,kicker:'Nexa / Seri kopi',title:['Kopi','Sela.'],tag:'Kampanye media sosial'},works:structuredClone(sampleWorks.nexa),packages:[
  {name:'Social Media Starter',service:'Media sosial',price:4000000,duration:'1 bulan',items:'Strategi konten untuk satu akun\nKalender dan 12 konten\nLaporan performa bulanan'},
  {name:'Kelola Akun Kedai',service:'Media sosial',price:2900000,duration:'1 bulan',items:'Kalender unggahan\n8 konten Instagram\nRingkasan interaksi pelanggan'}]}}
 
@@ -1431,11 +1476,22 @@ function prepareDemoPreset(data){
  data.demoPreset=1;
  return true;
 }
+// Data lama belum punya daftar karya. Akun agensi contoh langsung diberi karya contoh.
+function addWorks(data){
+ let changed=false;
+ data.accounts.forEach(a=>{
+  if(a.type!=='agency'||!a.profile||Array.isArray(a.profile.works))return;
+  a.profile.works=a.demo&&a.id==='a1'?structuredClone(sampleWorks.nexa):[];
+  changed=true;
+ });
+ return changed;
+}
 let cachedDB=null;
 function loadDB(){
  const raw=read(dbKey,null);
  if(raw&&Array.isArray(raw.accounts)){
-  if(prepareDemoPreset(raw))write(dbKey,raw);
+  const preset=prepareDemoPreset(raw),works=addWorks(raw);
+  if(preset||works)write(dbKey,raw);
   return cachedDB=raw;
  }
  if(!cachedDB){cachedDB=seedDB();write(dbKey,cachedDB)}
@@ -1746,22 +1802,50 @@ function details(id){
   const reason=matches.includes(p)?matchReason(a,mine,p):inResults?'Di luar hasil pencocokan saat ini.':'';
   return `<section class="offer" data-offer="${i}"${compact&&i?' hidden':''}>${reason?`<p class="why">${esc(reason)}</p>`:''}${packageBlock(p)}${packActions(a,p)}</section>`;
  }).join('');
+ const works=a.works||[];
  const contactHint=matches.length&&!hasContact(a)&&!contactRight(me(),a.id)?'<p class="info">Agensi belum menambahkan kontak. Coba lihat agensi lain yang cocok.</p>':'';
- modal(a.name,`<p>${esc(a.about)}</p>${a.demo?'<p class="sample-label">Profil dan portofolio contoh</p>':''}${facts([['Kota',a.city],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)],['Portofolio',a.portfolio]])}<h3 class="audit-title">Penawaran layanan</h3>${chooser}${offers}${contactHint}<div class="actions">${contactAction(a)}${partnershipAction(id)}</div>`);
+ modal(a.name,`<p>${esc(a.about)}</p>${a.demo?'<p class="sample-label">Profil dan portofolio contoh</p>':''}${facts([['Kota',a.city],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)],...(works.length?[]:[['Portofolio',a.portfolio]])])}${works.length?`<details class="fold work-fold"><summary>Portofolio (${works.length} karya)${icon('chevron-down')}</summary><div class="fold-body">${worksList(works)}</div></details>`:''}<h3 class="audit-title">Penawaran layanan</h3>${chooser}${offers}${contactHint}<div class="actions">${contactAction(a)}${partnershipAction(id)}</div>`);
  if(compact)wireOffers();
+}
+// ---------- Portofolio: daftar karya agensi ----------
+function workCard(w,i,editable){
+ const edit=editable?`<button type="button" class="circle-btn package-edit" data-do="editWork:${i}" aria-label="Edit karya ${esc(w.title)}">${icon('pencil')}</button>`:'';
+ const meta=[w.client,w.sector,w.year].filter(Boolean).join(' · ');
+ const results=w.results?`<div class="work-results"><p class="work-label">Hasil</p>${listItems(w.results)}</div>`:'';
+ return `<article class="work"><div class="work-head"><div><p class="work-label">${esc(serviceLabel(w.service))}</p><h3>${esc(w.title)}</h3></div>${edit}</div><p class="work-meta">${esc(meta)}</p><p>${esc(w.summary)}</p>${results}</article>`;
+}
+function worksList(works,editable=false){return `<div class="works">${works.map((w,i)=>workCard(w,i,editable)).join('')}</div>`}
+function portfolioPanel(a){
+ const works=a.works||[];
+ const list=works.length?worksList(works,true):'<p>Belum ada karya. Tambahkan contoh proyek agar UMKM bisa melihat hasil kerjamu.</p>';
+ return `<section class="panel portfolio-panel"><div class="package-card-head"><h2>Portofolio</h2>${btn('Tambah karya','editWork:-1')}</div>${a.portfolio?`<p class="wrap portfolio-summary">${esc(a.portfolio)}</p>`:''}${list}</section>`;
+}
+function editWork(index){
+ const a=me().profile,works=a.works||[];
+ if(index>=0&&!works[index])return;
+ const w=works[index]||{title:'',client:'',sector:a.sectors[0]||sectors[0],service:a.specialties[0]||services[0],year:new Date().getFullYear(),summary:'',results:''};
+ const results=field('Hasil yang dicapai (satu per baris, opsional)','workResults',`<textarea id="workResults" name="workResults" maxlength="600" placeholder="Misalnya: Pesanan naik 30% dalam 2 bulan">${esc(w.results)}</textarea>`,true);
+ const fields=input('Judul proyek','workTitle',w.title,'text','required maxlength="80"',true)+'<div class="field-pair">'+input('Nama klien','workClient',w.client,'text','required maxlength="80"')+input('Tahun','workYear',w.year,'number','required min="2000" max="2100" step="1" inputmode="numeric"')+'</div>'+choose('Industri klien','workSector',sectors,w.sector)+choose('Layanan','workService',services,w.service)+area('Ringkasan pekerjaan','workSummary',w.summary)+results+hiddenField('index',index)+hiddenField('revision',index<0?'':JSON.stringify(w));
+ const remove=index<0?'':`<div class="work-remove">${btn('Hapus karya','removeWork:'+index)}</div>`;
+ modal(index<0?'Tambah karya':'Edit karya',form('workForm',fields,'Simpan karya','close')+remove);
+}
+function removeWork(index){
+ const w=me().profile.works?.[index];
+ if(!w)return;
+ modal('Hapus karya?',`<p>“${esc(w.title)}” untuk ${esc(w.client)} akan dihapus dari portofolio.</p>`+form('workRemoveForm',hiddenField('index',index)+hiddenField('revision',JSON.stringify(w)),'Hapus karya','editWork:'+index));
 }
 // ---------- Sisi agensi ----------
 function studio(){
  const user=me(),a=user.profile;
  const hint=a.packages.length?'':`<div class="notice"><div><strong>Agensimu belum bisa dicocokkan</strong><p>Lengkapi profil, lalu tambahkan minimal satu penawaran layanan.</p></div></div>`;
- return hint+`<div class="layout"><div class="stack"><section class="panel"><h2>${esc(a.name)}</h2><p>${esc(a.about||'Belum ada deskripsi agensi.')}</p>${facts([['Lokasi',a.city],['Spesialisasi',a.specialties.map(serviceLabel).join(', ')],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)]])}</section><section class="panel"><h2>Portofolio</h2><p class="wrap">${esc(a.portfolio||'Belum ada portofolio.')}</p></section></div><aside class="summary"><h2>Ringkasan studio</h2>${facts([['Penawaran layanan',a.packages.length],['Peluang cocok',clients().filter(b=>matchedPackages(agencyView(user),b).length).length],['Kontak',a.email||a.wa?'Sudah diisi':'Belum diisi']])}<div class="actions" style="margin-top:16px">${btn('Lihat peluang UMKM','leads')}</div></aside></div>`;
+ return hint+`<div class="layout"><div class="stack"><section class="panel"><h2>${esc(a.name)}</h2><p>${esc(a.about||'Belum ada deskripsi agensi.')}</p>${facts([['Lokasi',a.city],['Spesialisasi',a.specialties.map(serviceLabel).join(', ')],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)]])}</section>${portfolioPanel(a)}</div><aside class="summary"><h2>Ringkasan studio</h2>${facts([['Penawaran layanan',a.packages.length],['Peluang cocok',clients().filter(b=>matchedPackages(agencyView(user),b).length).length],['Kontak',a.email||a.wa?'Sudah diisi':'Belum diisi']])}<div class="actions" style="margin-top:16px">${btn('Lihat peluang UMKM','leads')}</div></aside></div>`;
 }
 function editProfile(){
  const a=me().profile;
  const sections=[
   ['basics','Profil dasar',input('Nama agensi','name',a.name)+input('Kota','city',a.city)+area('Tentang agensi','about',a.about)],
   ['services','Layanan dan industri',checks('Spesialisasi','specialties',services,a.specialties)+checks('Industri klien','sectors',sectors,a.sectors)+input('Kapasitas penerimaan (internal)','capacity',a.capacity,'number','required min="0" max="1000" step="1" inputmode="numeric"',true)+'<p class="field-note wide">Isi 0 saat agensi tidak menerima klien baru.</p>'],
-  ['work','Portofolio',area('Portofolio atau contoh proyek','portfolio',a.portfolio)],
+  ['work','Portofolio',area('Ringkasan portofolio','portfolio',a.portfolio)+'<p class="field-note wide">Contoh proyek lengkap ditambahkan di halaman Profil agensi, bagian Portofolio.</p>'],
   ['contact','Kontak',contactFields(a)]
  ];
  const tabs=`<div class="profile-tabs" role="group" aria-label="Bagian profil">${sections.map(([id,label],index)=>`<button type="button" aria-controls="profile-${id}" aria-pressed="${index===0}">${esc(label)}</button>`).join('')}</div>`;
@@ -2895,7 +2979,7 @@ function render(){
 
 // ---------- Aksi ----------
 function pilotAction(name,arg){
- if(['editProfile','editPack','client','contactClient'].includes(name)&&!canEditAgency(me()))return true;
+ if(['editProfile','editPack','editWork','removeWork','client','contactClient'].includes(name)&&!canEditAgency(me()))return true;
  if(name==='picker')startPicker(arg);
  else if(name==='pick'||name==='unpick')selectPack(arg,name==='unpick');
  else if(name==='checkout'&&me())checkout(arg);
@@ -2935,6 +3019,8 @@ function handleAction(action){
  case 'detail':details(arg);break;
  case 'editProfile':editProfile();break;
  case 'editPack':editPack(Number(arg));break;
+ case 'editWork':editWork(Number(arg));break;
+ case 'removeWork':removeWork(Number(arg));break;
  case 'client':showClient(arg);break;
  case 'contactAgency':showContact('agency',arg);break;
  case 'contactClient':showContact('client',arg);break;
@@ -3024,7 +3110,7 @@ document.addEventListener('change',e=>{
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
 
-const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm'];
+const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm'];
 function withDB(callback){
  const run=()=>{db=loadDB();return callback()};
  return navigator.locks?navigator.locks.request(dbKey,run):Promise.resolve().then(run);
@@ -3081,12 +3167,15 @@ function updatePilotForm(el,fd){
   }
   case 'profileForm':
   case 'packageForm':
+  case 'workForm':
+  case 'workRemoveForm':
    if(!canEditAgency(a))throw Error('Verifikasi dan langganan aktif diperlukan untuk mengubah profil atau penawaran.');
    return updateAgency(a,el,fd,val);
  }
 }
 function updateAgency(user,el,fd,val){
  const a=user.profile;
+ if(el.id==='workForm'||el.id==='workRemoveForm')return updateWorks(a,el,val);
  if(el.id==='packageForm'){
   const pack={name:val('name'),service:val('service'),price:moneyValue(val('price')),duration:val('duration'),items:val('items')};
   if(!a.specialties.includes(pack.service))throw Error('Spesialisasi berubah. Buka kembali formulir penawaran.');
@@ -3118,6 +3207,19 @@ function updateAgency(user,el,fd,val){
   return {msg:'Profil disimpan dan dikirim untuk pemeriksaan ulang.',after:()=>go('verification')};
  }
  return {msg:'Profil agensi diperbarui.'};
+}
+// Tambah, ubah, atau hapus satu karya portofolio
+function updateWorks(a,el,val){
+ const works=a.works||=[],index=Number(val('index'));
+ const known=index===-1&&el.id==='workForm'||Number.isInteger(index)&&works[index]&&JSON.stringify(works[index])===val('revision');
+ if(!known)throw Error('Portofolio berubah. Buka kembali karya terbaru.');
+ if(el.id==='workRemoveForm'){works.splice(index,1);return {msg:'Karya dihapus dari portofolio.'}}
+ const year=Number(val('workYear'));
+ if(!Number.isInteger(year)||year<2000||year>2100){showFieldError(el,el.elements.workYear,'Isi tahun antara 2000 dan 2100.');return null}
+ if(!services.includes(val('workService'))||!sectors.includes(val('workSector')))throw Error('Pilih layanan dan industri dari daftar.');
+ const work={title:val('workTitle'),client:val('workClient'),sector:val('workSector'),service:val('workService'),year,summary:val('workSummary'),results:val('workResults')};
+ if(index===-1)works.unshift(work);else works[index]=work;
+ return {msg:'Karya portofolio tersimpan.'};
 }
 async function submitPilot(el,button){
  const fd=new FormData(el),submitter=sessionId;
