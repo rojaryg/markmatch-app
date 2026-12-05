@@ -2797,15 +2797,29 @@ function renewalAction(a){
  if(!a.access)return '';
  return btn('Perpanjang '+accessName(a).toLowerCase(),'checkout:'+a.access.planId,'primary');
 }
-function prepareRenewalReminders(db){
- const date=today();
- db.reminders??=[];
- for(const a of db.accounts){
-  if(!active(a)||daysLeft(a)>7||!a.reminder?.allowed)continue;
-  const key=a.id+'/'+a.access.id;
-  if(db.reminders.some(r=>r.key===key))continue;
-  db.reminders.push({key,accountId:a.id,accessId:a.access.id,date,status:'simulated',channel:'WhatsApp'});
+function pendingRenewalReminder(a,data){
+ if(!active(a)||daysLeft(a)>7)return null;
+ const wa=a.type==='umkm'?a.brief?.wa:a.reminder?.allowed?a.reminder.wa:'';
+ if(!normalizeWhatsApp(wa||''))return null;
+ const key=a.id+'/'+a.access.id;
+ if(data.reminders?.some(r=>r.key===key))return null;
+ return {key,accountId:a.id,accessId:a.access.id,date:today(),status:'simulated',channel:'WhatsApp'};
+}
+function prepareRenewalReminders(data){
+ for(const a of data.accounts){
+  const reminder=pendingRenewalReminder(a,data);
+  if(reminder)(data.reminders??=[]).push(reminder);
  }
+}
+function syncUmkmRenewalReminder(user){
+ if(user.type!=='umkm'||!pendingRenewalReminder(user,db))return;
+ void withDB(()=>{
+  if(readSession()!==user.id||me()?.id!==user.id)return;
+  const reminder=pendingRenewalReminder(me(),db);
+  if(!reminder)return;
+  const updated={...db,reminders:[...(db.reminders||[]),reminder]};
+  if(write(dbKey,updated))cachedDB=db=updated;
+ }).catch(()=>{});
 }
 function reminder(){
  const a=me();
@@ -2922,7 +2936,7 @@ let settingsSection='profile';
 function settingsFor(a){
  if(!a)return [];
  if(a.type==='ops')return ['profile'];
- return ['profile','verification','plans','billing',...(a.type==='umkm'?['contacts']:[]),'reminders',...(demoMode?['demo']:[])];
+ return ['profile','verification','plans','billing',a.type==='umkm'?'contacts':'reminders',...(demoMode?['demo']:[])];
 }
 function resolveSettingsPage(requested,section){
  if(!['account','verification','settings'].includes(requested))return requested;
@@ -3325,7 +3339,8 @@ function render(){
  const views={home,diagnosis,result,matches:matchingPage,studio,packages,leads,settings:settingsPage,operations,partnerships:partnershipPage,compare:comparison};
  const agencyLocked=role==='agency'&&['studio','packages','leads'].includes(page)&&!open;
  const clientLocked=role==='umkm'&&(page==='diagnosis'?!canDiagnose(user):['result','matches'].includes(page)&&!canSeeMatches(user));
- $('view').innerHTML=(page==='home'?'':reminder())+(agencyLocked?agencyGate():clientLocked?clientGate(user):views[page]());
+ $('view').innerHTML=reminder()+(agencyLocked?agencyGate():clientLocked?clientGate(user):views[page]());
+ syncUmkmRenewalReminder(user);
  renderPosters();
 }
 
@@ -3356,7 +3371,7 @@ function pilotAction(name,arg){
  else if(name==='contentNumbersClear')confirmWorkspaceRecord('clearNumbers',arg);
  else if(name==='profileSettings')go('settings',0,phoneQuery.matches?'menu':'profile');
  else if(name==='settingsSection')go('settings',0,arg);
- else if(name==='reminderSettings'&&me()&&me().type!=='ops')reminderSettings();
+ else if(name==='reminderSettings'&&me()?.type==='agency')reminderSettings();
  else if(name==='clock'&&demoMode&&me())clockForm();
  else if(name==='resetDemo'&&demoMode)resetModal();
  else if(name==='resetConfirm'&&demoMode)resetDemo();
@@ -3513,7 +3528,7 @@ function updatePilotForm(el,fd){
   case 'invoiceForm':return createInvoice(a,val);
   case 'invoiceDecision':return resolveInvoice(a,val);
   case 'reminderForm':{
-   if(a.type==='ops')throw Error('Preferensi hanya tersedia untuk UMKM dan agensi.');
+   if(a.type!=='agency')throw Error('Preferensi pengingat hanya tersedia untuk agensi.');
    const allowed=fd.has('consent'),wa=normalizeWhatsApp(val('wa'));
    if(allowed&&!wa){showFieldError(el,el.elements.wa,'Isi nomor WhatsApp untuk menerima pengingat.');return null}
    a.reminder={allowed,wa:allowed?wa:'',at:new Date().toISOString()};
