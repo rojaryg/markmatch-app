@@ -354,8 +354,16 @@ dialog::backdrop { background: var(--scrim); }
 .seg { display: flex; gap: 3px; margin-bottom: 15px; padding: 3px; background: var(--layer-high); border-radius: 999px; }
 .seg button { flex: 1; min-height: 38px; border-radius: 999px; font-weight: 650; }
 .seg button[aria-pressed="true"] { color: var(--accent); }
-.demo { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); }
-.demo .actions { margin-top: 8px; }
+.demo { display: grid; gap: 7px; margin-bottom: 16px; }
+.demo-label { font-size: 13px; font-weight: 650; }
+.demo-entry {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 9px;
+  min-height: 46px; padding: 8px 11px; border: 1px solid transparent; border-radius: 14px;
+  background: var(--accent-box); color: var(--on-box); text-align: left; font-weight: 650;
+}
+.demo-entry .icon { width: 17px; height: 17px; }
+@media (hover:hover) { .demo-entry:hover { border-color: var(--accent); } }
+.demo .secondary { justify-self: start; }
 .typepick { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; min-width: 0; padding: 0; margin: 0; border: 0; }
 .typepick legend { padding: 0; margin-bottom: 7px; font-weight: 650; }
 .choice { display: flex; align-items: start; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
@@ -1230,16 +1238,42 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function seedDB(){
  const day=dayAt(0),until=addMonths(day,1);
  const exampleVerification={status:'approved',audit:[{status:'approved',actor:'Tim operasional contoh',at:new Date().toISOString(),reason:'Akun ilustrasi untuk prototipe.'}]};
- return {offset:0,contacts:[],tickets:[],reminders:[],accounts:[
+ const fresh={offset:0,contacts:[],tickets:[],reminders:[],accounts:[
   {id:'u1',type:'umkm',name:'Kopi Dinda',owner:'Dinda Prameswari',email:'dinda@example.test',demo:true,verification:structuredClone(exampleVerification),history:[],rights:[],brief:null,saved:[]},
   {id:'a1',type:'agency',name:'NexaSocial Agency',owner:'Raka Mahendra',email:'nexa@example.test',demo:true,verification:structuredClone(exampleVerification),history:[{id:'demo-monthly',planId:'monthly',amount:800000,date:day,method:paymentMethods[0],status:'paid',start:day,until}],access:{id:'demo-monthly',planId:'monthly',start:day,until},profile:nexaProfile()},
   {id:'ops1',type:'ops',name:'Petugas demo',demo:true}
  ]};
+ prepareDemoPreset(fresh);
+ return fresh;
+}
+function prepareDemoPreset(data){
+ if(data.demoPreset===1)return false;
+ const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
+ const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
+ if(client&&agency){
+  const day=dayAt(data.offset),plan=planById('single'),id='demo-single-nexa';
+  client.brief??={goal:'Menambah pesanan',obstacle:'Akun jarang terurus',channel:'Instagram',sector:'Kuliner',budget:3000000,email:'dinda@example.test',wa:''};
+  if(!client.rights.some(right=>right.agencyId===agency.id)){
+   client.rights.push({id,planId:plan.id,agencyId:agency.id,start:day});
+   client.history.push({id,planId:plan.id,agencyId:agency.id,agencyName:displayName(agency),amount:plan.price,date:day,method:paymentMethods[0],status:'paid'});
+  }
+  if(agency.access?.id==='demo-monthly'&&agency.access.until<=day){
+   const until=addMonths(day,1);
+   Object.assign(agency.access,{start:day,until});
+   const invoice=agency.history.find(row=>row.id===agency.access.id);
+   if(invoice)Object.assign(invoice,{date:day,start:day,until});
+  }
+ }
+ data.demoPreset=1;
+ return true;
 }
 let cachedDB=null;
 function loadDB(){
  const raw=read(dbKey,null);
- if(raw&&Array.isArray(raw.accounts))return cachedDB=raw;
+ if(raw&&Array.isArray(raw.accounts)){
+  if(prepareDemoPreset(raw))write(dbKey,raw);
+  return cachedDB=raw;
+ }
  if(!cachedDB){cachedDB=seedDB();write(dbKey,cachedDB)}
  return cachedDB;
 }
@@ -1943,11 +1977,14 @@ function resetDemo(){
 
 // ---------- Masuk, daftar, keluar ----------
 function authHeading(){return authTab==='login'?'Masuk ke MarkMatch':'Buat akun baru'}
+function demoEntry(label,id,iconName){
+ return `<button type="button" class="demo-entry" data-do="quick:${id}">${icon(iconName)}<span>${esc(label)}</span>${icon('arrow-right')}</button>`;
+}
 function authBody(){
  if(authTab==='login'){
   const loginForm=form('loginForm',input('Email','email','','email','required maxlength="120" autocomplete="username"',true)+passwordField('Kata sandi','maxlength="64" autocomplete="current-password"'),'Masuk');
-  const quick=`<div class="demo"><p class="small">Masuk cepat</p><div class="actions">${btn('Kopi Dinda (UMKM)','quick:u1')}${btn('NexaSocial (agensi)','quick:a1')}${btn('Petugas demo','quick:ops1')}</div></div>`;
-  return loginForm+(demoMode?quick:'<div class="demo"><a class="secondary" href="?demo">Coba dengan akun contoh</a></div>');
+  const quick=`<div class="demo" role="group" aria-label="Akun contoh"><p class="demo-label">Akun contoh</p>${demoEntry('Kopi Dinda (UMKM)','u1','house')}${demoEntry('NexaSocial (agensi)','a1','briefcase-business')}${demoMode?btn('Petugas demo','quick:ops1'):''}</div>`;
+  return quick+loginForm;
  }
  const picker=`<fieldset class="typepick wide"><legend>Jenis akun</legend>${[['umkm','UMKM','Cari agensi yang cocok'],['agency','Agensi','Temukan UMKM yang cocok']].map(([v,t,d],i)=>`<label class="choice"><input type="radio" name="type" value="${v}"${i===0?' checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</fieldset>`;
  return form('signupForm',picker+input('Nama usaha','name','','text','required maxlength="80"',true)+input('Nama penanggung jawab','owner','','text','required maxlength="80" autocomplete="name"',true)+input('Email','email','','email','required maxlength="120" autocomplete="username"',true)+passwordField('Kata sandi (minimal 6 karakter)','minlength="6" maxlength="64" autocomplete="new-password"'),'Buat akun');
@@ -1984,6 +2021,7 @@ function initialPage(acct){
  if(acct.type==='ops')return 'operations';
  if(acct.type==='agency'&&!active(acct))return 'account';
  if(!verified(acct))return 'verification';
+ if(acct.demo)return acct.type==='umkm'?(acct.brief?'matches':'diagnosis'):'leads';
  return acct.type==='umkm'?'explore':'studio';
 }
 function enter(acct,landing=initialPage(acct)){
@@ -2023,7 +2061,7 @@ async function doSignup(el){
  });
 }
 function quickLogin(id){
- if(!demoMode)return;
+ if(!['u1','a1'].includes(id)&&!(id==='ops1'&&demoMode))return;
  db=loadDB();
  const acct=db.accounts.find(a=>a.id===id&&a.demo);
  if(acct)enter(acct);
