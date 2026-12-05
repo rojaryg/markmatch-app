@@ -291,13 +291,29 @@ a { color: var(--accent); }
 .field [aria-invalid=true],.multi-field [aria-invalid=true] { border-color: var(--accent); }
 .pkg { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 13px 15px; margin: 11px 0; }
 .pkg ul { margin-block: 7px 0; padding-inline-start: 17px; }
-.package-card-head { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; }
-.package-card-head h2 { font-size: clamp(17px,2.2vw,20px); }
+.package-directory { container-type: inline-size; }
+.package-cards { display: grid; grid-template-columns: minmax(0,1fr); gap: 13px; }
+.package-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.package-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 10px; }
+.package-card h2 { font-size: clamp(20px,2.2vw,26px); }
 .package-edit { background: var(--layer-high); color: var(--accent); }
+.package-card .package-edit { flex: none; background: var(--surface); }
 @media (hover:hover) { .package-edit:hover { background: var(--accent-box); color: var(--on-box); } }
-.package-card>.package-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; margin-top: 4px; }
-.package-meta strong { color: var(--ink); }
-.package-card>ul { margin-block: 10px 0; padding-inline-start: 20px; }
+.package-card>.package-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; margin: 0; }
+.package-meta strong { font-size: clamp(24px,2.6vw,32px); line-height: 1.15; color: var(--accent); font-variant-numeric: tabular-nums; }
+.package-duration { gap: 5px; padding-block: 5px; background: var(--surface); color: var(--ink); font-size: 13px; }
+.package-duration .icon { width: 16px; height: 16px; }
+.package-results { display: grid; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.package-results li { display: flex; align-items: flex-start; gap: 8px; padding: 7px 9px; border-radius: 10px; background: var(--surface); }
+.package-result-check { flex: none; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--accent-box); color: var(--on-box); }
+.package-result-check>.icon { width: 14px; height: 14px; }
+@container (min-width: 670px) {
+ .package-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 721px) and (hover:hover) and (pointer:fine) {
+ .package-card .package-edit { opacity: 0; pointer-events: none; transition: opacity var(--motion-effects-default) var(--motion-effects); }
+ .package-card:hover .package-edit,.package-card .package-edit:focus-visible { opacity: 1; pointer-events: auto; }
+}
 .diagnosis-form,.diagnosis-result { max-width: 720px; }
 .works { display: grid; gap: 10px; margin-top: 12px; }
 .work { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 13px 15px; }
@@ -2203,15 +2219,18 @@ function showFieldError(form,target,message){
 function packages(){
  const {packages:list}=me().profile;
  if(!list.length)return empty('Belum ada penawaran layanan','Tambahkan penawaran pertama agar agensimu bisa dicocokkan.');
- const cards=list.map((p,i)=>`<article class="panel package-card">
-  <div class="package-card-head">
+ const cards=list.map((p,i)=>{
+  const items=p.items.split('\n').map(line=>line.trim()).filter(Boolean);
+  return `<article class="panel package-card">
+   <div class="package-card-head"><span class="pill">${esc(serviceLabel(p.service))}</span>
+    <button type="button" class="circle-btn package-edit" data-do="editPack:${i}" aria-label="Edit penawaran ${esc(p.name)}">${icon('pencil')}</button>
+   </div>
    <h2>${esc(p.name)}</h2>
-   <button type="button" class="circle-btn package-edit" data-do="editPack:${i}" aria-label="Edit penawaran ${esc(p.name)}">${icon('pencil')}</button>
-  </div>
-  <p class="package-meta"><strong>${money(p.price)}</strong><span>${esc(p.duration)}</span><span>${esc(serviceLabel(p.service))}</span></p>
-  ${listItems(p.items)}
- </article>`).join('');
- return `<section class="stack" aria-label="Daftar penawaran layanan">${cards}</section>`;
+   <p class="package-meta"><strong>${money(p.price)}</strong><span class="pill package-duration">${icon('calendar-days')}${esc(p.duration)}</span></p>
+   ${items.length?`<ul class="package-results" role="list">${items.map(line=>`<li><span class="package-result-check">${icon('check')}</span><span>${esc(line)}</span></li>`).join('')}</ul>`:''}
+  </article>`;
+ }).join('');
+ return `<section class="package-directory" aria-label="Daftar penawaran layanan"><div class="package-cards">${cards}</div></section>`;
 }
 function editPack(index){
  const a=me().profile;
@@ -3664,7 +3683,7 @@ function render(){
  if(page==='settings')$('profileButton').setAttribute('aria-current','page');
  else $('profileButton').removeAttribute('aria-current');
  const action=studioPage?['Edit profil','editProfile','pencil']:open&&page==='packages'?['Tambah penawaran','editPack:-1','plus']:null;
- $('pageAction').innerHTML=studioPage?`<button type="button" class="primary studio-edit-profile" data-do="editProfile">${icon('pencil')}Edit profil</button>`:action?btn(action[0],action[1],'primary'):'';
+ $('pageAction').innerHTML=action?`<button type="button" class="primary${studioPage?' studio-edit-profile':''}" data-do="${esc(action[1])}">${icon(action[2])}${esc(action[0])}</button>`:'';
  const fab=$('fab'),fabKey=action?action[1]:'';
  // Tombol hanya dibuat ulang saat aksinya berganti, jadi animasinya tidak berulang di setiap render
  if(fab.dataset.action!==fabKey){fab.dataset.action=fabKey;fab.innerHTML=action?`<button type="button" class="fab" data-do="${esc(action[1])}">${icon(action[2])}<span>${esc(action[0])}</span></button>`:''}
