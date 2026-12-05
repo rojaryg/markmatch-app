@@ -889,6 +889,27 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
   --motion-rise: 10px;
  }
 }
+/* Ruang kerja bersama */
+.project-tabs { display: flex; flex-wrap: wrap; padding: 4px; gap: 4px; border-radius: 16px; background: var(--layer-high); }
+.project-tabs button { flex: 1 1 auto; min-height: 44px; padding: 6px 10px; border-radius: 12px; font-weight: 650; }
+.project-tabs button[aria-pressed="true"] { background: var(--accent-box); color: var(--on-box); }
+.project-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr)); gap: 12px; }
+.project-stats p { margin-top: 0; }
+.project-stats strong { display: block; margin-top: 3px; font-size: 21px; line-height: 1.2; }
+.project-add { justify-content: flex-end; }
+.project-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.project-item-foot { margin-top: 12px; }
+.project-item-foot small { color: var(--muted); }
+.project-calendar { width: min(100%,520px); }
+.project-calendar .calendar-grid { grid-template-columns: repeat(7,minmax(0,1fr)); }
+.project-calendar .calendar-head { margin-bottom: 10px; }
+.project-calendar .project-day { height: auto; min-height: 36px; min-width: 0; padding: 2px; }
+.project-calendar .project-day small { font-size: 9px; line-height: 1; }
+.project-calendar-actions .actions { margin-top: 0; }
+@media (max-width: 480px) {
+ .project-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .project-calendar .calendar-grid { gap: 2px; }
+}
 </style>
 </head>
 <body>
@@ -1359,14 +1380,15 @@ const pages={
  studio:['Profil agensi','briefcase-business'],
  packages:['Penawaran layanan','grid-2x2'],
  leads:['Peluang UMKM','sparkles'],
+ partnerships:['Kerja sama','briefcase-business'],
  verification:['Verifikasi akun','badge-check'],
  account:['Akun dan akses','wallet'],
  support:['Bantuan','inbox'],
  operations:['Pemeriksaan akun','badge-check']
 };
 const navByRole={
- umkm:['explore','diagnosis','matches','saved','compare','verification','account','support'],
- agency:['studio','packages','leads','verification','account','support'],
+ umkm:['explore','diagnosis','matches','saved','compare','partnerships','verification','account','support'],
+ agency:['studio','packages','leads','partnerships','verification','account','support'],
  ops:['operations','support']
 };
 
@@ -1590,7 +1612,7 @@ function details(id){
   return `<section class="offer" data-offer="${i}"${compact&&i?' hidden':''}>${reason?`<p class="why">${esc(reason)}</p>`:''}${packageBlock(p)}${packActions(a,p)}</section>`;
  }).join('');
  const contactHint=matches.length&&!hasContact(a)&&!contactRight(me(),a.id)?'<p class="info">Agensi belum menambahkan kontak. Coba lihat agensi lain yang cocok.</p>':'';
- modal(a.name,`<p>${esc(a.about)}</p>${a.demo?'<p class="sample-label">Profil dan portofolio contoh</p>':''}${facts([['Kota',a.city],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)],['Portofolio',a.portfolio]])}<h3 class="audit-title">Penawaran layanan</h3>${chooser}${offers}${contactHint}<div class="actions">${btn(isSaved(id)?'Hapus dari tersimpan':'Simpan agensi','detailSave:'+id)}${contactAction(a)}</div>`);
+ modal(a.name,`<p>${esc(a.about)}</p>${a.demo?'<p class="sample-label">Profil dan portofolio contoh</p>':''}${facts([['Kota',a.city],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)],['Portofolio',a.portfolio]])}<h3 class="audit-title">Penawaran layanan</h3>${chooser}${offers}${contactHint}<div class="actions">${btn(isSaved(id)?'Hapus dari tersimpan':'Simpan agensi','detailSave:'+id)}${contactAction(a)}${partnershipAction(id)}</div>`);
  if(compact)wireOffers();
 }
 function toggleSave(id){
@@ -1682,7 +1704,7 @@ function showClient(id){
  const right=contactRight(db.accounts.find(o=>o.id===b.ownerId),a.id);
  const action=right&&hasContact(b)?btn('Buka kontak UMKM','contactClient:'+id,'primary'):
   `<p class="info">${right?'UMKM belum membagikan kontak.':'Kontak tersedia setelah UMKM memiliki akses untuk pasangan ini dan membagikan kontaknya.'}</p>`;
- modal(b.name,`<p>${esc(recommendation(b).reason)}${b.demo?' Data contoh.':''}</p>${facts([['Tujuan',b.goal],['Industri',b.sector],['Kanal aktif',b.channel],['Anggaran maksimal',money(b.budget)]])}<h3 class="audit-title">Penawaranmu yang sesuai</h3>${compact?offerPicker(packs.map(p=>({label:p.name,detail:money(p.price)}))):''}${packs.map((p,i)=>`<div data-offer="${i}"${compact&&i?' hidden':''}>${packageBlock(p)}</div>`).join('')}<div class="actions">${action}</div>`);
+ modal(b.name,`<p>${esc(recommendation(b).reason)}${b.demo?' Data contoh.':''}</p>${facts([['Tujuan',b.goal],['Industri',b.sector],['Kanal aktif',b.channel],['Anggaran maksimal',money(b.budget)]])}<h3 class="audit-title">Penawaranmu yang sesuai</h3>${compact?offerPicker(packs.map(p=>({label:p.name,detail:money(p.price)}))):''}${packs.map((p,i)=>`<div data-offer="${i}"${compact&&i?' hidden':''}>${packageBlock(p)}</div>`).join('')}<div class="actions">${action}${partnershipAction(id)}</div>`);
  if(compact)wireOffers();
 }
 function contactAction(agency){
@@ -1735,9 +1757,270 @@ async function showContact(target,id){
    }
   }
   modal('Kontak '+person.name,`<p>${esc(matchReason(a,b))}</p>${links.length?facts(contactRows,'copyable')+`<div class="contact-links">${links.join('')}</div>`:'<p class="info">Email dan WhatsApp belum ditambahkan.</p>'}
-   <p class="info">Kesepakatan dan pembayaran jasa dilakukan langsung antara UMKM dan agensi. Komisi proyek 0%. MarkMatch tidak mengelola dana kerja sama.</p>
-   <div class="actions">${btn('Bantuan kontak','help:contact')}</div>`);
+   <p class="info">Konfirmasi kerja sama dan pantau progres lewat ruang kerja. Pembayaran jasa dilakukan langsung antara UMKM dan agensi.</p>
+   <div class="actions">${partnershipAction(id)}${btn('Bantuan kontak','help:contact')}</div>`);
  });
+}
+
+// Ruang kerja hanya terlihat oleh kedua akun yang tercatat dalam kerja sama.
+const projectStatus={pending:'Menunggu konfirmasi',active:'Aktif',declined:'Ditolak',withdrawn:'Ditarik',done:'Selesai'};
+const projectTabs={summary:'Ringkasan',kpis:'KPI',content:'Kalender konten',tasks:'Tugas'};
+const kpiUnits={
+ 'Jangkauan':'akun','Impresi':'tayangan','Interaksi':'interaksi','Pengikut baru':'pengikut',
+ 'Klik tautan':'klik','Prospek':'prospek','Konversi':'konversi','Penjualan':'pesanan',
+ 'Pendapatan':'Rp','Tingkat interaksi':'%','Tingkat konversi':'%'
+};
+const taskStates=['Belum mulai','Dikerjakan','Selesai'];
+const contentStates=['Direncanakan','Dikerjakan','Terjadwal','Terbit'];
+const contentFormats=['Foto','Karosel','Video pendek','Video panjang','Cerita','Artikel','Email','Lainnya'];
+const contentChannels=channels.filter(channel=>channel!==noChannel);
+let workspaceId=null,workspaceTab='summary',workspaceMonth='',workspaceDay='';
+const projectRows=()=>db.projects||[];
+const participant=(p,a)=>!!p&&!!a&&(p.clientId===a.id||p.agencyId===a.id);
+const ownProjects=a=>projectRows().filter(p=>participant(p,a));
+const ownProject=(id,a=me())=>ownProjects(a).find(p=>p.id===id);
+const pendingFor=a=>ownProjects(a).filter(p=>p.status==='pending'&&p.requestedBy!==a.id).length;
+const canUpdateWorkspace=(p,a)=>p?.status==='active'&&p.agencyId===a?.id&&canEditAgency(a);
+const projectPartner=(p,a)=>a.id===p.clientId?p.agencyName:p.clientName;
+const monthStart=day=>day.slice(0,7)+'-01';
+
+function eligiblePartnership(actor,partnerId){
+ if(!['umkm','agency'].includes(actor?.type))return null;
+ const client=actor.type==='umkm'?actor:db.accounts.find(a=>a.id===partnerId&&a.type==='umkm');
+ const agency=agencyById(actor.type==='agency'?actor.id:partnerId);
+ if(!client?.brief||!agency?.ownerId||!contactRight(client,agency.id))return null;
+ if(!agencyPass(client,agency.id)&&!matchedPackages(agency,clientView(client)).length)return null;
+ return {client,agency};
+}
+function openPartnership(clientId,agencyId){
+ return projectRows().find(p=>p.clientId===clientId&&p.agencyId===agencyId&&['pending','active'].includes(p.status));
+}
+function partnershipAction(partnerId){
+ const a=me(),pair=eligiblePartnership(a,partnerId);
+ if(!pair)return '';
+ const existing=openPartnership(pair.client.id,pair.agency.id);
+ return existing?btn('Lihat kerja sama','workspace:'+existing.id):btn('Ajukan kerja sama','projectInvite:'+partnerId,'primary');
+}
+function inviteProject(partnerId){
+ db=loadDB();
+ const a=me(),pair=eligiblePartnership(a,partnerId);
+ if(!pair)return modal('Kerja sama belum tersedia','<p>Akses kecocokan yang sah diperlukan untuk mengirim ajakan.</p>');
+ const existing=openPartnership(pair.client.id,pair.agency.id);
+ if(existing)return showWorkspace(existing.id);
+ const other=a.type==='umkm'?pair.agency.name:pair.client.name;
+ const fields=hiddenField('partnerId',partnerId)+input('Nama kerja sama','projectTitle','','text','required maxlength="100"',true)+
+  area('Tujuan atau lingkup kerja','projectScope','');
+ modal('Ajukan kerja sama',`<p class="form-note">Ajakan untuk ${esc(other)}. Ruang kerja terbuka setelah keduanya setuju.</p>`+form('projectInviteForm',fields,'Kirim ajakan','close'));
+}
+function createProject(a,val){
+ const pair=eligiblePartnership(a,val('partnerId'));
+ if(!pair)throw Error('Akses kecocokan sudah berubah. Periksa kembali detail pasangan.');
+ const title=val('projectTitle'),scope=val('projectScope');
+ if(!title||!scope)throw Error('Isi nama dan lingkup kerja.');
+ const {client,agency}=pair;
+ if(openPartnership(client.id,agency.id))throw Error('Sudah ada ajakan atau kerja sama aktif untuk pasangan ini.');
+ const id=uid();
+ (db.projects??=[]).push({
+  id,clientId:client.id,agencyId:agency.id,clientName:client.name,agencyName:agency.name,title,scope,
+  requestedBy:a.id,status:'pending',created:today(),kpis:[],content:[],tasks:[]
+ });
+ return {msg:'Ajakan dikirim.',after:()=>showWorkspace(id)};
+}
+const projectDecisions={
+ accept:{label:'Setujui kerja sama',status:'active',message:'Keduanya sudah setuju. Ruang kerja dibuka.'},
+ decline:{label:'Tolak ajakan',status:'declined',message:'Ajakan ditolak.'},
+ withdraw:{label:'Tarik ajakan',status:'withdrawn',message:'Ajakan ditarik.'},
+ finish:{label:'Tandai selesai',status:'done',message:'Kerja sama ditandai selesai.'}
+};
+function allowedProjectDecision(p,a,intent){
+ if(!participant(p,a))return false;
+ if(intent==='finish')return canUpdateWorkspace(p,a);
+ if(p.status!=='pending')return false;
+ return intent==='withdraw'?p.requestedBy===a.id:['accept','decline'].includes(intent)&&p.requestedBy!==a.id;
+}
+function confirmProject(projectAndIntent){
+ const [id,intent]=projectAndIntent.split('/');
+ db=loadDB();
+ const p=ownProject(id),a=me(),decision=projectDecisions[intent];
+ if(!decision||!allowedProjectDecision(p,a,intent))return;
+ const description=intent==='accept'?'Ruang kerja akan tersedia untuk kedua pihak.':intent==='finish'?'KPI, konten, dan tugas masih bisa dilihat setelah kerja sama selesai.':'Status ajakan akan diperbarui untuk kedua pihak.';
+ const fields=hiddenField('projectId',id)+hiddenField('intent',intent);
+ modal(decision.label,`<p class="form-note">${esc(p.title)}. ${description}</p>`+form('projectDecisionForm',fields,decision.label,'close'));
+}
+function updateProjectDecision(a,val){
+ const p=ownProject(val('projectId'),a),intent=val('intent');
+ if(!allowedProjectDecision(p,a,intent))throw Error('Status kerja sama sudah berubah.');
+ if(intent==='accept'&&!eligiblePartnership(a,a.type==='umkm'?p.agencyId:p.clientId)){
+  throw Error('Akses kecocokan perlu diperbarui sebelum kerja sama bisa dikonfirmasi.');
+ }
+ const decision=projectDecisions[intent];
+ p.status=decision.status;
+ if(intent==='accept')p.confirmed=today();
+ if(intent==='finish')p.finished=today();
+ return {msg:decision.message,after:()=>showWorkspace(p.id)};
+}
+
+function projectList(){
+ const a=me(),items=ownProjects(a).slice().reverse();
+ if(!items.length)return empty('Belum ada kerja sama','Kirim ajakan dari detail pasangan yang cocok.',btn(a.type==='agency'?'Lihat peluang UMKM':'Lihat agensi yang cocok',a.type==='agency'?'leads':'matches','primary'));
+ return `<div class="stack">${items.map(p=>`<article class="panel"><div class="row"><h2>${esc(p.title)}</h2><span class="pill">${projectStatus[p.status]}</span></div>
+  <p>${esc(projectPartner(p,a))}</p>
+  <div class="actions">${btn(['active','done'].includes(p.status)?'Buka ruang kerja':'Lihat ajakan','workspace:'+p.id,'primary')}</div>
+ </article>`).join('')}</div>`;
+}
+function setWorkspace(id){
+ workspaceId=ownProject(id)?.id||null;
+ workspaceTab='summary';workspaceMonth=monthStart(today());workspaceDay='';
+}
+function showWorkspace(id){
+ if(id&&!ownProject(id))return;
+ setWorkspace(id);
+ go('partnerships');
+}
+function projectNumber(value){return Number(value).toLocaleString('id-ID',{maximumFractionDigits:2})}
+function meter(label,percent){
+ const value=Math.round(Math.min(100,Math.max(0,percent)));
+ return `<progress class="progress-label" value="${value}" max="100" aria-label="${esc(label)}"></progress><div class="progress-visual" aria-hidden="true"><span style="--target:${value}%"></span></div>`;
+}
+function projectSummary(p){
+ const hit=p.kpis.filter(k=>k.actual>=k.target).length,published=p.content.filter(c=>c.status==='Terbit').length,done=p.tasks.filter(t=>t.status==='Selesai').length;
+ const ratio=p.tasks.length?100*done/p.tasks.length:0;
+ return `<div class="project-stats" aria-label="Ringkasan progres">
+  <section class="panel"><p>KPI tercapai</p><strong>${hit} dari ${p.kpis.length}</strong></section>
+  <section class="panel"><p>Konten terbit</p><strong>${published} dari ${p.content.length}</strong></section>
+  <section class="panel"><p>Tugas selesai</p><strong>${done} dari ${p.tasks.length}</strong>${meter('Progres tugas',ratio)}</section>
+ </div><section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p></section>`;
+}
+function projectItems(p,kind,edit){
+ const label={kpis:'KPI',content:'konten',tasks:'tugas'}[kind];
+ const add=edit?btn('Tambah '+label,'workspaceItem:'+kind,'primary'):'';
+ if(kind==='content')return projectCalendar(p,edit,add);
+ const items=p[kind];
+ if(!items.length)return empty('Belum ada '+label,edit?'Tambahkan '+label+' pertama untuk kerja sama ini.':'Agensi belum menambahkan '+label+'.',add);
+ const cards=items.map(item=>kind==='kpis'?projectKpi(item,edit):projectTask(item,edit));
+ return `<div class="stack">${add?`<div class="actions project-add">${add}</div>`:''}${cards.join('')}</div>`;
+}
+function projectKpi(k,edit){
+ const unit=kpiUnits[k.type],fmt=value=>unit==='Rp'?money(value):projectNumber(value)+(unit==='%'?'%':' '+unit);
+ return `<article class="panel project-item"><div class="row"><h3>${esc(k.title)}</h3><span class="pill">${k.actual>=k.target?'Tercapai':'Belum tercapai'}</span></div>
+ <p>${esc(k.type)}, target ${showDate(k.due)}</p>${facts([['Realisasi',fmt(k.actual)],['Target',fmt(k.target)]])}
+ ${meter('Capaian '+k.title,100*k.actual/k.target)}${k.note?`<p class="project-note">${esc(k.note)}</p>`:''}
+ <div class="row project-item-foot"><small>Diperbarui ${showDate(k.updated)}</small>${edit?btn('Perbarui KPI','workspaceItem:kpis/'+k.id):''}</div></article>`;
+}
+function projectTask(t,edit){
+ return `<article class="panel project-item"><div class="row"><h3>${esc(t.title)}</h3><span class="pill">${esc(t.status)}</span></div>
+ <p>Tenggat ${showDate(t.due)}</p>${t.note?`<p class="project-note">${esc(t.note)}</p>`:''}
+ ${edit?`<div class="actions">${btn('Edit tugas','workspaceItem:tasks/'+t.id)}</div>`:''}</article>`;
+}
+function projectCalendar(p,edit,add){
+ const month=workspaceMonth||monthStart(today()),offset=(new Date(month+'T00:00:00Z').getUTCDay()+6)%7;
+ const monthEntries=p.content.filter(c=>c.due.slice(0,7)===month.slice(0,7)).sort((a,b)=>a.due.localeCompare(b.due));
+ const counts=new Map();
+ for(const entry of monthEntries)counts.set(entry.due,(counts.get(entry.due)||0)+1);
+ const days=calendarDays(month).map(day=>{
+  const qty=counts.get(day)||0;
+  return `<button type="button" class="day-button project-day" data-do="workspaceDay:${day}" aria-pressed="${workspaceDay===day}" aria-label="${showDate(day)}, ${qty} konten"${day===today()?' aria-current="date"':''}><span>${Number(day.slice(-2))}</span>${qty?`<small aria-hidden="true">${qty}</small>`:''}</button>`;
+ }).join('');
+ const shown=workspaceDay?monthEntries.filter(c=>c.due===workspaceDay):monthEntries;
+ return `<div class="stack"><section class="panel project-calendar">
+ <div class="calendar-head"><button type="button" class="circle-btn" data-do="workspaceMonth:-1" aria-label="Bulan sebelumnya">${icon('chevron-left')}</button><strong>${monthName.format(Date.parse(month))}</strong><button type="button" class="circle-btn" data-do="workspaceMonth:1" aria-label="Bulan berikutnya">${icon('chevron-right')}</button></div>
+ <div class="calendar-grid">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(weekday=>`<span>${weekday}</span>`).join('')}${'<span aria-hidden="true"></span>'.repeat(offset)}${days}</div></section>
+ <div class="row project-calendar-actions"><h3>${workspaceDay?showDate(workspaceDay):'Agenda bulan ini'}</h3><div class="actions">${workspaceDay?btn('Lihat sebulan','workspaceClearDay'):''}${add}</div></div>
+ ${shown.length?shown.map(c=>`<article class="panel project-item"><div class="row"><h3>${esc(c.title)}</h3><span class="pill">${esc(c.status)}</span></div>
+ <p>${showDate(c.due)}, ${esc(c.channel)}, ${esc(c.format)}</p>${c.note?`<p class="project-note">${esc(c.note)}</p>`:''}
+ ${edit?`<div class="actions">${btn('Edit konten','workspaceItem:content/'+c.id)}</div>`:''}</article>`).join(''):'<p class="info">Belum ada konten untuk periode ini.</p>'}</div>`;
+}
+
+function partnershipPage(){
+ const a=me(),p=ownProject(workspaceId,a);
+ if(!p)return projectList();
+ const pending=p.status==='pending',editable=canUpdateWorkspace(p,a);
+ const head=`<div class="stack"><div class="actions">${btn('Kembali ke daftar','workspaceList')}</div><section class="panel"><div class="row"><h2>${esc(p.title)}</h2><span class="pill">${projectStatus[p.status]}</span></div>
+ <p>${esc(projectPartner(p,a))}${p.confirmed?', mulai '+showDate(p.confirmed):''}${p.finished?', selesai '+showDate(p.finished):''}</p></section>`;
+ if(pending){
+  const outgoing=p.requestedBy===a.id;
+  const choices=outgoing?btn('Tarik ajakan','projectDecision:'+p.id+'/withdraw'):
+   btn('Setujui kerja sama','projectDecision:'+p.id+'/accept','primary')+btn('Tolak ajakan','projectDecision:'+p.id+'/decline');
+  return head+`<section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p><p class="info">${outgoing?'Menunggu konfirmasi dari pasanganmu.':'Ajakan tersedia untuk kamu konfirmasi.'}</p><div class="actions">${choices}</div></section></div>`;
+ }
+ if(!['active','done'].includes(p.status))return head+`<section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p></section></div>`;
+ const tabs=`<div class="project-tabs" role="group" aria-label="Bagian ruang kerja">${Object.entries(projectTabs).map(([key,label])=>`<button type="button" data-do="workspaceTab:${key}" aria-pressed="${workspaceTab===key}">${label}</button>`).join('')}</div>`;
+ const status=p.status==='active'&&a.type==='agency'&&!editable?'<p class="info">Aktifkan langganan dan verifikasi agensi agar bisa memperbarui ruang kerja.</p>':'';
+ const body=workspaceTab==='summary'?projectSummary(p):projectItems(p,workspaceTab,editable);
+ const finish=workspaceTab==='summary'&&editable?`<div class="actions">${btn('Tandai selesai','projectDecision:'+p.id+'/finish')}</div>`:'';
+ return head+tabs+status+body+finish+'</div>';
+}
+
+function workspaceItemForm(spec){
+ const [kind,id]=spec.split('/');
+ db=loadDB();
+ const p=ownProject(workspaceId),a=me();
+ if(!canUpdateWorkspace(p,a)||!['kpis','content','tasks'].includes(kind))return;
+ const old=id?p[kind].find(item=>item.id===id):null;
+ if(id&&!old)return;
+ const label={kpis:'KPI',content:'konten',tasks:'tugas'}[kind];
+ const item=old||{id:uid(),due:kind==='content'?(workspaceDay||today()):plusDay(today(),7),target:1,actual:0};
+ const fields=hiddenField('projectId',p.id)+hiddenField('itemId',item.id)+hiddenField('itemVersion',item.version||'')+hiddenField('itemKind',kind)
+  +input(kind==='content'?'Judul konten':'Nama '+label,'itemTitle',item.title,'text','required maxlength="100"',true);
+ const date=dateField(kind==='content'?'Tanggal publikasi':'Tenggat','itemDate',item.due);
+ let detail;
+ if(kind==='kpis'){
+  detail=choose('Jenis KPI','metricType',Object.keys(kpiUnits),item.type)+date+
+   input('Target','metricTarget',item.target,'number','required min="0.01" max="1000000000000" step="any"')+
+   input('Realisasi','metricActual',item.actual,'number','required min="0" max="1000000000000" step="any"');
+ }else if(kind==='content'){
+  detail=date+choose('Kanal','contentChannel',contentChannels,item.channel)+choose('Format','contentFormat',contentFormats,item.format)+
+   choose('Status konten','itemStatus',contentStates,item.status);
+ }else{
+  detail=date+choose('Status tugas','itemStatus',taskStates,item.status);
+ }
+ const notes=field('Catatan (opsional)','itemNote',`<textarea id="itemNote" name="itemNote" maxlength="1200">${esc(item.note)}</textarea>`,true);
+ modal((old?'Edit ':'Tambah ')+label,form('workspaceItemForm',fields+detail+notes,'Simpan '+label,'close'));
+}
+function updateWorkspaceItem(a,val){
+ const p=ownProject(val('projectId'),a),kind=val('itemKind'),id=val('itemId');
+ if(!canUpdateWorkspace(p,a)||!['kpis','content','tasks'].includes(kind))throw Error('Perubahan hanya tersedia untuk agensi pada kerja sama aktif.');
+ const items=p[kind],old=items.find(item=>item.id===id);
+ if(!id||(old?.version||'')!==val('itemVersion'))throw Error('Data sudah berubah. Buka kembali formulir.');
+ const title=val('itemTitle'),due=val('itemDate'),note=val('itemNote');
+ if(!title||!dateAvailable(due,{dataset:{}}))throw Error('Isi judul dan tanggal yang valid.');
+ const patch={id,title,due,note,updated:today(),version:uid()};
+ if(kind==='kpis'){
+  const type=val('metricType'),target=Number(val('metricTarget')),actual=Number(val('metricActual'));
+  if(!Object.hasOwn(kpiUnits,type)||!val('metricActual')||!Number.isFinite(target)||!Number.isFinite(actual)||target<=0||actual<0||target>1e12||actual>1e12){
+   throw Error('Isi jenis KPI, target lebih besar dari nol, dan realisasi yang valid.');
+  }
+  if(kpiUnits[type]==='%'&&(target>100||actual>100))throw Error('Gunakan angka maksimal 100 untuk KPI persentase.');
+  Object.assign(patch,{type,target,actual});
+ }else{
+  const status=val('itemStatus'),statuses=kind==='content'?contentStates:taskStates;
+  if(!statuses.includes(status))throw Error('Pilih status yang valid.');
+  patch.status=status;
+  if(kind==='content'){
+   const channel=val('contentChannel'),format=val('contentFormat');
+   if(!contentChannels.includes(channel)||!contentFormats.includes(format))throw Error('Pilih kanal dan format konten.');
+   Object.assign(patch,{channel,format});
+  }
+ }
+ if(old)Object.assign(old,patch);
+ else items.push(patch);
+ return {msg:kind==='kpis'?'KPI tersimpan.':kind==='content'?'Konten tersimpan.':'Tugas tersimpan.',after:()=>{
+  workspaceTab=kind;
+  if(kind==='content'){workspaceMonth=monthStart(due);workspaceDay=''}
+ }};
+}
+function changeWorkspaceView(action,arg){
+ if(!ownProject(workspaceId))return;
+ if(action==='workspaceTab'&&Object.hasOwn(projectTabs,arg))workspaceTab=arg;
+ else if(action==='workspaceMonth'&&['-1','1'].includes(arg)){
+  workspaceMonth=monthStep(workspaceMonth||monthStart(today()),Number(arg));workspaceDay='';
+ }else if(action==='workspaceDay'&&dateAvailable(arg,{dataset:{}})&&monthStart(arg)===workspaceMonth){
+  workspaceDay=arg===workspaceDay?'':arg;
+ }else if(action==='workspaceClearDay'){workspaceDay=''}
+ else return;
+ render();
+ const target=document.querySelector(`[data-do="${CSS.escape(action+(arg?':'+arg:''))}"]`);
+ (target||document.querySelector('.project-calendar .calendar-head button'))?.focus({preventScroll:true});
 }
 
 const paymentStatuses={pending:'Menunggu konfirmasi',paid:'Berhasil',failed:'Gagal',expired:'Kedaluwarsa',cancelled:'Dibatalkan'};
@@ -2034,7 +2317,7 @@ function initialPage(acct){
  return acct.demo?'leads':'studio';
 }
 function enter(acct,landing=initialPage(acct)){
- sessionId=acct.id;writeSession(acct.id);role=acct.type;
+ sessionId=acct.id;writeSession(acct.id);role=acct.type;workspaceId=null;
  page=landing;category='Semua';authTab='login';
  closeMenu(false);render();window.scrollTo(0,0);writeHistory({page},false);
  playMotion($('mainSurface'),'page');
@@ -2166,7 +2449,7 @@ function renderNav(names){
  markNav(page);
  nav.querySelectorAll('.nav').forEach(button=>{
   const n=button.dataset.do.slice(4);
-  const count=n==='saved'?savedIds().length:0;
+  const count=n==='saved'?savedIds().length:n==='partnerships'?pendingFor(me()):0;
   button.querySelector('.count')?.remove();
   if(count)button.insertAdjacentHTML('beforeend',`<span class="count" aria-label="${count}">${count>99?'99+':count}</span>`);
  });
@@ -2205,7 +2488,7 @@ function render(){
  // Tombol hanya dibuat ulang saat aksinya berganti, jadi animasinya tidak berulang di setiap render
  if(fab.dataset.action!==fabKey){fab.dataset.action=fabKey;fab.innerHTML=action?`<button type="button" class="fab" data-do="${esc(action[1])}">${icon(action[2])}<span>${esc(action[0])}</span></button>`:''}
  document.body.classList.toggle('has-fab',!!action);
- const views={diagnosis,result,studio,packages,leads,account,verification:verificationPage,support,operations,compare:comparison};
+ const views={diagnosis,result,studio,packages,leads,account,verification:verificationPage,support,operations,partnerships:partnershipPage,compare:comparison};
  const agencyLocked=role==='agency'&&['studio','packages','leads'].includes(page)&&!open;
  const clientLocked=role==='umkm'&&(page==='diagnosis'?!canDiagnose(user):['result','matches'].includes(page)&&!canSeeMatches(user));
  $('view').innerHTML=reminder()+(agencyLocked?agencyGate():clientLocked?clientGate(user):views[page]?views[page]():catalog());
@@ -2220,6 +2503,12 @@ function pilotAction(name,arg){
  else if(name==='checkout'&&me())checkout(arg);
  else if(name==='invoice'&&me()&&me().type!=='ops')showInvoice(arg);
  else if(name==='review')reviewAccount(arg);
+ else if(name==='projectInvite')inviteProject(arg);
+ else if(name==='projectDecision')confirmProject(arg);
+ else if(name==='workspace')showWorkspace(arg);
+ else if(name==='workspaceList')showWorkspace(null);
+ else if(name==='workspaceItem')workspaceItemForm(arg);
+ else if(['workspaceTab','workspaceMonth','workspaceDay','workspaceClearDay'].includes(name))changeWorkspaceView(name,arg);
  else if(name==='help')help(arg);
  else if(name==='supportReply')supportReply(arg);
  else if(name==='reminderSettings'&&me()&&me().type!=='ops')reminderSettings();
@@ -2239,6 +2528,7 @@ function pilotAction(name,arg){
 function handleAction(action){
  const [name,arg]=action.split(':');
  if(pilotAction(name,arg))return true;
+ if(name==='nav'&&arg==='partnerships')return showWorkspace(null);
  if(name==='nav')return go(arg==='diagnosis'&&myClient()&&(active(me())||!unusedMatch(me()))?'result':arg);
  if(Object.hasOwn(pages,name))return go(name);
  switch(name){
@@ -2366,7 +2656,7 @@ document.addEventListener('change',e=>{
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
 
-const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','supportForm','supportReplyForm','diagnosisForm','profileForm','packageForm'];
+const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','supportForm','supportReplyForm','diagnosisForm','profileForm','packageForm','projectInviteForm','projectDecisionForm','workspaceItemForm'];
 function withDB(callback){
  const run=()=>{db=loadDB();return callback()};
  return navigator.locks?navigator.locks.request(dbKey,run):Promise.resolve().then(run);
@@ -2386,6 +2676,9 @@ function updatePilotForm(el,fd){
  if(!a)throw Error('Sesi berakhir. Silakan masuk kembali.');
  switch(el.id){
   case 'verificationForm':return submitVerification(a,val);
+  case 'projectInviteForm':return createProject(a,val);
+  case 'projectDecisionForm':return updateProjectDecision(a,val);
+  case 'workspaceItemForm':return updateWorkspaceItem(a,val);
   case 'reviewForm':return decideVerification(a,val);
   case 'invoiceForm':return createInvoice(a,val);
   case 'invoiceDecision':return resolveInvoice(a,val);
@@ -2585,7 +2878,8 @@ const searchKeywords={
  account:'bayar pembayaran harga langganan profil',
  studio:'profil portofolio kapasitas',
  packages:'layanan jasa harga penawaran',
- leads:'prospek klien calon umkm'
+ leads:'prospek klien calon umkm',
+ partnerships:'ruang kerja ajakan progres proyek target kpi kalender konten tugas'
 };
 function searchOptions(){
  const a=me();if(!a)return [];
@@ -3001,7 +3295,7 @@ function writeHistory(state,push){
   if(history.state?.page&&!history.state.layer)history.replaceState({...history.state,y:scrollY},'');
   historyIndex++;
  }
- history[push?'pushState':'replaceState']({...state,s:sessionId,i:historyIndex},'');
+ history[push?'pushState':'replaceState']({...state,workspace:state.page==='partnerships'?workspaceId:null,s:sessionId,i:historyIndex},'');
 }
 function topLayer(){
  const open=name=>document.body.classList.contains(name);
@@ -3014,12 +3308,12 @@ function recordPage(next){
  const state=history.state;
  // Pindah halaman dari dialog atau menu mengganti entri lapisan itu
  if(state?.layer)writeHistory({page:next},false);
- else if(state?.page!==next||state?.s!==sessionId)writeHistory({page:next},true);
+ else if(state?.page!==next||state?.s!==sessionId||(next==='partnerships'&&state?.workspace!==workspaceId))writeHistory({page:next},true);
 }
 // Menyamakan riwayat dengan layar bila lapisan dibuka atau ditutup bersamaan
 function syncHistory(){
  if(!me())return;
- const state=history.state||{},layer=topLayer(),same=state.s===sessionId&&state.page===page;
+ const state=history.state||{},layer=topLayer(),same=state.s===sessionId&&state.page===page&&(page!=='partnerships'||state.workspace===workspaceId);
  if(same&&(state.layer||null)===layer)return;
  writeHistory(layer?{page,layer}:{page},!(same&&state.layer));
 }
@@ -3033,7 +3327,10 @@ window.addEventListener('popstate',e=>{
   else if($('dialog').open)$('dialog').close();
   else if(document.body.classList.contains('menu-open'))closeMenu();
   else if(document.body.classList.contains('search-open'))closeSearch(true);
-  else if(me()&&state.s===sessionId&&state.page&&state.page!==page)go(state.page,state.y||0);
+  else if(me()&&state.s===sessionId&&state.page&&(state.page!==page||(page==='partnerships'&&state.workspace!==workspaceId))){
+   if(state.page==='partnerships')setWorkspace(state.workspace);
+   go(state.page,state.y||0);
+  }
   else if(back)history.back(); // entri ini tidak mengubah layar, lewati
  }finally{fromHistory=false}
 });
