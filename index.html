@@ -1248,6 +1248,40 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .studio-edit-profile:focus-visible,.work:hover .studio-edit-work,.studio-edit-work:focus-visible { opacity: 1; pointer-events: auto; }
 }
 
+.leads-directory { container-type: inline-size; }
+.leads-board { --lead-columns: minmax(0,1fr) minmax(90px,14%) minmax(105px,13%) minmax(110px,14%) minmax(140px,16%); }
+.leads-table-head,.lead-row {
+ display: grid; grid-template-columns: var(--lead-columns); align-items: center;
+ gap: clamp(8px,1.5vw,20px); padding-inline: clamp(12px,2vw,23px);
+}
+.leads-table-head { color: var(--muted); font-size: 13px; font-weight: 650; margin-bottom: 8px; }
+.leads-rows { display: grid; gap: 10px; }
+.lead-row { padding-block: clamp(13px,1.6vw,21px); }
+.lead-row>* { min-width: 0; }
+.lead-profile h2 { margin-top: 5px; font-size: clamp(18px,2vw,24px); }
+.lead-profile p { margin-top: 2px; }
+.lead-service { background: var(--surface); color: var(--ink); font-size: 13px; padding: 5px 10px; }
+.lead-money strong { display: block; font-size: clamp(15px,1.5vw,20px); font-variant-numeric: tabular-nums; }
+.lead-cell-label { display: none; }
+.lead-action .detail {
+ width: 100%; min-height: 44px; padding-inline: 8px;
+ background: var(--accent-box); color: var(--on-box); border-radius: 16px;
+}
+.lead-action .icon { width: 16px; height: 16px; }
+@media (hover:hover) {
+ .lead-action .detail:hover { background: var(--accent); color: var(--on-accent); }
+}
+@container (max-width: 690px) {
+ .leads-table-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; margin: 0; }
+ .lead-row { grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: 8px; }
+ .lead-profile,.lead-action { grid-column: 1/-1; }
+ .lead-cell-label { display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; font-weight: 550; }
+}
+@container (max-width: 395px) {
+ .lead-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .lead-service-cell { grid-column: 1/-1; }
+}
+
 /* Pengaturan akun */
 .settings-layout { display: flex; align-items: flex-start; gap: clamp(16px,3vw,32px); max-width: 1050px; }
 .settings-menu { flex: 0 0 min(210px,32%); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px; border-radius: 17px; background: var(--layer); }
@@ -1336,6 +1370,10 @@ SOFTWARE.
 <symbol id="lucide-arrow-right" viewBox="0 0 24 24">
  <path d="M5 12h14" />
  <path d="m12 5 7 7-7 7" />
+</symbol>
+<symbol id="lucide-arrow-up-right" viewBox="0 0 24 24">
+ <path d="M7 7h10v10" />
+ <path d="M7 17 17 7" />
 </symbol>
 <symbol id="lucide-badge-check" viewBox="0 0 24 24">
  <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" />
@@ -2091,7 +2129,7 @@ function studio(){
    <h2 id="studio-summary-title">Ringkasan studio</h2>
    <dl class="facts">
     <div><dt>Penawaran layanan</dt><dd>${a.packages.length}</dd></div>
-    <div><dt>Peluang cocok</dt><dd>${eligibleClients().length}</dd></div>
+    <div><dt>Peluang cocok</dt><dd>${eligibleLeadOffers().length}</dd></div>
     <div><dt>Kontak</dt><dd><span class="pill">${hasContact(a)?'Sudah diisi':'Belum diisi'}</span></dd></div>
    </dl>
    <button type="button" class="secondary studio-leads" data-do="leads">Lihat peluang UMKM${icon('arrow-right')}</button>
@@ -2182,14 +2220,27 @@ function editPack(index){
  const fields=input('Nama penawaran','name',p.name,'text','required maxlength="100"',true)+choose('Jenis layanan','service',a.specialties,p.service)+moneyInput('Harga jasa (Rp)','price',p.price)+input('Durasi pengerjaan','duration',p.duration,'text','required maxlength="60" placeholder="Misalnya 1 bulan"',true)+area('Hasil kerja (satu per baris)','items',p.items)+hiddenField('index',index)+hiddenField('revision',index<0?'':JSON.stringify(p));
  modal(index<0?'Tambah penawaran layanan':'Edit penawaran layanan',form('packageForm',fields,'Simpan penawaran','close'));
 }
-function eligibleClients(){
+function eligibleLeadOffers(){
  const agency=myAgency();
- return clients().filter(client=>matchedPackages(agency,client).length);
+ return clients().map(client=>({client,offer:matchedPackages(agency,client)[0]})).filter(({offer})=>offer);
 }
 function leads(){
- const a=myAgency(),eligible=eligibleClients();
+ const eligible=eligibleLeadOffers();
  if(!eligible.length)return empty('Belum ada peluang yang sesuai','Periksa layanan, industri, harga penawaran, dan kesediaan menerima klien baru.',btn('Lihat profil','studio'));
- return `<div class="stack">${eligible.map(b=>`<article class="lead"><div class="row"><div><p class="kicker">${esc(b.sector)}</p><h2>${esc(b.name)}</h2></div>${tags([recommendation(b).service])}</div><p>${esc(b.goal)} lewat ${esc(b.channel)}</p><p class="why">${esc(matchReason(a,b))}</p><div class="actions">${btn('Lihat kebutuhan','client:'+b.id)}</div></article>`).join('')}</div>`;
+ const rows=eligible.map(({client,offer})=>{
+  const goal=client.channel&&client.channel!==noChannel?client.goal+' lewat '+client.channel:client.goal;
+  return `<article class="lead lead-row" role="row">
+   <div class="lead-profile" role="rowheader"><span class="pill">${esc(client.sector)}</span><h2>${esc(client.name)}</h2><p>${esc(goal)}</p></div>
+   <div class="lead-service-cell" role="cell"><small class="lead-cell-label" aria-hidden="true">Layanan</small><span class="pill lead-service">${esc(serviceLabel(offer.service))}</span></div>
+   <div class="lead-money" role="cell"><small class="lead-cell-label" aria-hidden="true">Harga</small><strong>${money(offer.price)}</strong></div>
+   <div class="lead-money" role="cell"><small class="lead-cell-label" aria-hidden="true">Batas anggaran</small><strong>${money(client.budget)}</strong></div>
+   <div class="lead-action" role="cell"><button type="button" class="detail" data-do="client:${esc(client.id)}">Lihat kebutuhan${icon('arrow-up-right')}</button></div>
+  </article>`;
+ }).join('');
+ return `<div class="leads-directory"><div class="leads-board" role="table" aria-label="Daftar peluang UMKM">
+  <div class="leads-table-head" role="row"><span role="columnheader">UMKM</span><span role="columnheader">Layanan</span><span role="columnheader">Harga</span><span role="columnheader">Batas anggaran</span><span role="columnheader" aria-label="Aksi"></span></div>
+  <div class="leads-rows" role="rowgroup">${rows}</div>
+ </div></div>`;
 }
 function showClient(id){
  if(!canEditAgency(me()))return go('studio');
