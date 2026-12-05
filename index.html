@@ -131,9 +131,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --shadow: 0 10px 34px #17225021;
   --scrim: #0c10266b;
   --speed: 160ms;
+  --scroll-thumb: color-mix(in srgb,var(--muted) 68%,var(--line));
+  --scroll-track: transparent;
   font: 14px/1.5 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }
+@media (forced-colors: none) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+  @supports selector(::-webkit-scrollbar) {
+    /* Non-auto standard values override the scrollbar pseudo-elements in Chromium. */
+    * { scrollbar-width: auto; scrollbar-color: auto; }
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-track,*::-webkit-scrollbar-corner { background: var(--scroll-track); }
+    *::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background-clip: padding-box;
+    }
+    *::-webkit-scrollbar-thumb:hover { background-color: var(--accent); }
+    *::-webkit-scrollbar-thumb:active { background-color: var(--on-box); }
+  }
+}
+@media (min-width: 721px) { html { scrollbar-gutter: stable; } }
 [hidden] { display: none !important; }
 body { margin: 0; min-width: 0; color: var(--ink); background: var(--bg); }
 h1,h2,h3,p,dl { margin: 0; }
@@ -193,7 +213,7 @@ a { color: var(--accent); }
 .top-user[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--accent); }
 .side { grid-column: 1; grid-row: 2; position: sticky; top: 64px; height: calc(100dvh - 64px); display: flex; flex-direction: column; min-height: 0; padding: 5px 8px 12px; }
 .side .brand,.drawer-close,.scrim { display: none; }
-.side nav { flex: 1; overflow: auto; scrollbar-width: thin; padding: 2px 3px; }
+.side nav { flex: 1; overflow: auto; padding: 2px 3px; }
 .nav,.logout { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 44px; gap: 9px; margin-bottom: 3px; border-radius: 999px; color: var(--muted); text-align: left; }
 .nav.active { color: var(--on-box); font-weight: 700; }
 .nav>span:not(.count),.logout span { display: none; }
@@ -528,7 +548,6 @@ button:disabled { cursor: wait; opacity: .75; }
   .side nav {
     padding-inline: var(--rail-row-inset);
     overflow-x: hidden;
-    scrollbar-width: none;
   }
   .side .logout { overflow: clip; }
   .side .nav .icon,.side .logout .icon { width: var(--rail-icon-size); flex: 0 0 var(--rail-icon-size); }
@@ -736,7 +755,6 @@ dialog[data-swipe-exit] { --dialog-rest: translateY(100%); }
 .picker-search input { min-width:0; width:100%; background:none; border:0; outline:0; font-size:16px; }
 input[type=search] { appearance:none; }
 input[type=search]::-webkit-search-cancel-button { appearance:none; }
-.picker-dialog,.search-panel,.field textarea { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
 .picker-list { display:grid; gap:4px; padding:4px; }
 .picker-option {
   display:grid; grid-template-columns:minmax(0,1fr) 24px; gap:12px; align-items:center; width:100%; min-height:48px;
@@ -3204,9 +3222,7 @@ function renewalAction(a){
  return btn('Perpanjang '+accessName(a).toLowerCase(),'checkout:'+a.access.planId,'primary');
 }
 function pendingRenewalReminder(a,data){
- if(!active(a)||daysLeft(a)>7)return null;
- const wa=a.type==='umkm'?a.brief?.wa:a.reminder?.allowed?a.reminder.wa:'';
- if(!normalizeWhatsApp(wa||''))return null;
+ if(a.type!=='umkm'||!active(a)||daysLeft(a)>7||!normalizeWhatsApp(a.brief?.wa||''))return null;
  const key=a.id+'/'+a.access.id;
  if(data.reminders?.some(r=>r.key===key))return null;
  return {key,accountId:a.id,accessId:a.access.id,date:today(),status:'simulated',channel:'WhatsApp'};
@@ -3334,7 +3350,6 @@ const settingsItems={
  plans:{label:'Paket dan akses',icon:'wallet',view:planSettings},
  billing:{label:'Riwayat pembayaran',icon:'inbox',view:billingSettings},
  contacts:{label:'Kontak agensi',icon:'briefcase-business',view:contactSettings},
- reminders:{label:'Pengingat',icon:'calendar-days',view:renewalSettings},
  demo:{label:'Alat pengujian',icon:'sparkles',view:demoSettings}
 };
 let settingsSection='profile';
@@ -3342,7 +3357,7 @@ let settingsSection='profile';
 function settingsFor(a){
  if(!a)return [];
  if(a.type==='ops')return ['profile'];
- return ['profile','verification','plans','billing',a.type==='umkm'?'contacts':'reminders',...(demoMode?['demo']:[])];
+ return ['profile','verification','plans','billing',...(a.type==='umkm'?['contacts']:[]),...(demoMode?['demo']:[])];
 }
 function resolveSettingsPage(requested,section){
  if(!['account','verification','settings'].includes(requested))return requested;
@@ -3423,21 +3438,8 @@ function contactSettings(a){
   return `<div class="settings-row"><strong>${esc(label)}</strong>${ready?btn('Buka kontak','contactAgency:'+c.agencyId):'<span class="hint">Akses saat ini tidak tersedia</span>'}</div>`;
  }).join('')}</div>`:'<p>Belum ada kontak yang dibuka.</p>';
 }
-function renewalSettings(a){
- const reminder=(db.reminders||[]).find(r=>r.accountId===a.id&&r.accessId===a.access?.id&&a.reminder?.allowed);
- return `<p>Pengingat muncul menjelang akhir periode.</p>
-  ${reminder?`<p class="info">Pengingat WhatsApp tercatat pada ${showDate(reminder.date)}.</p>`:''}
-  <div class="actions">${btn(a.reminder?.allowed?'Ubah preferensi WhatsApp':'Atur WhatsApp','reminderSettings')}</div>`;
-}
 function demoSettings(){
  return `<p>Tanggal pengujian ${showDate(today())}</p><div class="actions">${btn('Majukan tanggal','clock')}${btn('Atur ulang data','resetDemo')}</div>`;
-}
-
-function reminderSettings(){
- const a=me(),pref=a.reminder;
- modal('Pengingat WhatsApp',`<p class="form-note">Tidak ada pesan yang dikirim.</p>`+form('reminderForm',
-  input('Nomor WhatsApp','wa',pref?.wa||'','tel','data-whatsapp autocomplete="tel" placeholder="+62 812 3456 7890"',true)+
-  '<div class="wide"><label class="choice"><input type="checkbox" name="consent"'+(pref?.allowed?' checked':'')+'><span>Izinkan pengingat perpanjangan lewat WhatsApp</span></label></div>','Simpan preferensi','close'));
 }
 
 function verificationPage(a){
@@ -3783,7 +3785,6 @@ function pilotAction(name,arg){
  else if(name==='contentNumbersClear')confirmWorkspaceRecord('clearNumbers',arg);
  else if(name==='profileSettings')go('settings',0,phoneQuery.matches?'menu':'profile');
  else if(name==='settingsSection')go('settings',0,arg);
- else if(name==='reminderSettings'&&me()?.type==='agency')reminderSettings();
  else if(name==='clock'&&demoMode&&me())clockForm();
  else if(name==='resetDemo'&&demoMode)resetModal();
  else if(name==='resetConfirm'&&demoMode)resetDemo();
@@ -3904,7 +3905,7 @@ document.addEventListener('change',e=>{
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
 
-const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm','workspaceRecordForm','workspaceRemoveForm','workspaceProjectForm'];
+const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm','workspaceRecordForm','workspaceRemoveForm','workspaceProjectForm'];
 function withDB(callback){
  const run=()=>{db=loadDB();return callback()};
  return navigator.locks?navigator.locks.request(dbKey,run):Promise.resolve().then(run);
@@ -3945,13 +3946,6 @@ function updatePilotForm(el,fd){
   case 'reviewForm':return decideVerification(a,val);
   case 'invoiceForm':return createInvoice(a,val);
   case 'invoiceDecision':return resolveInvoice(a,val);
-  case 'reminderForm':{
-   if(a.type!=='agency')throw Error('Preferensi pengingat hanya tersedia untuk agensi.');
-   const allowed=fd.has('consent'),wa=normalizeWhatsApp(val('wa'));
-   if(allowed&&!wa){showFieldError(el,el.elements.wa,'Isi nomor WhatsApp untuk menerima pengingat.');return null}
-   a.reminder={allowed,wa:allowed?wa:'',at:new Date().toISOString()};
-   return {msg:'Preferensi pengingat tersimpan.'};
-  }
   case 'clockForm':{
    const days=Number(val('days'));
    if(!demoMode||!Number.isInteger(days)||days<1||days>365)throw Error('Masukkan 1 sampai 365 hari.');
