@@ -1049,9 +1049,9 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .settings-link[aria-current="page"] { background: var(--accent-box); color: var(--on-box); font-weight: 650; }
 @media (hover:hover) { .settings-link:not([aria-current]):hover { background: var(--layer-high); } }
 .settings-content { flex: 1 1 0; min-width: 0; padding: clamp(15px,2.5vw,25px); border: 1px solid var(--line); border-radius: 20px; }
-.settings-content>h2 { margin-bottom: 15px; }
+.settings-detail>h2 { margin-bottom: 15px; }
 .settings-content p { overflow-wrap: anywhere; }
-.settings-content>.actions,.settings-content .info { margin-top: 12px; }
+.settings-detail>.actions,.settings-content .info { margin-top: 12px; }
 .settings-back { display: none; }
 .settings-list { border-top: 1px solid var(--line); margin-top: 14px; }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 17px; padding: 14px 0; }
@@ -1642,6 +1642,8 @@ function go(next,restoreY=0,section){
  const motion=motionForPage(page,next);
  recordPage(next);
  closeMenu(false);closeSearch(true);if($('dialog').open)$('dialog').close();
+ const settingsLayout=page==='settings'&&next==='settings'&&$('view').querySelector('.settings-layout');
+ if(settingsLayout)return changeSettingsSection(settingsLayout,restoreY);
  page=next;markNav(next);
  // Isi halaman lama memudar dulu, lalu halaman baru masuk
  leave([$('pageHead'),$('view')],()=>{
@@ -2606,7 +2608,6 @@ function resolveSettingsPage(requested,section){
 }
 function settingsPage(){
  const a=me(),keys=settingsFor(a),selected=settingsSection==='menu'?'profile':settingsSection;
- const item=settingsItems[selected];
  const submenu=keys.map(key=>{
   const {label,icon:iconName}=settingsItems[key];
   return `<button type="button" class="settings-link" data-do="settingsSection:${key}"${selected===key?' aria-current="page"':''}>${icon(iconName)}<span>${label}</span>${icon('chevron-right')}</button>`;
@@ -2615,10 +2616,37 @@ function settingsPage(){
   <nav class="settings-menu" aria-label="Menu pengaturan">${submenu}</nav>
   <section class="settings-content" aria-labelledby="settings-title">
    <button type="button" class="detail settings-back" data-do="settingsSection:menu">${icon('chevron-left')} Pengaturan</button>
-   <h2 id="settings-title" tabindex="-1">${item.label}</h2>
-   ${item.view(a)}
+   <div class="settings-detail">${settingsDetail(a,selected)}</div>
   </section>
  </div>`;
+}
+function settingsDetail(a,selected){
+ const item=settingsItems[selected];
+ return `<h2 id="settings-title" tabindex="-1">${item.label}</h2>${item.view(a)}`;
+}
+function changeSettingsSection(layout,restoreY){
+ const detail=layout.querySelector('.settings-detail'),previous=layout.dataset.section;
+ hideTooltip();
+ if(previous===settingsSection){
+  clearTimeout(leaveTimer);
+  if(detail.dataset.motion==='leave')delete detail.dataset.motion;
+  return;
+ }
+ const showMenu=phoneQuery.matches&&settingsSection==='menu';
+ const hadMenu=phoneQuery.matches&&previous==='menu';
+ leave(showMenu||hadMenu?[]:[detail],()=>{
+  if(!layout.isConnected||page!=='settings')return;
+  const selected=settingsSection==='menu'?'profile':settingsSection;
+  layout.dataset.section=settingsSection;
+  layout.querySelectorAll('.settings-link').forEach(link=>{
+   if(link.dataset.do==='settingsSection:'+selected)link.setAttribute('aria-current','page');
+   else link.removeAttribute('aria-current');
+  });
+  detail.innerHTML=settingsDetail(me(),selected);
+  window.scrollTo(0,restoreY);
+  if(!showMenu)playMotion(detail,'modal-content');
+  (showMenu?$('title'):$('settings-title')).focus({preventScroll:true});
+ });
 }
 function profileSettings(a){
  const fields=[['Nama akun',displayName(a)]];
