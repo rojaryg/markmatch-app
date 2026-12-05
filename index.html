@@ -1298,6 +1298,40 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .lead-service-cell { grid-column: 1/-1; }
 }
 
+.client-needs { display: grid; gap: 13px; }
+.client-needs-obstacle {
+ display: flex; align-items: center; gap: 12px;
+ padding: 13px 16px; border-radius: 18px; background: var(--notice); color: var(--notice-ink);
+}
+.client-needs-obstacle-icon {
+ display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%;
+ background: color-mix(in srgb,var(--notice) 88%,var(--notice-ink));
+}
+.client-needs-obstacle small { display: block; font-size: 12px; font-weight: 650; }
+.client-needs-obstacle strong { display: block; font-size: clamp(16px,2vw,20px); }
+.client-needs-advice { line-height: 1.55; }
+.client-needs-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.client-needs-facts>div { min-width: 0; padding: 9px 12px; border-radius: 13px; background: var(--layer); }
+.client-needs-facts dt { font-size: 12px; color: var(--muted); font-weight: 650; }
+.client-needs-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; font-weight: 650; }
+.client-needs-budget dd { color: var(--accent); font-weight: 750; font-variant-numeric: tabular-nums; }
+.client-needs-offers { display: grid; gap: 9px; margin-top: 3px; }
+.client-needs-offers>h3 { font-size: clamp(16px,2vw,20px); }
+.client-needs-offer { display: grid; justify-items: start; gap: 7px; margin: 0; background: var(--accent-box); color: var(--on-box); }
+.client-needs-offer h4 { margin: 0; font-size: clamp(18px,2.4vw,24px); line-height: 1.18; }
+.client-needs-offer .pill { background: var(--surface); color: var(--on-box); }
+.client-needs-offer .package-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; }
+.client-needs-offer .package-meta strong { font-size: clamp(22px,2.5vw,28px); }
+.client-needs-offer .package-meta span { color: var(--on-box); font-weight: 600; }
+.client-needs-offer .package-results { width: 100%; color: var(--ink); }
+.client-needs-actions { justify-content: flex-end; }
+.client-needs-actions button { min-height: 44px; }
+.client-needs .info { margin: 0; }
+@media (min-width: 721px) {
+ #dialog:has(.client-needs) { width: min(780px,calc(100vw - 36px)); }
+ #dialog:has(.client-needs) .modal-head h2 { font-size: clamp(24px,2.4vw,30px); }
+}
+
 /* Pengaturan akun */
 .settings-layout { display: flex; align-items: flex-start; gap: clamp(16px,3vw,32px); max-width: 1050px; }
 .settings-menu { flex: 0 0 min(210px,32%); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px; border-radius: 17px; background: var(--layer); }
@@ -1412,6 +1446,10 @@ SOFTWARE.
  <path d="M8 17h.01" />
  <path d="M12 17h.01" />
  <path d="M16 17h.01" />
+</symbol>
+<symbol id="lucide-circle-alert" viewBox="0 0 24 24">
+ <circle cx="12" cy="12" r="10" />
+ <path d="M12 8v4m0 4h.01" />
 </symbol>
 <symbol id="lucide-chart-line" viewBox="0 0 24 24">
  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
@@ -1831,8 +1869,9 @@ function agencyAvailability(a){return a.capacity>0?'Menerima klien baru':'Tidak 
 function recommendation(b){
  const fromObstacle=obstacleService[b.obstacle],identified=!!fromObstacle;
  const service=fromObstacle||goalService[b.goal]||services[0];
- const channelText=b.channel===noChannel?'Mulai dengan menentukan satu kanal utama.':`Gunakan ${b.channel} sebagai kanal awal untuk dibahas dengan agensi.`;
- return {service,reason:`${identified?'Kendala utama':'Tujuan utama'}: ${identified?b.obstacle:b.goal}. ${serviceAdvice[service]} ${channelText}`};
+ const channelText=!b.channel||b.channel===noChannel?'Mulai dengan menentukan satu kanal utama.':`Gunakan ${b.channel} sebagai kanal awal untuk dibahas dengan agensi.`;
+ const advice=serviceAdvice[service]+' '+channelText;
+ return {service,advice,reason:`${identified?'Kendala utama':'Tujuan utama'}: ${identified?b.obstacle:b.goal}. ${advice}`};
 }
 // Paket agensi yang cocok dengan satu usaha kecil: kedua akun harus aktif
 function matchedPackages(a,b){
@@ -2216,20 +2255,21 @@ function showFieldError(form,target,message){
   requestAnimationFrame(()=>revealFormField(target));
  }else target.focus();
 }
+function packageResults(text){
+ const items=text.split('\n').map(line=>line.trim()).filter(Boolean);
+ return items.length?`<ul class="package-results" role="list">${items.map(line=>`<li><span class="package-result-check">${icon('check')}</span><span>${esc(line)}</span></li>`).join('')}</ul>`:'';
+}
 function packages(){
  const {packages:list}=me().profile;
  if(!list.length)return empty('Belum ada penawaran layanan','Tambahkan penawaran pertama agar agensimu bisa dicocokkan.');
- const cards=list.map((p,i)=>{
-  const items=p.items.split('\n').map(line=>line.trim()).filter(Boolean);
-  return `<article class="panel package-card">
+ const cards=list.map((p,i)=>`<article class="panel package-card">
    <div class="package-card-head"><span class="pill">${esc(serviceLabel(p.service))}</span>
     <button type="button" class="circle-btn package-edit" data-do="editPack:${i}" aria-label="Edit penawaran ${esc(p.name)}">${icon('pencil')}</button>
    </div>
    <h2>${esc(p.name)}</h2>
    <p class="package-meta"><strong>${money(p.price)}</strong><span class="pill package-duration">${icon('calendar-days')}${esc(p.duration)}</span></p>
-   ${items.length?`<ul class="package-results" role="list">${items.map(line=>`<li><span class="package-result-check">${icon('check')}</span><span>${esc(line)}</span></li>`).join('')}</ul>`:''}
-  </article>`;
- }).join('');
+   ${packageResults(p.items)}
+  </article>`).join('');
  return `<section class="package-directory" aria-label="Daftar penawaran layanan"><div class="package-cards">${cards}</div></section>`;
 }
 function editPack(index){
@@ -2267,9 +2307,28 @@ function showClient(id){
  if(!packs.length)return;
  const compact=phoneQuery.matches&&packs.length>1;
  const right=contactRight(db.accounts.find(o=>o.id===b.ownerId),a.id);
- const action=right&&hasContact(b)?btn('Buka kontak UMKM','contactClient:'+id,'primary'):
-  `<p class="info">${right?'UMKM belum membagikan kontak.':'Kontak tersedia setelah UMKM memiliki akses untuk pasangan ini dan membagikan kontaknya.'}</p>`;
- modal(b.name,`<p>${esc(recommendation(b).reason)}</p>${facts([['Tujuan',b.goal],['Industri',b.sector],['Kanal aktif',b.channel],['Anggaran maksimal',money(b.budget)]])}<h3 class="audit-title">Penawaranmu yang sesuai</h3>${compact?offerPicker(packs.map(p=>({label:p.name,detail:money(p.price)}))):''}${packs.map((p,i)=>`<div data-offer="${i}"${compact&&i?' hidden':''}>${packageBlock(p)}</div>`).join('')}<div class="actions">${action}${partnershipAction(id)}</div>`);
+ const contact=right&&hasContact(b)?btn('Buka kontak UMKM','contactClient:'+id,'primary'):'';
+ const cooperation=partnershipAction(id,contact?'secondary':'primary');
+ const info=contact?'':right?'UMKM belum membagikan kontak.':'Kontak tersedia setelah UMKM memiliki akses untuk pasangan ini dan membagikan kontaknya.';
+ const brief=[['Tujuan',b.goal],['Industri',b.sector],['Kanal aktif',b.channel],['Anggaran maksimal',money(b.budget),'client-needs-budget']];
+ const offers=packs.map((p,i)=>`<article class="panel client-needs-offer" data-offer="${i}"${compact&&i?' hidden':''}>
+   <span class="pill">${esc(serviceLabel(p.service))}</span>
+   <h4>${esc(p.name)}</h4>
+   <p class="package-meta"><strong>${money(p.price)}</strong><span>untuk ${esc(p.duration)}</span></p>
+   ${packageResults(p.items)}
+  </article>`).join('');
+ modal(b.name,`<div class="client-needs">
+  ${b.obstacle?`<div class="client-needs-obstacle"><span class="client-needs-obstacle-icon">${icon('circle-alert')}</span>
+   <div><small>Kendala utama</small><strong>${esc(b.obstacle)}</strong></div></div>`:''}
+  <p class="client-needs-advice">${esc(recommendation(b).advice)}</p>
+  <dl class="client-needs-facts">${brief.map(([label,value,style])=>`<div${style?` class="${style}"`:''}><dt>${label}</dt><dd>${esc(value||'—')}</dd></div>`).join('')}</dl>
+  <section class="client-needs-offers" aria-labelledby="client-needs-offers-title">
+   <h3 id="client-needs-offers-title">Penawaranmu yang sesuai</h3>
+   ${compact?offerPicker(packs.map(p=>({label:p.name,detail:money(p.price)}))):''}${offers}
+  </section>
+  ${info?`<p class="info">${info}</p>`:''}
+  ${contact||cooperation?`<div class="actions client-needs-actions">${cooperation}${contact}</div>`:''}
+ </div>`);
  if(compact)wireOffers();
 }
 function contactAction(agency){
@@ -2430,11 +2489,11 @@ function eligiblePartnership(actor,partnerId){
 function openPartnership(clientId,agencyId){
  return projectRows().find(p=>p.clientId===clientId&&p.agencyId===agencyId&&['pending','active'].includes(p.status));
 }
-function partnershipAction(partnerId){
+function partnershipAction(partnerId,inviteStyle='primary'){
  const a=me(),pair=eligiblePartnership(a,partnerId);
  if(!pair)return '';
  const existing=openPartnership(pair.client.id,pair.agency.id);
- return existing?btn('Lihat kerja sama','workspace:'+existing.id):btn('Ajukan kerja sama','projectInvite:'+partnerId,'primary');
+ return existing?btn('Lihat kerja sama','workspace:'+existing.id):btn('Ajukan kerja sama','projectInvite:'+partnerId,inviteStyle);
 }
 function inviteProject(partnerId){
  db=loadDB();
