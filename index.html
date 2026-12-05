@@ -222,14 +222,11 @@ a { color: var(--accent); }
 .search-hit small { display: block; color: var(--muted); overflow-wrap: anywhere; }
 .search-hit strong { display: block; }
 
-/* Journey and directory */
-.match-overview { display: grid; grid-template-columns: 1fr; justify-items: center; text-align: center; row-gap: 17px; padding: clamp(24px,4vw,46px) 20px clamp(25px,4vw,43px); margin-bottom: 23px; }
-.overview-intro { display: grid; justify-items: center; }
-.overview-intro h1 { font-size: clamp(31px,5vw,62px); font-weight: 695; max-width: 17ch; line-height: 1.02; letter-spacing: -.055em; }
-.overview-intro p { max-width: 58ch; margin: 11px 0 18px; }
-.overview-intro .primary { padding-inline: 21px; min-height: 48px; }
-.result-strip { display: grid; gap: 2px; background: var(--feature); color: var(--feature-ink); padding: 10px 18px; border-radius: 16px; font-size: 13px; }
-.result-strip span { font-size: 12px; }
+/* Beranda dan hasil pencocokan */
+.home-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px,3vw,25px); min-height: clamp(220px,43vh,420px); padding: clamp(18px,5vw,44px); text-align: center; }
+.home-welcome h1 { max-width: 20ch; font-size: clamp(35px,6vw,68px); }
+.home-welcome p { margin-top: 8px; }
+.home-welcome .primary { min-height: 48px; padding-inline: 21px; }
 .section-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 13px; }
 .section-head p { margin-top: 3px; font-size: 13px; }
 .directory { max-width: 1450px; margin-inline: auto; }
@@ -246,8 +243,6 @@ a { color: var(--accent); }
 .card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 23px; background: var(--layer); }
 .cover { position: relative; }
 .poster { display: block; width: 100%; aspect-ratio: 2.07; object-fit: cover; }
-.save { position: absolute; top: 9px; right: 9px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); color: var(--accent); }
-.save[aria-pressed="true"] { background: var(--accent-box); color: var(--on-box); }
 .card-body { display: flex; flex: 1; flex-direction: column; padding: 14px 15px 11px; }
 .agency-name { font-size: 17px; }
 .meta { display: flex; align-items: center; gap: 4px; color: var(--muted); margin: 4px 0 10px; font-size: 12px; }
@@ -416,7 +411,6 @@ dialog::backdrop { background: var(--scrim); }
   .filters { flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
   .chip { flex: none; white-space: nowrap; }
   .grid { grid-template-columns: 1fr; }
-  .match-overview { padding: 18px 3px 13px; margin-bottom: 25px; }
   .auth-shell { grid-template-columns: 1fr; gap: 21px; max-width: 500px; }
   .auth-story,.auth-card { grid-column: 1; grid-row: auto; }
   .auth-story .match-note { display: none; }
@@ -455,7 +449,7 @@ button,a.primary,a.secondary {
     border-radius var(--motion-spatial-fast) var(--motion-spatial);
 }
 @media (hover:hover) {
-  button:enabled:hover:is(.chip:not([aria-pressed="true"]),.logout,.save,.close,.seg button:not([aria-pressed="true"]),.drawer-close) { background-color: var(--layer-high); }
+  button:enabled:hover:is(.chip:not([aria-pressed="true"]),.logout,.close,.seg button:not([aria-pressed="true"]),.drawer-close) { background-color: var(--layer-high); }
 }
 button:active:not(:disabled), a:is(.primary,.secondary):active { scale: .975; }
 :is(.primary,.secondary,.chip,.close):active { border-radius: 12px; }
@@ -464,7 +458,7 @@ button:disabled { cursor: wait; opacity: .75; }
   transition: border-color var(--motion-effects-fast) var(--motion-effects), background-color var(--motion-effects-fast) var(--motion-effects);
 }
 .field :is(input,textarea):focus { border-color: var(--accent); }
-.match-overview h1,.nav.active > .icon { transform-origin: center; }
+.nav.active > .icon { transform-origin: center; }
 
 @media (min-width:721px) {
   .shell {
@@ -547,7 +541,7 @@ button:disabled { cursor: wait; opacity: .75; }
 }
 [data-motion="selection"] { --motion-rise: 0px; animation-name: select-spatial,appear-effects; }
 [data-motion="search-results"] { animation: replace-effects var(--motion-effects-default) var(--motion-effects) backwards; }
-body,.top,.main,.panel,.summary,.lead,.empty,.auth-shell,.auth-card,.card,.result-strip,.comparison {
+body,.top,.main,.panel,.summary,.lead,.empty,.auth-shell,.auth-card,.card,.comparison {
   transition: background-color var(--motion-effects-slow) var(--motion-effects),
     color var(--motion-effects-slow) var(--motion-effects),
     border-color var(--motion-effects-slow) var(--motion-effects);
@@ -726,7 +720,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .picker-option [aria-hidden] .icon { width:18px; height:18px; }
 .picker-empty { padding:14px 10px; }
 /* Dropdown multi-pilih (kotak centang) hanya dipakai di HP; layar lebar tetap memakai chip */
-.pick-trigger.multi-trigger,.filter-pick { display:none; }
+.pick-trigger.multi-trigger { display:none; }
 .picker-done { position:sticky; bottom:0; padding-top:10px; background:var(--surface); }
 .picker-done .primary { width:100%; min-height:48px; }
 .offer-pick { margin:8px 0 2px; }
@@ -771,9 +765,8 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
   .picker-dialog,.picker-dialog[data-kind=date] { width:100%; }
   .picker-dialog .modal-body { padding-bottom:max(16px,env(safe-area-inset-bottom)); }
   .picker-option { font-size:15px; }
-  /* Filter kategori, spesialisasi, dan industri klien jadi dropdown */
-  .directory>.filters,.multi-field>.filters { display:none; }
-  .filter-pick { display:block; margin-bottom:16px; }
+  /* Spesialisasi dan industri klien jadi dropdown di layar sempit. */
+  .multi-field>.filters { display:none; }
   .pick-trigger.multi-trigger { display:flex; }
   /* Tanggal mulai dan selesai berdampingan supaya lembar lebih pendek */
   .field-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
@@ -987,13 +980,6 @@ SOFTWARE.
 <symbol id="lucide-badge-check" viewBox="0 0 24 24">
  <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" />
  <path d="m16 9-5.5 5.5L8 12" />
-</symbol>
-<symbol id="lucide-bookmark" viewBox="0 0 24 24">
- <path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" />
-</symbol>
-<symbol id="lucide-bookmark-check" viewBox="0 0 24 24">
- <path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" />
- <path d="m9 10 2 2 4-4" />
 </symbol>
 <symbol id="lucide-briefcase-business" viewBox="0 0 24 24">
  <path d="M12 12h.01" />
@@ -1225,7 +1211,7 @@ const canEditAgency=a=>a?.type==='agency'&&active(a)&&verified(a);
 const dateUnit=86400000;
 
 // ---------- Data contoh ----------
-// Agensi dan usaha kecil contoh ini tampil di katalog tetapi bukan akun yang bisa dimasuki.
+// Profil berikut adalah contoh untuk hasil pencocokan.
 // Setiap layanan punya agensi untuk semua industri, agar setiap hasil diagnosis punya pilihan.
 const productSectors = ['Kuliner','Fashion','Kecantikan','Kerajinan','Kesehatan','Perabot rumah','Elektronik','Otomotif','Pertanian'];
 const sampleAgencies = [
@@ -1282,7 +1268,7 @@ function seedDB(){
  const day=dayAt(0),until=addMonths(day,1);
  const exampleVerification={status:'approved',audit:[{status:'approved',actor:'Tim operasional contoh',at:new Date().toISOString(),reason:'Akun ilustrasi untuk prototipe.'}]};
  const fresh={offset:0,contacts:[],reminders:[],accounts:[
-  {id:'u1',type:'umkm',name:'Kopi Dinda',owner:'Dinda Prameswari',email:'dinda@example.test',demo:true,verification:structuredClone(exampleVerification),history:[],rights:[],brief:null,saved:[]},
+  {id:'u1',type:'umkm',name:'Kopi Dinda',owner:'Dinda Prameswari',email:'dinda@example.test',demo:true,verification:structuredClone(exampleVerification),history:[],rights:[],brief:null},
   {id:'a1',type:'agency',name:'NexaSocial Agency',owner:'Raka Mahendra',email:'nexa@example.test',demo:true,verification:structuredClone(exampleVerification),history:[{id:'demo-monthly',planId:'monthly',amount:800000,date:day,method:paymentMethods[0],status:'paid',start:day,until}],access:{id:'demo-monthly',planId:'monthly',start:day,until},profile:nexaProfile()},
   {id:'ops1',type:'ops',name:'Petugas demo',demo:true}
  ]};
@@ -1323,7 +1309,7 @@ function loadDB(){
 function readSession(){try{return localStorage.getItem(sessionKey)}catch{return null}}
 function writeSession(id){try{if(id)localStorage.setItem(sessionKey,id);else localStorage.removeItem(sessionKey)}catch{}}
 let db=loadDB(),sessionId=readSession();
-let role=null,page='explore',category='Semua',authTab='login';
+let role=null,page='home',authTab='login';
 const saveDB=()=>write(dbKey,db);
 const me=()=>db.accounts.find(a=>a.id===sessionId&&(!a.demo||a.type!=='ops'||demoMode))||null;
 const today=()=>dayAt(db.offset);
@@ -1352,9 +1338,6 @@ function clients(){
  return [...own,...sampleClients.map(c=>({...c,ownerId:null,demo:true,live:true}))];
 }
 function myClient(){const a=me();return a?.type==='umkm'&&a.brief&&canSeeMatches(a)?clientView(a):null}
-function savedIds(){const a=me();return a?.type==='umkm'?a.saved.filter(id=>agencies().some(x=>x.id===id)):[]}
-const isSaved=id=>savedIds().includes(id);
-
 function unusedMatch(a){return a?.rights?.find(right=>right.planId==='single'&&!right.agencyId)}
 function canDiagnose(a){return a?.type==='umkm'&&verified(a)&&(active(a)||!!unusedMatch(a))}
 function canSeeMatches(a){return canDiagnose(a)||(a?.type==='umkm'&&verified(a)&&a.rights.some(right=>right.agencyId))}
@@ -1394,11 +1377,10 @@ function matchedPackages(a,b){
 }
 
 const pages={
- explore:['Jelajahi agensi','house'],
+ home:['Beranda','house'],
  diagnosis:['Diagnosis kebutuhan','sparkles'],
  result:['Hasil diagnosis','sparkles'],
  matches:['Agensi yang cocok','search'],
- saved:['Agensi tersimpan','bookmark'],
  compare:['Bandingkan penawaran','columns-2'],
  studio:['Profil agensi','briefcase-business'],
  packages:['Penawaran layanan','grid-2x2'],
@@ -1408,7 +1390,7 @@ const pages={
  operations:['Pemeriksaan akun','badge-check']
 };
 const navByRole={
- umkm:['explore','diagnosis','matches','saved','compare','partnerships'],
+ umkm:['home','diagnosis','matches','compare','partnerships'],
  agency:['studio','packages','leads','partnerships'],
  ops:['operations']
 };
@@ -1463,20 +1445,20 @@ function normalizeWhatsApp(value){
 function contactFields(o){return input('Email kontak (opsional)','email',o.email,'email','maxlength="120"')+input('WhatsApp (opsional, awali kode negara)','wa',o.wa,'tel','data-whatsapp autocomplete="tel" placeholder="+62 812 3456 7890"')}
 function form(id,fields,submit,cancel){return `<form id="${id}" novalidate><div class="formgrid">${fields}</div><div class="form-actions">${cancel?btn('Batal',cancel):''}<button class="primary" type="submit">${esc(submit)}</button></div></form>`}
 function go(next,restoreY=0,section){
- next=resolveSettingsPage(next,section);
+ next=resolveSettingsPage(next==='explore'||next==='saved'?'home':next,section);
  const allowed=navByRole[role]||[];
  if(!allowed.includes(next)&&!(role&&next==='settings')&&!(role==='umkm'&&next==='result'))return;
  const motion=motionForPage(page,next);
  recordPage(next);
  closeMenu(false);closeSearch(true);if($('dialog').open)$('dialog').close();
- page=next;category='Semua';markNav(next);
+ page=next;markNav(next);
  // Isi halaman lama memudar dulu, lalu halaman baru masuk
  leave([$('pageHead'),$('view')],()=>{
   render();window.scrollTo(0,restoreY);
   playMotion($('pageHead'),motion.name,motion.direction);
   playMotion($('view'),motion.name,motion.direction);
   staggerIn($('view').querySelector('.grid,.stack'));
-  ((next==='settings'&&settingsSection!=='menu'&&$('settings-title'))||$('exploreTitle')||$('title')).focus({preventScroll:true});
+  ((next==='settings'&&settingsSection!=='menu'&&$('settings-title'))||$('homeTitle')||$('title')).focus({preventScroll:true});
  });
 }
 function modal(title,content){
@@ -1575,43 +1557,39 @@ function renderPosters(){
 function matchNote(topic,label,rows){
  return `<div class="match-note"><p class="match-note-label">${esc(label)}</p><h3>${esc(topic)}</h3>${facts(rows)}</div>`;
 }
-function banner(){
- const b=myClient();
- const title=b?'Temukan agensi yang cocok':'Apa yang ingin kamu capai?';
- const intro=b?'Lihat penawaran sesuai kebutuhan dan anggaranmu.':canDiagnose(me())?'Isi diagnosis untuk menemukan layanan yang sesuai.':'Aktifkan paket untuk memulai diagnosis dan pencocokan.';
- const action=nextClientStep(me());
- const summary=b?`<div class="result-strip"><strong>${esc(serviceLabel(recommendation(b).service))}</strong><span>Anggaran maksimal ${money(b.budget)}</span></div>`:'';
- return `<section class="match-overview" aria-labelledby="exploreTitle"><div class="overview-intro"><h1 id="exploreTitle" tabindex="-1">${title}</h1><p>${intro}</p><button class="primary" data-do="${action.page}">${action.label} ${icon('arrow-right')}</button></div>${summary}</section>`;
+function home(){
+ const a=me(),firstName=(a.owner||a.name).trim().split(/\s+/)[0];
+ const projects=ownProjects(a).filter(project=>project.status==='active');
+ const next=nextClientStep(a);
+ const action=projects.length===1?{label:'Buka ruang kerja',page:'workspace:'+projects[0].id}:
+  projects.length?{label:'Lihat kerja sama',page:'partnerships'}:
+  next.page==='matches'?{label:'Lihat hasil diagnosis',page:'result'}:next;
+ const status=projects.length?`<p>${projects.length} kerja sama sedang berjalan</p>`:'';
+ return `<section class="home-welcome" aria-labelledby="homeTitle"><div><h1 id="homeTitle" tabindex="-1">Halo, ${esc(firstName)}</h1>${status}</div>
+  <button type="button" class="primary" data-do="${esc(action.page)}">${esc(action.label)} ${icon('arrow-right')}</button>
+ </section>`;
 }
-function card(a,matching){
- const mine=myClient();
- const packages=matching?matchedPackages(a,mine):a.packages;
- const price=packages.length?money(Math.min(...packages.map(p=>p.price))):'Belum tersedia';
- return `<article class="card" data-card="${esc(a.id)}"><div class="cover"><canvas class="poster" data-poster="${esc(a.id)}" width="700" height="340" aria-label="Ilustrasi portofolio contoh"></canvas><button class="save" data-do="save:${esc(a.id)}" aria-label="${isSaved(a.id)?'Hapus simpanan':'Simpan'} ${esc(a.name)}" aria-pressed="${isSaved(a.id)}">${icon(isSaved(a.id)?'bookmark-check':'bookmark')}</button></div><div class="card-body"><h3 class="agency-name">${esc(a.name)}</h3>${a.demo?'<span class="sample-label">Data contoh</span>':'<span class="sample-label">'+icon('badge-check')+' Terverifikasi</span>'}<div class="meta">${icon('map-pin')}${esc(a.city)}</div>${tags(a.specialties)}${matching?`<p class="why">${esc(matchReason(a,mine))}</p>`:''}<div class="price-row"><div class="price-inner"><div><small>${matching?'Penawaran cocok mulai':'Penawaran mulai'}</small><strong>${price}</strong></div>${btn('Lihat penawaran','detail:'+a.id,'detail')}</div></div></div></article>`;
+function matchCard(a,client){
+ const offers=matchedPackages(a,client),price=money(offers[0].price);
+ return `<article class="card" data-card="${esc(a.id)}"><div class="cover"><canvas class="poster" data-poster="${esc(a.id)}" width="700" height="340" aria-label="Ilustrasi portofolio contoh"></canvas></div>
+  <div class="card-body"><h3 class="agency-name">${esc(a.name)}</h3>${a.demo?'<span class="sample-label">Data contoh</span>':'<span class="sample-label">'+icon('badge-check')+' Terverifikasi</span>'}
+  <div class="meta">${icon('map-pin')}${esc(a.city)}</div>${tags(a.specialties)}<p class="why">${esc(matchReason(a,client,offers[0]))}</p>
+  <div class="price-row"><div class="price-inner"><div><small>Penawaran cocok mulai</small><strong>${price}</strong></div>${btn('Lihat penawaran','detail:'+a.id,'detail')}</div></div></div></article>`;
 }
-function catalog(){
- const matching=page==='matches',explore=page==='explore',brief=me().brief,mine=myClient();
- if(matching&&!brief)return empty('Ceritakan dulu kebutuhan usahamu','Hasil diagnosis digunakan untuk menemukan penawaran yang sesuai.',btn('Mulai diagnosis','diagnosis','primary'));
- const pool=matching?visibleMatches(me(),mine):agencies().filter(a=>page!=='saved'||isSaved(a.id));
- const inCategory=s=>pool.filter(a=>s==='Semua'||a.specialties.includes(s));
- const visible=inCategory(category);
- const categoryLabel=s=>s==='Semua'?'Semua spesialisasi':serviceLabel(s);
- // Layar lebar memakai chip; di HP kategori dipilih lewat dropdown beserta jumlah agensinya
- const options=['Semua',...services].map(s=>({value:s,label:categoryLabel(s),detail:inCategory(s).length+' agensi'}));
- const filters=matching?'':`<div class="filters" aria-label="Filter spesialisasi">${['Semua',...services].map(s=>`<button class="chip" data-do="filter:${esc(s)}" aria-pressed="${s===category}">${esc(serviceLabel(s))}</button>`).join('')}</div><div class="filter-pick">${pickControl('Spesialisasi','catFilter','list',category,categoryLabel(category),`data-options="${esc(JSON.stringify(options))}"`)}</div>`;
- const heading=explore?'<h2 id="directory-title">Pilihan agensi</h2>':'';
- const count=matching?`${visible.length} agensi sesuai`:`${visible.length} agensi${category==='Semua'?'':' untuk '+esc(serviceLabel(category))}`;
- const scope=matching?`. ${esc(serviceLabel(recommendation(brief).service))}, hingga ${money(brief.budget)}`:'';
- const edit=canDiagnose(me())?btn('Ubah diagnosis','diagnosis'):'';
- const noItems=matching?empty('Belum ada penawaran yang cocok','Periksa layanan, industri, dan anggaran. Agensi juga harus sedang menerima klien baru.',edit||btn('Lihat kontak tersimpan','account')):
- page==='saved'&&!savedIds().length?empty('Belum ada agensi tersimpan','Simpan agensi dari katalog untuk melihatnya kembali di sini.',btn('Jelajahi agensi','explore')):empty('Belum ada hasil untuk filter ini','Pilih spesialisasi lain untuk melihat lebih banyak agensi.',btn('Tampilkan semua','filter:Semua'));
- return (explore?banner():'')+`<section class="directory" aria-labelledby="${explore?'directory-title':'title'}"><div class="section-head"><div>${heading}<p>${count}${scope}</p></div>${matching?edit:''}</div>${filters}${visible.length?`<div class="grid">${visible.map(a=>card(a,matching)).join('')}</div>`:noItems}</section>`;
+function matchingPage(){
+ const a=me(),client=myClient();
+ if(!client)return empty('Ceritakan dulu kebutuhan usahamu','Hasil diagnosis digunakan untuk menemukan penawaran yang sesuai.',btn('Mulai diagnosis','diagnosis','primary'));
+ const matches=visibleMatches(a,client),edit=canDiagnose(a)?btn('Ubah diagnosis','diagnosis'):'';
+ const scope=`${esc(serviceLabel(recommendation(client).service))}, hingga ${money(client.budget)}`;
+ const content=matches.length?`<div class="grid">${matches.map(agency=>matchCard(agency,client)).join('')}</div>`:
+  empty('Belum ada penawaran yang cocok','Periksa layanan, industri, dan anggaran. Agensi juga harus sedang menerima klien baru.',edit||btn('Lihat kontak agensi','settingsSection:contacts'));
+ return `<section class="directory" aria-labelledby="title"><div class="section-head"><p>${matches.length} agensi sesuai. ${scope}</p>${matches.length?edit:''}</div>${content}</section>`;
 }
 function diagnosis(){
  const b=me().brief||{goal:goals[0],obstacle:obstacles[0],channel:channels[0],sector:sectors[0],budget:3000000,email:'',wa:''};
  const single=!active(me())&&unusedMatch(me())?'<p class="form-note">Paket sekali bayar memberi satu agensi yang cocok. Jika belum ada yang cocok, jatah tetap tersedia.</p>':'';
  const fields=choose('Tujuan pemasaran','goal',goals,b.goal)+choose('Kendala utama','obstacle',obstacles,b.obstacle)+choose('Kanal utama saat ini','channel',channels,b.channel)+choose('Industri usaha','sector',sectors,b.sector)+moneyInput('Anggaran maksimal per penawaran (Rp)','budget',b.budget,true)+'<p class="field-note wide">Kontak opsional. Agensi yang cocok dapat melihatnya setelah paketmu aktif untuk pasangan tersebut.</p>'+contactFields(b);
- return `<div class="panel diagnosis-form">${single}${form('diagnosisForm',fields,'Lihat hasil diagnosis',me().brief?'result':'explore')}</div>`;
+ return `<div class="panel diagnosis-form">${single}${form('diagnosisForm',fields,'Lihat hasil diagnosis',me().brief?'result':'home')}</div>`;
 }
 function result(){
  const user=me(),b=user.brief;
@@ -1634,20 +1612,14 @@ function details(id){
   return `<section class="offer" data-offer="${i}"${compact&&i?' hidden':''}>${reason?`<p class="why">${esc(reason)}</p>`:''}${packageBlock(p)}${packActions(a,p)}</section>`;
  }).join('');
  const contactHint=matches.length&&!hasContact(a)&&!contactRight(me(),a.id)?'<p class="info">Agensi belum menambahkan kontak. Coba lihat agensi lain yang cocok.</p>':'';
- modal(a.name,`<p>${esc(a.about)}</p>${a.demo?'<p class="sample-label">Profil dan portofolio contoh</p>':''}${facts([['Kota',a.city],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)],['Portofolio',a.portfolio]])}<h3 class="audit-title">Penawaran layanan</h3>${chooser}${offers}${contactHint}<div class="actions">${btn(isSaved(id)?'Hapus dari tersimpan':'Simpan agensi','detailSave:'+id)}${contactAction(a)}${partnershipAction(id)}</div>`);
+ modal(a.name,`<p>${esc(a.about)}</p>${a.demo?'<p class="sample-label">Profil dan portofolio contoh</p>':''}${facts([['Kota',a.city],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)],['Portofolio',a.portfolio]])}<h3 class="audit-title">Penawaran layanan</h3>${chooser}${offers}${contactHint}<div class="actions">${contactAction(a)}${partnershipAction(id)}</div>`);
  if(compact)wireOffers();
 }
-function toggleSave(id){
- db=loadDB();const a=me();if(a?.type!=='umkm'||!agencyById(id))return;
- const at=a.saved.indexOf(id);if(at>=0)a.saved.splice(at,1);else a.saved.push(id);
- if(saveDB())notify(at>=0?'Agensi dihapus dari simpanan.':'Agensi disimpan.');
-}
-
 // ---------- Sisi agensi ----------
 function studio(){
  const user=me(),a=user.profile;
- const hint=a.packages.length?'':`<div class="notice"><div><strong>Agensimu belum tampil di katalog</strong><p>Lengkapi profil, lalu tambahkan minimal satu penawaran layanan.</p></div></div>`;
- return hint+`<div class="layout"><div class="stack"><section class="panel"><h2>${esc(a.name)}</h2><p>${esc(a.about||'Belum ada deskripsi agensi.')}</p>${facts([['Lokasi',a.city],['Spesialisasi',a.specialties.map(serviceLabel).join(', ')],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)]])}</section><section class="panel"><h2>Portofolio</h2><p class="wrap">${esc(a.portfolio||'Belum ada portofolio.')}</p></section></div><aside class="summary"><h2>Ringkasan studio</h2>${facts([['Penawaran di katalog',a.packages.length],['Peluang cocok',clients().filter(b=>matchedPackages(agencyView(user),b).length).length],['Kontak',a.email||a.wa?'Sudah diisi':'Belum diisi']])}<div class="actions" style="margin-top:16px">${btn('Lihat peluang UMKM','leads')}</div></aside></div>`;
+ const hint=a.packages.length?'':`<div class="notice"><div><strong>Agensimu belum bisa dicocokkan</strong><p>Lengkapi profil, lalu tambahkan minimal satu penawaran layanan.</p></div></div>`;
+ return hint+`<div class="layout"><div class="stack"><section class="panel"><h2>${esc(a.name)}</h2><p>${esc(a.about||'Belum ada deskripsi agensi.')}</p>${facts([['Lokasi',a.city],['Spesialisasi',a.specialties.map(serviceLabel).join(', ')],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)]])}</section><section class="panel"><h2>Portofolio</h2><p class="wrap">${esc(a.portfolio||'Belum ada portofolio.')}</p></section></div><aside class="summary"><h2>Ringkasan studio</h2>${facts([['Penawaran layanan',a.packages.length],['Peluang cocok',clients().filter(b=>matchedPackages(agencyView(user),b).length).length],['Kontak',a.email||a.wa?'Sudah diisi':'Belum diisi']])}<div class="actions" style="margin-top:16px">${btn('Lihat peluang UMKM','leads')}</div></aside></div>`;
 }
 function editProfile(){
  const a=me().profile;
@@ -1691,7 +1663,7 @@ function showFieldError(form,target,message){
 }
 function packages(){
  const {packages:list}=me().profile;
- if(!list.length)return empty('Belum ada penawaran layanan','Tambahkan penawaran pertama agar agensimu tampil di katalog.');
+ if(!list.length)return empty('Belum ada penawaran layanan','Tambahkan penawaran pertama agar agensimu bisa dicocokkan.');
  const cards=list.map((p,i)=>`<article class="panel package-card">
   <div class="package-card-head">
    <h2>${esc(p.name)}</h2>
@@ -2378,18 +2350,18 @@ async function passwordHash(password,salt){
 }
 function initialPage(acct){
  if(acct.type==='ops')return 'operations';
- if(acct.type==='agency'&&!active(acct))return 'account';
+ if(acct.type==='umkm')return 'home';
+ if(!active(acct))return 'account';
  if(!verified(acct))return 'verification';
- if(acct.type==='umkm')return nextClientStep(acct).page;
  return acct.demo?'leads':'studio';
 }
 function enter(acct,landing=initialPage(acct)){
  sessionId=acct.id;writeSession(acct.id);role=acct.type;workspaceId=null;
- page=resolveSettingsPage(landing);category='Semua';authTab='login';
+ page=resolveSettingsPage(landing);authTab='login';
  closeMenu(false);render();window.scrollTo(0,0);writeHistory({page},false);
  playMotion($('mainSurface'),'page');
  staggerIn($('view').querySelector('.grid,.stack'));
- ($('exploreTitle')||$('title')).focus({preventScroll:true});
+ ($('homeTitle')||$('title')).focus({preventScroll:true});
 }
 function logout(){
  closeMenu(false);if($('dialog').open)$('dialog').close();
@@ -2413,7 +2385,7 @@ async function doSignup(el){
  await withDB(()=>{
   if(!el.isConnected)return;
   if(db.accounts.some(a=>a.email?.toLowerCase()===email))throw Error('Email ini sudah terdaftar. Silakan masuk.');
-  const acct={id:uid(),type,name,owner,email,salt,passwordHash:hash,history:[],rights:[],...(type==='umkm'?{brief:null,saved:[]}:{profile:emptyProfile(name)})};
+  const acct={id:uid(),type,name,owner,email,salt,passwordHash:hash,history:[],rights:[],...(type==='umkm'?{brief:null}:{profile:emptyProfile(name)})};
   db.accounts.push(acct);
   if(!saveDB()){db.accounts.pop();throw Error('Akun belum tersimpan. Coba lagi.')}
   enter(acct);notify('Akun dibuat.');
@@ -2516,7 +2488,7 @@ function renderNav(names){
  markNav(page);
  nav.querySelectorAll('.nav').forEach(button=>{
   const n=button.dataset.do.slice(4);
-  const count=n==='saved'?savedIds().length:n==='partnerships'?pendingFor(me()):0;
+  const count=n==='partnerships'?pendingFor(me()):0;
   button.querySelector('.count')?.remove();
   if(count)button.insertAdjacentHTML('beforeend',`<span class="count" aria-label="${count}">${count>99?'99+':count}</span>`);
  });
@@ -2539,7 +2511,7 @@ function render(){
  if($('auth').firstChild)$('auth').innerHTML='';
  const names=navByRole[role];
  if(page!=='settings'&&!(role==='umkm'&&page==='result')&&!names.includes(page))page=resolveSettingsPage(initialPage(user));
- $('pageHead').hidden=page==='explore';
+ $('pageHead').hidden=page==='home';
  renderNav(names);
  $('title').textContent=pages[page][0];
  if(page==='settings')$('profileButton').setAttribute('aria-current','page');
@@ -2551,10 +2523,10 @@ function render(){
  // Tombol hanya dibuat ulang saat aksinya berganti, jadi animasinya tidak berulang di setiap render
  if(fab.dataset.action!==fabKey){fab.dataset.action=fabKey;fab.innerHTML=action?`<button type="button" class="fab" data-do="${esc(action[1])}">${icon(action[2])}<span>${esc(action[0])}</span></button>`:''}
  document.body.classList.toggle('has-fab',!!action);
- const views={diagnosis,result,studio,packages,leads,settings:settingsPage,operations,partnerships:partnershipPage,compare:comparison};
+ const views={home,diagnosis,result,matches:matchingPage,studio,packages,leads,settings:settingsPage,operations,partnerships:partnershipPage,compare:comparison};
  const agencyLocked=role==='agency'&&['studio','packages','leads'].includes(page)&&!open;
  const clientLocked=role==='umkm'&&(page==='diagnosis'?!canDiagnose(user):['result','matches'].includes(page)&&!canSeeMatches(user));
- $('view').innerHTML=reminder()+(agencyLocked?agencyGate():clientLocked?clientGate(user):views[page]?views[page]():catalog());
+ $('view').innerHTML=(page==='home'?'':reminder())+(agencyLocked?agencyGate():clientLocked?clientGate(user):views[page]());
  renderPosters();
 }
 
@@ -2595,42 +2567,6 @@ function handleAction(action){
  if(name==='nav')return go(arg==='diagnosis'&&myClient()&&(active(me())||!unusedMatch(me()))?'result':arg);
  if(Object.hasOwn(pages,name)||name==='account'||name==='verification')return go(name);
  switch(name){
- case 'filter':{
-  if(role!=='umkm'||arg===category)break;
-  // Chip langsung berganti warna, kartu lama memudar, lalu kartu baru masuk satu per satu
-  category=arg;
-  document.querySelectorAll('.directory .chip').forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.do==='filter:'+arg)));
-  leave([document.querySelector('.directory .grid, .directory>.empty')],()=>{
-   const left=document.querySelector('.directory .filters')?.scrollLeft||0;
-   render();
-   // Di HP deretan chip bisa digeser; posisinya dijaga agar tidak loncat ke awal
-   const strip=document.querySelector('.directory .filters');if(strip)strip.scrollLeft=left;
-   (phoneQuery.matches?$('catFilter-trigger'):document.querySelector('.directory .chip[aria-pressed="true"]'))?.focus({preventScroll:true});
-   playMotion(document.querySelector('.directory .section-head p'),'message');
-   staggerIn(document.querySelector('.directory .grid, .directory>.empty'));
-  });
-  break;}
- case 'save':{
-  // Di halaman tersimpan, kartu yang dihapus memudar dulu lalu kartu lain bergeser mengisi tempatnya
-  const leaving=page==='saved'&&isSaved(arg)?document.querySelector(`[data-card="${CSS.escape(arg)}"]`):null;
-  toggleSave(arg);
-  const refresh=()=>{
-   const before=cardRects();
-   render();
-   glide(before);
-   const bookmark=document.querySelector(`[data-do="save:${CSS.escape(arg)}"]`);
-   bookmark?.focus({preventScroll:true});
-   playMotion(bookmark,'selection');
-   if(leaving&&!document.querySelector('.directory .grid'))staggerIn(document.querySelector('.directory>.empty'));
-  };
-  if(leaving)leave([leaving],refresh);else refresh();
-  break;}
- case 'detailSave':{
-  // Cukup perbarui tombolnya, tanpa memutar ulang seluruh isi dialog
-  toggleSave(arg);render();
-  const button=document.querySelector(`#modalContent [data-do="detailSave:${CSS.escape(arg)}"]`);
-  if(button){button.textContent=isSaved(arg)?'Hapus dari tersimpan':'Simpan agensi';playMotion(button,'selection')}
-  break;}
  case 'detail':details(arg);break;
  case 'editProfile':editProfile();break;
  case 'editPack':editPack(Number(arg));break;
@@ -2660,7 +2596,7 @@ document.addEventListener('click',e=>{
  if(searchField&&!e.target.closest('input'))searchField.querySelector('input').focus();
  const button=e.target.closest('[data-do]');if(button){if(button.closest('#searchResults')){$('searchInput').focus();closeSearch(true)}handleAction(button.dataset.do)}
 });
-// Ringkasan dropdown multi-pilih selalu mengikuti kotak centang, dan filter kategori di HP langsung diterapkan
+// Ringkasan dropdown multi-pilih selalu mengikuti kotak centang.
 document.addEventListener('change',e=>{
  const source=e.target,group=source.closest?.('.multi-field');
  let trigger=source.dataset?.picker?$(source.id+'-trigger'):null;
@@ -2670,7 +2606,6 @@ document.addEventListener('change',e=>{
   trigger=$(input.id+'-trigger');
  }
  if(source.form&&(source.getAttribute('aria-invalid')==='true'||trigger?.getAttribute('aria-invalid')==='true'))clearFormError(source.form);
- if(source.id==='catFilter')handleAction('filter:'+source.value);
 });
 // Tinggi lembar berubah perlahan saat bagian lipat dibuka atau ditutup
 $('modalContent').addEventListener('click',e=>{
@@ -2871,7 +2806,13 @@ window.addEventListener('storage',e=>{
  if(e.key!==dbKey&&e.key!==sessionKey&&e.key!==null)return;
  const nextSession=readSession(),switched=nextSession!==sessionId;
  db=loadDB();sessionId=nextSession;
- if(switched){if($('dialog').open)$('dialog').close();category='Semua';page=me()?.type==='agency'?'studio':'explore';render();if(me())writeHistory({page},false);return}
+ if(switched){
+  if($('dialog').open)$('dialog').close();
+  workspaceId=null;
+  const a=me();
+  page=a?resolveSettingsPage(initialPage(a)):'home';
+  render();if(a)writeHistory({page},false);return;
+ }
  if(me()){if(!$('dialog').open&&page!=='diagnosis')render()}else if(!$('app').hidden)render();
 });
 
@@ -2918,10 +2859,9 @@ function updateRail(){
 }
 
 const searchKeywords={
- explore:'agensi katalog layanan mitra',
+ home:'beranda awal mulai',
  diagnosis:'kebutuhan tujuan anggaran pemasaran',
  matches:'rekomendasi pencocokan',
- saved:'bookmark favorit',
  compare:'harga selisih perbandingan',
  operations:'verifikasi bukti pemeriksaan',
  studio:'profil portofolio kapasitas',
@@ -2933,7 +2873,7 @@ function searchOptions(){
  const a=me();if(!a)return [];
  const nav=navByRole[a.type].map(id=>({label:pages[id][0],description:'Halaman MarkMatch',action:'nav:'+id,keywords:searchKeywords[id],iconId:pages[id][1]}));
  if(a.type!=='umkm')return nav;
- return [...nav,...agencies().map(b=>({label:b.name,description:[b.city,...b.specialties.map(serviceLabel)].filter(Boolean).join(', '),action:'detail:'+b.id,keywords:b.packages.map(p=>p.name).join(' '),iconId:'briefcase-business'}))];
+ return [...nav,...visibleMatches(a,myClient()).map(b=>({label:b.name,description:[b.city,...b.specialties.map(serviceLabel)].filter(Boolean).join(', '),action:'detail:'+b.id,keywords:b.packages.map(p=>p.name).join(' '),iconId:'briefcase-business'}))];
 }
 function syncSearchClear(input){
  input.parentElement.querySelector('[data-clear-search]').hidden=!input.value;
@@ -3030,17 +2970,6 @@ function staggerIn(list){
  if(!list||reducedMotion.matches)return;
  [...list.children].forEach((el,i)=>el.style.setProperty('--order',Math.min(i,6)));
  playMotion(list,'stagger');
-}
-// Kartu yang masih ada bergeser halus dari posisi lama ke posisi baru (teknik FLIP)
-function cardRects(){return new Map([...document.querySelectorAll('[data-card]')].map(el=>[el.dataset.card,el.getBoundingClientRect()]))}
-function glide(before){
- if(reducedMotion.matches)return;
- document.querySelectorAll('[data-card]').forEach(el=>{
-  const from=before.get(el.dataset.card);if(!from)return;
-  const to=el.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;
-  if(Math.abs(dx)+Math.abs(dy)<1)return;
-  el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:motionTime('--motion-spatial-default'),easing:motionValue('--motion-spatial')});
- });
 }
 // Tinggi wadah berubah perlahan dari tinggi lamanya saat isinya berganti
 function resizeFrom(el,from){
@@ -3272,7 +3201,7 @@ function validateForm(form){
 }
 const tooltipTargets=[
  '.side .nav','.side .logout','.top .circle-btn','.top-user',
- '.save','.close','.drawer-close','.calendar-head .circle-btn','.input-action','.package-edit'
+ '.close','.drawer-close','.calendar-head .circle-btn','.input-action','.package-edit'
 ].map(selector=>selector+'[aria-label]').join(',');
 let tipAnchor=null,tipTimer;
 function tooltipTarget(node){
