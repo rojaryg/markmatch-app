@@ -890,14 +890,17 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .content-table { width: 100%; table-layout: fixed; border-spacing: 0; text-align: left; }
 .content-table th,.content-table td { padding: 12px 10px; vertical-align: top; overflow-wrap: anywhere; }
 .content-table th { background: var(--layer); font-weight: 675; }
-.content-table th:first-child { width: 25%; border-start-start-radius: 16px; }
+.content-table th:first-child { width: 22%; border-start-start-radius: 16px; }
 .content-table th:last-child { border-start-end-radius: 16px; }
-.content-table th:nth-child(7) { width: 66px; }
+.content-table th.content-action { width: 66px; }
 .content-table td { border-top: 1px solid var(--line); }
 .content-title small { display: block; color: var(--muted); }
 .content-title .project-note { margin-top: 4px; font-size: 12px; }
+.content-table small { display: block; color: var(--muted); }
+.content-metric-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.content-metric-fields .field-note { grid-column: 1/-1; }
 .content-edit { width: 44px; height: 44px; }
-@media (max-width: 940px) {
+@media (max-width: 1060px) {
  .content-table,.content-table tbody,.content-table tr { display: block; }
  .content-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
  .content-table tr { padding: 12px 14px; }
@@ -911,6 +914,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 }
 @media (max-width: 480px) {
  .project-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .content-metric-fields { grid-template-columns: minmax(0,1fr); }
 }
 /* Pengaturan akun */
 .settings-layout { display: flex; align-items: flex-start; gap: clamp(16px,3vw,32px); max-width: 1050px; }
@@ -1984,13 +1988,20 @@ function projectItems(p,kind,edit){
  return `<div class="stack">${add?`<div class="actions project-add">${add}</div>`:''}${cards.join('')}</div>`;
 }
 function projectKpi(k,edit){
- const spec=kpiSpecs[k.type],outcome=kpiResult(k),unit=spec?.unit||'';
- const fmt=value=>value==null?'—':unit==='Rp'?money(value):projectNumber(value)+(['%','×'].includes(unit)?unit:' '+unit);
- const target=(spec?.lower?'Maks. ':'')+fmt(k.target);
+ const outcome=kpiResult(k),target=formatKpiTarget(k.type,k.target);
  return `<article class="panel project-item"><div class="row"><h3>${esc(k.title)}</h3><span class="pill">${outcome.status}</span></div>
- <p>${esc(k.type)}, ${showDate(k.due)}${k.source?', '+esc(k.source):''}</p>${facts([['Realisasi',fmt(k.actual)],['Target',target]])}
+ <p>${esc(k.type)}, ${showDate(k.due)}${k.source?', '+esc(k.source):''}</p>${facts([['Realisasi',formatKpiValue(k.type,k.actual)],['Target',target]])}
  ${meter('Capaian '+k.title,outcome.percent)}${k.note?`<p class="project-note">${esc(k.note)}</p>`:''}
  <div class="row project-item-foot"><small>Diperbarui ${showDate(k.updated)}</small>${edit?btn('Perbarui KPI','workspaceItem:kpis/'+k.id):''}</div></article>`;
+}
+function formatKpiValue(type,value){
+ const unit=kpiSpecs[type]?.unit||'';
+ if(value==null)return '—';
+ if(unit==='Rp')return money(value);
+ return projectNumber(value)+(['%','×'].includes(unit)?unit:' '+unit);
+}
+function formatKpiTarget(type,value){
+ return (value!=null&&kpiSpecs[type]?.lower?'Maks. ':'')+formatKpiValue(type,value);
 }
 function projectTask(t,edit){
  return `<article class="panel project-item"><div class="row"><h3>${esc(t.title)}</h3><span class="pill">${esc(t.status)}</span></div>
@@ -2009,25 +2020,38 @@ function contentKpiLabel(c,p){
  }
  return c.kpi?.startsWith('metric:')?c.kpi.slice(7):'—';
 }
+function contentMetricType(p,selection,previous){
+ if(selection&&selection===previous?.kpi&&previous.tracking?.type)return previous.tracking.type;
+ if(selection.startsWith('project:'))return p.kpis.find(k=>k.id===selection.slice(8))?.type||'';
+ return selection.startsWith('metric:')?selection.slice(7):'';
+}
+function contentMeasurementCells(c){
+ const {type,target,actual}=c.tracking||{};
+ const status=target!=null?kpiResult(c.tracking).status:'';
+ return `<td role="cell" data-column="Target">${esc(formatKpiTarget(type,target))}</td>
+  <td role="cell" data-column="Realisasi"><div>${esc(formatKpiValue(type,actual))}${status?`<small>${status}</small>`:''}</div></td>`;
+}
 function contentSheet(p,editable,add){
  const byChannel=['Semua kanal',...contentChannels],byStatus=['Semua status',...contentStates];
  const entries=p.content.filter(c=>(!workspaceChannel||c.channel===workspaceChannel)&&(!workspaceContentStatus||c.status===workspaceContentStatus))
   .sort((a,b)=>a.due.localeCompare(b.due)||a.title.localeCompare(b.title,'id'));
- const columns=['Judul konten','Jenis konten','Kanal','Tanggal publikasi','KPI','Status'];
+ const columns=['Judul konten','Jenis konten','Kanal','Tanggal publikasi','KPI','Target','Realisasi','Status'];
  const rows=entries.map(c=>`<tr role="row">
    <td role="cell" class="content-title"><strong>${esc(c.title)}</strong>${c.pillar?`<small>${esc(c.pillar)}</small>`:''}
     ${c.note?`<p class="project-note">${esc(c.note)}</p>`:''}</td>
    <td role="cell" data-column="Jenis konten">${esc(c.format)}</td><td role="cell" data-column="Kanal">${esc(c.channel)}</td>
-   <td role="cell" data-column="Tanggal publikasi">${showDate(c.due)}</td><td role="cell" data-column="KPI">${esc(contentKpiLabel(c,p))}</td>
+   <td role="cell" data-column="Tanggal publikasi">${showDate(c.due)}</td><td role="cell" data-column="KPI"><div>${esc(contentKpiLabel(c,p))}
+    ${c.kpi?.startsWith('project:')?`<small>${esc(contentMetricType(p,c.kpi,c))}</small>`:''}</div></td>
+   ${contentMeasurementCells(c)}
    <td role="cell" data-column="Status"><span class="pill">${esc(c.status)}</span></td>
    ${editable?`<td role="cell" class="content-edit-cell"><button type="button" class="circle-btn content-edit" aria-label="Edit konten ${esc(c.title)}" data-do="workspaceItem:content/${esc(c.id)}">${icon('pencil')}</button></td>`:''}
   </tr>`).join('');
- const emptyRow=`<tr role="row"><td role="cell" colspan="${editable?7:6}"><p>${p.content.length?'Belum ada konten yang sesuai dengan filter ini.':'Belum ada rencana konten.'}</p></td></tr>`;
+ const emptyRow=`<tr role="row"><td role="cell" colspan="${columns.length+Number(editable)}"><p>${p.content.length?'Belum ada konten yang sesuai dengan filter ini.':'Belum ada rencana konten.'}</p></td></tr>`;
  const filters=p.content.length?`<div class="content-filters">${choose('Kanal','contentFilterChannel',byChannel,workspaceChannel||byChannel[0])}
   ${choose('Status','contentFilterStatus',byStatus,workspaceContentStatus||byStatus[0])}</div>`:'';
  return `<div class="stack">${filters||add?`<div class="content-tools">${filters}${add}</div>`:''}
   <div class="content-sheet"><table role="table" class="content-table" aria-label="Rencana konten">
-   <thead role="rowgroup"><tr role="row">${columns.map(label=>`<th role="columnheader" scope="col">${label}</th>`).join('')}${editable?'<th role="columnheader" scope="col">Aksi</th>':''}</tr></thead>
+   <thead role="rowgroup"><tr role="row">${columns.map(label=>`<th role="columnheader" scope="col">${label}</th>`).join('')}${editable?'<th class="content-action" role="columnheader" scope="col">Aksi</th>':''}</tr></thead>
    <tbody role="rowgroup">${rows||emptyRow}</tbody></table></div></div>`;
 }
 
@@ -2075,7 +2099,13 @@ function workspaceItemForm(spec){
   detail=choose('Jenis konten','contentFormat',contentFormats,item.format)+choose('Kanal','contentChannel',contentChannels,item.channel)+date+
    choose('Status konten','itemStatus',contentStates,item.status)+
    pickField('KPI terkait','contentKpi',contentKpiChoices(p),item.kpi)+
-   pickField('Pilar konten','contentPillar',[{value:'',label:'Belum ditentukan'},...contentPillars.map(label=>({value:label,label}))],item.pillar);
+   pickField('Pilar konten','contentPillar',[{value:'',label:'Belum ditentukan'},...contentPillars.map(label=>({value:label,label}))],item.pillar)+
+   hiddenField('contentMetricType','')+
+   `<div id="contentMeasurements" class="wide content-metric-fields" hidden>
+    <p id="contentMetricGuide" class="field-note" role="status"></p>
+    ${input('Target konten (opsional)','contentTarget','','number','step="any" disabled')}
+    ${input('Realisasi konten (opsional)','contentActual','','number','step="any" placeholder="Belum diukur" disabled')}
+   </div>`;
  }else{
   detail=date+choose('Status tugas','itemStatus',taskStates,item.status);
  }
@@ -2086,16 +2116,48 @@ function workspaceItemForm(spec){
   $('metricCategory').addEventListener('change',()=>{replaceChoices($('metricType'),kpiChoices($('metricCategory').value));guideKpiInput()});
   $('metricType').addEventListener('change',guideKpiInput);
  }
+ if(kind==='content')bindContentMeasurementFields(p,item);
+}
+function kpiTargetMin(spec){return spec.lower?spec.min:Math.max(spec.min,0.01)}
+function setKpiBounds(spec,target,actual,guideId){
+ target.min=kpiTargetMin(spec);
+ actual.min=spec.min;
+ target.max=actual.max=spec.max;
+ target.setAttribute('aria-describedby',guideId);
+ actual.setAttribute('aria-describedby',guideId);
 }
 function guideKpiInput(){
  const spec=kpiSpecs[$('metricType').value];
- const target=$('metricTarget'),actual=$('metricActual');
  $('metricGuide').textContent=spec.detail+' Satuan '+spec.unit+'. Target '+(spec.lower?'maksimum.':'minimum.');
- target.min=spec.lower?spec.min:Math.max(spec.min,0.01);
- actual.min=spec.min;
- target.max=actual.max=spec.max;
- target.setAttribute('aria-describedby','metricGuide');
- actual.setAttribute('aria-describedby','metricGuide');
+ setKpiBounds(spec,$('metricTarget'),$('metricActual'),'metricGuide');
+}
+function bindContentMeasurementFields(p,item){
+ const choice=$('contentKpi'),target=$('contentTarget'),actual=$('contentActual');
+ const typeField=$('workspaceItemForm').elements.contentMetricType;
+ const drafts=new Map();
+ if(item.tracking)drafts.set(item.tracking.type,[item.tracking.target,item.tracking.actual]);
+ function update(){
+  if(typeField.value)drafts.set(typeField.value,[target.value,actual.value]);
+  const type=contentMetricType(p,choice.value,item),spec=Object.hasOwn(kpiSpecs,type)?kpiSpecs[type]:null;
+  typeField.value=spec?type:'';
+  $('contentMeasurements').hidden=target.disabled=actual.disabled=!spec;
+  const [nextTarget,nextActual]=drafts.get(type)||[];
+  target.value=nextTarget??'';
+  actual.value=nextActual??'';
+  if(!spec)return;
+  $('contentMetricGuide').textContent=type+', satuan '+spec.unit+'. Target konten '+(spec.lower?'maksimum.':'minimum.');
+  setKpiBounds(spec,target,actual,'contentMetricGuide');
+ }
+ choice.addEventListener('change',update);
+ update();
+}
+function readKpiNumbers(spec,targetValue,actualValue,targetRequired){
+ const target=targetValue===''?null:Number(targetValue),actual=actualValue===''?null:Number(actualValue);
+ const inRange=(value,min)=>Number.isFinite(value)&&value>=min&&value<=spec.max;
+ if((targetRequired&&target===null)||(target!==null&&!inRange(target,kpiTargetMin(spec)))||(actual!==null&&!inRange(actual,spec.min))){
+  throw Error('Periksa target dan realisasi sesuai satuan KPI.');
+ }
+ return {target,actual};
 }
 function updateWorkspaceItem(a,val){
  const p=ownProject(val('projectId'),a),kind=val('itemKind'),id=val('itemId');
@@ -2106,13 +2168,10 @@ function updateWorkspaceItem(a,val){
  if(!title||!dateAvailable(due,{dataset:{}}))throw Error('Isi judul dan tanggal yang valid.');
  const patch={id,title,due,note,updated:today(),version:uid()};
  if(kind==='kpis'){
-  const type=val('metricType'),spec=kpiSpecs[type],target=Number(val('metricTarget'));
-  const actualValue=val('metricActual'),actual=actualValue===''?null:Number(actualValue);
-  const valid=value=>Number.isFinite(value)&&value>=spec.min&&value<=spec.max;
-  if(!Object.hasOwn(kpiSpecs,type)||spec.category!==val('metricCategory')||!val('metricTarget')||!valid(target)||(!spec.lower&&target<=0)||(actual!==null&&!valid(actual))){
-   throw Error('Periksa jenis KPI, target, dan realisasi sesuai satuannya.');
-  }
-  Object.assign(patch,{type,target,actual,source:val('metricSource')});
+  const type=val('metricType'),spec=kpiSpecs[type];
+  if(!Object.hasOwn(kpiSpecs,type)||spec.category!==val('metricCategory'))throw Error('Periksa jenis KPI yang dipilih.');
+  const numbers=readKpiNumbers(spec,val('metricTarget'),val('metricActual'),true);
+  Object.assign(patch,{type,...numbers,source:val('metricSource')});
  }else{
   const status=val('itemStatus'),statuses=kind==='content'?contentStates:taskStates;
   if(!statuses.includes(status))throw Error('Pilih status yang valid.');
@@ -2122,7 +2181,12 @@ function updateWorkspaceItem(a,val){
    if(!contentChannels.includes(channel)||!contentFormats.includes(format)||!contentKpiChoices(p).some(option=>option.value===kpi)||(pillar&&!contentPillars.includes(pillar))){
     throw Error('Periksa kanal, jenis, KPI, dan pilar konten.');
    }
-   Object.assign(patch,{channel,format,kpi,pillar});
+   const type=contentMetricType(p,kpi,old);
+   if(type!==val('contentMetricType'))throw Error('Jenis KPI sudah berubah. Buka ulang formulir konten.');
+   const spec=Object.hasOwn(kpiSpecs,type)?kpiSpecs[type]:null;
+   const numbers=spec?readKpiNumbers(spec,val('contentTarget'),val('contentActual'),false):null;
+   const tracking=numbers&&(numbers.target!==null||numbers.actual!==null)?{type,...numbers}:null;
+   Object.assign(patch,{channel,format,kpi,pillar,tracking});
   }
  }
  if(old)Object.assign(old,patch);
