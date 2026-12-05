@@ -887,17 +887,12 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .project-tabs { display: flex; flex-wrap: wrap; padding: 4px; gap: 4px; border-radius: 16px; background: var(--layer-high); }
 .project-tabs button { flex: 1 1 auto; min-height: 44px; padding: 6px 10px; border-radius: 12px; font-weight: 650; }
 .project-tabs button[aria-pressed="true"] { background: var(--accent-box); color: var(--on-box); }
-.project-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr)); gap: 12px; }
-.project-stats p { margin-top: 0; }
-.project-stats strong { display: block; margin-top: 3px; font-size: 21px; line-height: 1.2; }
-.project-stats .detail { margin-top: 6px; padding-inline: 0; min-height: 44px; text-align: left; }
-.project-add { justify-content: flex-end; }
 .project-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 .project-item-foot { margin-top: 12px; }
 .project-item-foot small { color: var(--muted); }
 .project-item[tabindex="-1"] { scroll-margin-block-start: 76px; }
 .project-back .icon,.project-stats .detail .icon,.project-tab-short { display: none; }
-.project-section { display: contents; }
+.project-section { display: grid; gap: 13px; min-width: 0; }
 .content-tools,.content-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
 .content-tools { justify-content: space-between; }
 .content-filters { flex: 1 1 360px; }
@@ -940,7 +935,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .content-editable .content-title { padding-inline-end: 48px; }
  .content-table .content-title strong { font-size: 16px; line-height: 1.3; }
  .content-table .content-mobile-meta { display: block; margin-top: 3px; }
- .content-table .content-wide-meta { display: none; }
+ .content-table td.content-wide-meta,.content-table .content-wide-meta { display: none; }
  .content-table td.content-status { grid-column: 1/-1; display: block; padding: 0; order: 1; }
  .content-table td.content-status::before { display: none; }
  .content-table td.content-kpi { grid-column: 1/-1; padding: 5px 0 0; border-top: 1px solid var(--line); order: 2; }
@@ -995,23 +990,6 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .project-tab-full { display: none; }
  .project-workspace--client .project-section { display: grid; gap: 10px; min-width: 0; }
  .project-workspace--client :is(.project-section,.project-item[tabindex="-1"]) { scroll-margin-block-start: var(--project-scroll-margin); }
- .project-workspace--client .project-stats { grid-template-columns: minmax(0,1fr); gap: 1px; }
- .project-workspace--client .project-stats .panel {
-  position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto 20px; align-items: center;
-  gap: 5px 8px; min-height: 54px; padding: 11px 12px; border-radius: 0;
- }
- .project-workspace--client .project-stats .panel:first-child { border-start-start-radius: 17px; border-start-end-radius: 17px; }
- .project-workspace--client .project-stats .panel:last-child { border-end-start-radius: 17px; border-end-end-radius: 17px; }
- .project-workspace--client .project-stats strong { margin: 0; font-size: 17px; font-variant-numeric: tabular-nums; }
- .project-workspace--client .project-stats .progress-visual { grid-column: 1/3; height: 5px; margin: 0; }
- .project-workspace--client .project-stats .detail {
-  position: absolute; inset: 0; justify-content: flex-end; padding-inline: 12px; margin: 0; border-radius: inherit;
- }
- .project-workspace--client .project-stats .detail:hover { background: transparent; }
- .project-workspace--client .project-stats .detail:active { background: color-mix(in srgb,var(--accent) 10%,transparent); }
- .project-workspace--client .project-stats .detail:focus-visible { outline-offset: -2px; }
- .project-workspace--client .project-stats .detail .icon { display: block; width: 20px; }
- .project-workspace--client .project-stats .detail span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
  .project-workspace--client .project-kpi-facts {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 8px; margin-top: 10px;
  }
@@ -1039,6 +1017,131 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .project-workspace--client .content-filters .field { min-width: 0; }
  .project-workspace--client .content-kpi-link { line-height: 1.3; }
 }
+/* Isi ruang kerja */
+.workspace-summary { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 12px; }
+.workspace-publish { display: grid; align-content: start; gap: 13px; background: var(--accent-box); color: var(--on-box); }
+.workspace-publish h3 { color: inherit; }
+.workspace-publish-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 13px; }
+.workspace-publish-value strong { font-size: clamp(38px,5vw,62px); line-height: .98; letter-spacing: -.055em; }
+.workspace-publish .progress-visual { background: var(--surface); margin: 0; }
+.workspace-dates { display: flex; flex-wrap: wrap; gap: 8px 24px; border-top: 1px solid var(--line); padding-top: 10px; }
+.workspace-dates dt { font-size: 12px; }
+.workspace-dates dd { margin: 2px 0 0; font-weight: 680; }
+.workspace-counts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.workspace-counts .panel { display: grid; align-content: center; gap: 2px; }
+.workspace-counts p { margin: 0; }
+.workspace-counts strong { font-size: clamp(20px,3vw,30px); line-height: 1.12; font-variant-numeric: tabular-nums; }
+.workspace-counts small,.workspace-upcoming-link small { color: var(--muted); }
+.workspace-scope { grid-column: 1/-1; }
+.workspace-summary .detail { min-height: 44px; padding-inline: 9px; }
+.workspace-plain-list { list-style: none; margin: 5px 0 0; padding: 0; }
+.workspace-plain-list li { border-top: 1px solid var(--line); padding: 5px 0; }
+.workspace-upcoming-link,.workspace-kpi-preview { display: grid; gap: 4px 10px; align-items: center; width: 100%; min-height: 44px; padding: 4px 0; text-align: left; overflow-wrap: anywhere; }
+.workspace-upcoming-link { grid-template-columns: minmax(54px,auto) minmax(0,1fr) auto; }
+.workspace-upcoming-link time { color: var(--accent); font-weight: 650; }
+.workspace-upcoming-link small { display: block; }
+.workspace-kpi-preview { grid-template-columns: minmax(0,1fr) auto; }
+.workspace-kpi-preview span { color: var(--muted); text-align: right; }
+.workspace-kpi-overview .progress-visual { height: 5px; margin: 0 0 5px; }
+.workspace-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.workspace-toolbar button { min-height: 44px; }
+.workspace-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); gap: 10px; }
+.workspace-kpi-grid .project-item { display: flex; flex-direction: column; gap: 5px; }
+.workspace-kpi-grid .project-item-foot { margin-top: auto; padding-top: 5px; }
+.workspace-kpi-data { display: grid; gap: 10px; }
+.workspace-data-table th:first-child { width: 33%; }
+.workspace-data-table tr>th[scope="row"] { background: transparent; border-top: 1px solid var(--line); }
+.workspace-data-table .progress-visual { height: 5px; }
+.workspace-data-actions button { min-height: 44px; }
+.workspace-data-actions .actions { gap: 4px; }
+.workspace-view-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--layer-high); }
+.workspace-view-switch button { min-width: 66px; padding: 0 13px; border-radius: inherit; font-weight: 650; }
+.workspace-view-switch button[aria-pressed="true"] { background: var(--accent-box); color: var(--on-box); }
+.workspace-calendar-tools,.workspace-month-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.workspace-calendar-tools { justify-content: space-between; }
+.workspace-calendar-tools>.workspace-filters { width: 100%; }
+.workspace-month-head h3 { min-width: 0; font-size: clamp(16px,2vw,21px); text-align: center; }
+.workspace-month-arrow,.workspace-day-add { background: var(--layer); }
+.workspace-month-arrow .icon,.workspace-day-add .icon,.workspace-task-check .icon { width: 18px; height: 18px; }
+.workspace-filters { justify-content: flex-start; min-width: 0; }
+.workspace-filters .field { min-width: 0; }
+.workspace-calendar-content { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 10px; min-width: 0; }
+.workspace-month-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 1px; padding: 5px; min-width: 0; border: 1px solid var(--line); border-radius: 17px; }
+.workspace-weekday { padding: 4px 0; color: var(--muted); font-size: 12px; font-weight: 650; text-align: center; }
+.workspace-day,.workspace-day-empty { min-width: 0; min-height: 78px; background: var(--layer); border-radius: 9px; }
+.workspace-day { display: flex; flex-direction: column; text-align: left; align-items: flex-start; gap: 2px; padding: 4px; }
+.workspace-day[aria-pressed="true"] { background: var(--accent-box); color: var(--on-box); box-shadow: inset 0 0 0 1px var(--accent); }
+.workspace-day:focus-visible { z-index: 1; outline-offset: -1px; }
+.workspace-day-number { display: grid; place-items: center; min-width: 24px; height: 24px; font-weight: 650; }
+.workspace-day[aria-current="date"] .workspace-day-number { background: var(--accent); color: var(--on-accent); border-radius: 50%; }
+.workspace-day-count { display: none; }
+.workspace-day-events { display: grid; gap: 2px; width: 100%; }
+.workspace-day-events>span { padding: 2px 4px; border-radius: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--surface); font-size: 11px; }
+.workspace-day-events small { padding-inline: 3px; font-size: 10px; }
+.workspace-day-detail { display: grid; align-content: start; min-width: 0; gap: 8px; }
+.workspace-day-detail>.workspace-toolbar { padding-inline: 3px; }
+.workspace-day-card { display: grid; gap: 6px; scroll-margin-block-start: 125px; }
+.workspace-day-card .row { gap: 5px 9px; }
+.workspace-day-card .row h3 { flex: 1 1 130px; }
+.workspace-day-card p { margin: 0; }
+.workspace-day-card .actions { margin-top: 4px; }
+.workspace-day-metric { display: flex; align-items: start; gap: 8px; }
+.workspace-day-metric>span,.workspace-day-values dt { font-size: 12px; color: var(--muted); }
+.workspace-day-metric small { display: block; color: var(--muted); }
+.workspace-day-values { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.workspace-day-values>div { background: var(--surface); padding: 7px 10px; border-radius: 10px; min-width: 0; }
+.workspace-day-values dd { margin: 2px 0 0; font-weight: 650; }
+.workspace-task-group { min-width: 0; border: 1px solid var(--line); border-radius: 17px; }
+.workspace-task-group-head { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 9px 13px; color: var(--ink); background: var(--layer); border-radius: 16px; }
+.workspace-task-done summary { cursor: pointer; list-style: none; }
+.workspace-task-done summary::-webkit-details-marker { display: none; }
+.workspace-task-done summary .icon { margin-left: auto; }
+.workspace-task-done[open] summary .icon { rotate: 180deg; }
+.workspace-task-row { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) auto; align-items: start; gap: 8px 12px; padding: 11px 13px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.workspace-task-row h4 { margin: 0; font-size: 16px; }
+.workspace-task-main { display: flex; gap: 7px; align-items: flex-start; min-width: 0; }
+.workspace-task-main>div { min-width: 0; }
+.workspace-task-main .detail { padding-inline: 0; text-align: left; min-height: 44px; }
+.workspace-task-check { flex: none; background: var(--layer); color: var(--accent); }
+.workspace-task-facts,.workspace-task-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.workspace-task-facts { color: var(--muted); }
+.workspace-task-foot small { color: var(--muted); }
+.workspace-task-foot button { min-height: 44px; }
+.workspace-overdue { color: var(--notice-ink); background: var(--notice); border-radius: 8px; padding: 3px 6px; }
+@media (min-width: 1180px) {
+ .workspace-calendar-content { grid-template-columns: minmax(0,2.25fr) minmax(220px,1fr); }
+}
+@media (min-width: 1260px) {
+ .workspace-calendar-tools { align-items: flex-end; }
+ .workspace-calendar-tools>.workspace-filters { width: auto; flex: 1 1 215px; }
+ .workspace-calendar-tools .workspace-filters .field { flex: 1 1 100px; }
+}
+@media (max-width: 1060px) {
+ .workspace-data-table tr>th[scope="row"] { display: block; padding: 4px 0; border: 0; }
+ .workspace-data-table .workspace-data-actions { padding-top: 6px; }
+}
+@media (max-width: 820px) {
+ .workspace-task-row { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 720px) {
+ .workspace-summary { grid-template-columns: minmax(0,1fr); gap: 9px; }
+ .workspace-upcoming-link { grid-template-columns: 68px minmax(0,1fr); }
+ .workspace-upcoming-link .pill { grid-column: 2; justify-self: start; }
+ .workspace-filters .pick-trigger { min-height: 44px; min-width: 0; padding-inline: 10px; font-size: 14px; }
+ .workspace-calendar-tools,.workspace-calendar-tools>.workspace-toolbar { width: 100%; }
+ .workspace-month-head { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px auto; width: 100%; gap: 4px; }
+ .workspace-month-head .secondary { padding-inline: 10px; min-height: 44px; }
+ .workspace-day,.workspace-day-empty { align-items: center; min-height: 44px; padding: 2px 0; }
+ .workspace-day-events { display: none; }
+ .workspace-day-count { display: block; min-width: 14px; padding: 0 3px; border-radius: 999px; font-size: 10px; line-height: 13px; text-align: center; color: var(--on-box); background: var(--accent-box); }
+ .workspace-data-table td[data-column] { grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr); }
+ .workspace-data-table td[data-column] .progress-visual { display: none; }
+}
+@media (hover:hover) {
+ .workspace-view-switch button:not([aria-pressed="true"]):hover,.workspace-task-check:hover,.workspace-day:not([aria-pressed="true"]):hover { background: var(--layer-high); }
+ .workspace-upcoming-link:hover strong,.workspace-kpi-preview:hover strong { color: var(--accent); }
+}
+
 /* Pengaturan akun */
 .settings-layout { display: flex; align-items: flex-start; gap: clamp(16px,3vw,32px); max-width: 1050px; }
 .settings-menu { flex: 0 0 min(210px,32%); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px; border-radius: 17px; background: var(--layer); }
@@ -2060,6 +2163,7 @@ const contentFormats=['Foto','Karosel','Video pendek','Video panjang','Cerita','
 const contentPillars=['Edukasi','Promosi','Hiburan','Komunitas','Testimoni','Di balik layar','Informasi'];
 const contentChannels=[...channels.filter(channel=>channel!==noChannel),'LinkedIn','Email'];
 let workspaceId=null,workspaceTab='summary',workspaceChannel='',workspaceContentStatus='';
+let workspaceContentMode='',workspaceCalendarDay='',workspaceTaskPerson='',workspaceTaskStatus='';
 const projectRows=()=>db.projects||[];
 const participant=(p,a)=>!!p&&!!a&&(p.clientId===a.id||p.agencyId===a.id);
 const ownProjects=a=>projectRows().filter(p=>participant(p,a));
@@ -2155,6 +2259,7 @@ function projectList(){
 function setWorkspace(id){
  workspaceId=ownProject(id)?.id||null;
  workspaceTab='summary';workspaceChannel='';workspaceContentStatus='';
+ workspaceContentMode='';workspaceCalendarDay='';workspaceTaskPerson='';workspaceTaskStatus='';
 }
 function showWorkspace(id){
  if(id&&!ownProject(id))return;
@@ -2166,24 +2271,73 @@ function meter(label,percent){
  const value=Math.round(Math.min(100,Math.max(0,percent)));
  return `<progress class="progress-label" value="${value}" max="100" aria-label="${esc(label)}"></progress><div class="progress-visual" aria-hidden="true"><span style="--target:${value}%"></span></div>`;
 }
-function projectSummary(p,client){
- const hit=p.kpis.filter(k=>kpiResult(k).hit).length,published=p.content.filter(c=>c.status==='Terbit').length,done=p.tasks.filter(t=>t.status==='Selesai').length;
- const ratio=p.tasks.length?100*done/p.tasks.length:0;
- const link=(label,tab)=>client?`<button type="button" class="detail" data-do="workspaceTab:${tab}"><span>${label}</span>${icon('chevron-right')}</button>`:'';
- return `<div class="project-stats" aria-label="Ringkasan progres">
-  <section class="panel"><p>KPI tercapai</p><strong>${hit} dari ${p.kpis.length}</strong>${link('Lihat KPI','kpis')}</section>
-  <section class="panel"><p>Konten terbit</p><strong>${published} dari ${p.content.length}</strong>${link('Lihat konten','content')}</section>
-  <section class="panel"><p>Tugas selesai</p><strong>${done} dari ${p.tasks.length}</strong>${meter('Progres tugas',ratio)}${link('Lihat tugas','tasks')}</section>
- </div><section class="panel"><h3>Lingkup kerja</h3><p class="project-note">${esc(p.scope)}</p></section>`;
+function datedItems(items){
+ return [...items].sort((a,b)=>(a.due||'').localeCompare(b.due||'')||a.title.localeCompare(b.title,'id'));
+}
+function projectSummary(p){
+ const date=today(),total=p.content.length,published=p.content.filter(c=>c.status==='Terbit').length;
+ const production=p.content.filter(c=>['Dikerjakan','Siap ditinjau','Perlu revisi'].includes(c.status)).length;
+ const planned=total-published-production,done=p.tasks.filter(t=>t.status==='Selesai').length;
+ const overdue=p.status==='active'?p.tasks.filter(t=>t.status!=='Selesai'&&t.due<date).length:0;
+ const percent=total?Math.round(100*published/total):0;
+ const next=p.status==='active'?datedItems(p.content).filter(c=>c.status!=='Terbit'&&c.due>=date).slice(0,4):[];
+ const nextItems=next.map(c=>`<li><button type="button" class="workspace-upcoming-link" data-do="workspaceContent:${esc(c.id)}">
+  <time datetime="${esc(c.due)}">${showDate(c.due)}</time><span><strong>${esc(c.title)}</strong><small>${esc(c.channel)}, ${esc(c.format)}</small></span><span class="pill">${esc(c.status)}</span>
+ </button></li>`).join('');
+ const metrics=p.kpis.slice(0,4).map(k=>{
+  const result=kpiResult(k);
+  return `<li><button type="button" class="workspace-kpi-preview" data-do="workspaceKpi:${esc(k.id)}"><strong>${esc(k.title)}</strong>
+   <span>${k.actual==null?'Belum diukur':esc(formatKpiValue(k.type,k.actual))}</span></button>
+   ${meter('Capaian '+k.title,result.percent)}</li>`;
+ }).join('');
+ const achieved=p.kpis.filter(k=>kpiResult(k).hit).length;
+ const stats=[
+  ['Terbit',published,'dari '+total+' konten'],['Diproduksi',production,'dalam proses'],
+  ['Direncanakan',planned,'termasuk terjadwal'],['Tugas',done+'/'+p.tasks.length,'selesai'+(overdue?', '+overdue+' terlambat':'')]
+ ];
+ const days=p.confirmed?Math.max(1,1+Math.round((Date.parse(p.finished||date)-Date.parse(p.confirmed))/dateUnit)):0;
+ return `<div class="workspace-summary">
+  <section class="panel workspace-publish" aria-labelledby="workspace-publish-title">
+   <h3 id="workspace-publish-title">Konten terbit</h3>
+   <div class="workspace-publish-value"><strong>${percent}%</strong><span>${published} dari ${total} konten</span></div>
+   ${meter('Konten terbit',percent)}
+   ${p.confirmed?`<dl class="workspace-dates"><div><dt>Mulai</dt><dd>${showDate(p.confirmed)}</dd></div>
+    ${p.finished?`<div><dt>Selesai</dt><dd>${showDate(p.finished)}</dd></div>`:''}
+    <div><dt>${p.finished?'Durasi':'Hari berjalan'}</dt><dd>${days} hari</dd></div></dl>`:''}
+  </section>
+  <div class="workspace-counts" aria-label="Status pekerjaan">${stats.map(([label,value,hint])=>`<section class="panel"><p>${label}</p><strong>${value}</strong><small>${hint}</small></section>`).join('')}</div>
+  <section class="panel workspace-upcoming"><div class="row"><h3>Berikutnya</h3>${btn('Lihat konten','workspaceTab:content','detail')}</div>
+   ${nextItems?`<ul class="workspace-plain-list">${nextItems}</ul>`:'<p>Belum ada jadwal publikasi berikutnya.</p>'}</section>
+  <section class="panel workspace-kpi-overview"><div class="row"><h3>Capaian KPI</h3>${btn('Lihat KPI','workspaceTab:kpis','detail')}</div>
+   ${metrics?`<p>${achieved} dari ${p.kpis.length} KPI tercapai</p><ul class="workspace-plain-list">${metrics}</ul>`:'<p>Belum ada KPI kerja sama.</p>'}</section>
+  <section class="panel workspace-scope"><div class="row"><h3>Lingkup kerja</h3>${btn('Lihat tugas','workspaceTab:tasks','detail')}</div><p class="project-note">${esc(p.scope)}</p></section>
+ </div>`;
 }
 function projectItems(p,kind,edit){
  const label={kpis:'KPI',content:'konten',tasks:'tugas'}[kind];
  const add=edit?btn('Tambah '+label,'workspaceItem:'+kind,'primary'):'';
- if(kind==='content')return contentSheet(p,edit,add);
- const items=p[kind];
- if(!items.length)return empty('Belum ada '+label,edit?'Tambahkan '+label+' pertama untuk kerja sama ini.':'Agensi belum menambahkan '+label+'.',add);
- const cards=items.map(item=>kind==='kpis'?projectKpi(item,edit):projectTask(item,edit));
- return `<div class="stack">${add?`<div class="actions project-add">${add}</div>`:''}${cards.join('')}</div>`;
+ if(kind==='content')return workspaceContent(p,edit,add);
+ if(kind==='tasks')return projectTasks(p,edit,add);
+ return projectKpis(p,edit,add);
+}
+function projectKpis(p,edit,add){
+ const entries=datedItems(p.content).filter(c=>c.kpi);
+ const rows=entries.map(c=>{
+  const {type,target,actual}=c.tracking||{},result=target==null?null:kpiResult(c.tracking);
+  const status=result?.status||(actual==null?'Belum diukur':'Target belum diisi');
+  return `<tr role="row"><th scope="row" role="rowheader">${esc(c.title)}<div class="workspace-metric-type">${contentKpiDisplay(c,p)}</div></th>
+   <td role="cell" data-column="Target">${esc(target==null?'Belum diisi':formatKpiTarget(type,target))}</td>
+   <td role="cell" data-column="Realisasi">${esc(actual==null?'Belum diukur':formatKpiValue(type,actual))}</td>
+   <td role="cell" data-column="Pencapaian"><span class="pill">${status}</span>${result&&actual!=null?meter('Capaian '+c.title,result.percent):''}</td>
+   ${edit?`<td role="cell" class="workspace-data-actions"><div class="actions">${btn('Catat angka','contentNumbers:'+c.id)}${target!=null||actual!=null?btn('Hapus angka','contentNumbersClear:'+c.id,'detail'):''}</div></td>`:''}</tr>`;
+ }).join('');
+ const addData=edit?btn('Tambah data KPI',p.content.length?'workspaceMetricPicker':'workspaceItem:content','primary'):'';
+ return `<div class="stack"><div class="workspace-toolbar"><h3>KPI kerja sama</h3>${add}</div>
+  ${p.kpis.length?`<div class="workspace-kpi-grid">${p.kpis.map(k=>projectKpi(k,edit)).join('')}</div>`:empty('Belum ada KPI','KPI yang ditambahkan akan muncul di sini.')}
+  <section class="workspace-kpi-data"><div class="workspace-toolbar"><h3>Data KPI konten</h3>${addData}</div>
+  ${rows?`<div class="content-sheet"><table role="table" class="content-table workspace-data-table" aria-label="Data KPI konten">
+   <thead role="rowgroup"><tr role="row">${['Konten dan KPI','Target','Realisasi','Pencapaian',...(edit?['Aksi']:[])].map(label=>`<th scope="col" role="columnheader">${label}</th>`).join('')}</tr></thead>
+   <tbody role="rowgroup">${rows}</tbody></table></div>`:empty('Belum ada data KPI konten','Data muncul setelah konten punya KPI terkait.')}</section></div>`;
 }
 function projectKpi(k,edit){
  const outcome=kpiResult(k),spec=kpiSpecs[k.type];
@@ -2203,11 +2357,76 @@ function formatKpiValue(type,value){
 function formatKpiTarget(type,value){
  return (value!=null&&kpiSpecs[type]?.lower?'Maks. ':'')+formatKpiValue(type,value);
 }
-function projectTask(t,edit){
- return `<article class="panel project-item"><div class="row"><h3>${esc(t.title)}</h3><span class="pill">${esc(t.status)}</span></div>
- <p>Tenggat ${showDate(t.due)}</p>${t.note?`<p class="project-note">${esc(t.note)}</p>`:''}
- ${t.updated||edit?`<div class="row project-item-foot">${t.updated?`<small>Diperbarui ${showDate(t.updated)}</small>`:''}
-  ${edit?btn('Edit tugas','workspaceItem:tasks/'+t.id):''}</div>`:''}</article>`;
+function projectTasks(p,edit,add){
+ const date=today(),open=p.tasks.filter(t=>t.status!=='Selesai').length;
+ const people=[...new Set(p.tasks.map(t=>t.assignee).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
+ const options=[{value:'',label:'Semua orang'},...(p.tasks.some(t=>!t.assignee)?[{value:'none',label:'Belum ditugaskan'}]:[]),
+  ...people.map(name=>({value:'name:'+name,label:name}))];
+ const items=datedItems(p.tasks).filter(t=>(!workspaceTaskStatus||t.status===workspaceTaskStatus)&&
+  (!workspaceTaskPerson||(workspaceTaskPerson==='none'?!t.assignee:'name:'+t.assignee===workspaceTaskPerson)));
+ const end=plusDay(date,6-(new Date(date+'T00:00:00Z').getUTCDay()+6)%7),nextEnd=plusDay(end,7);
+ const groups={late:[],current:[],next:[],later:[],done:[]};
+ items.forEach(t=>{
+  const group=t.status==='Selesai'?'done':t.due<date?'late':t.due<=end?'current':t.due<=nextEnd?'next':'later';
+  groups[group].push(t);
+ });
+ const labels={late:'Terlambat',current:'Pekan ini',next:'Pekan depan',later:'Setelah pekan depan'};
+ const sections=Object.entries(labels).map(([key,label])=>groups[key].length?`<section class="workspace-task-group">
+  <div class="workspace-task-group-head"><h3>${label}</h3><span class="count">${groups[key].length}</span></div>
+  ${groups[key].map(t=>projectTask(t,p,edit,key==='late')).join('')}</section>`:'').join('');
+ return `<div class="stack"><div class="workspace-toolbar"><div><h3>Tugas</h3>
+   ${p.tasks.length?`<p>${open} terbuka, ${p.tasks.length-open} selesai</p>`:''}</div>${add}</div>
+  ${p.tasks.length?`<div class="content-filters workspace-filters">
+   ${pickField('Penanggung jawab','taskFilterPerson',options,workspaceTaskPerson)}
+   ${choose('Status','taskFilterStatus',['Semua status',...taskStates],workspaceTaskStatus||'Semua status')}</div>`:''}
+  ${sections}${groups.done.length?`<details class="workspace-task-group workspace-task-done" ${sections?'':'open'}>
+   <summary class="workspace-task-group-head"><strong>Selesai</strong><span class="count">${groups.done.length}</span>${icon('chevron-down')}</summary>
+   ${groups.done.map(t=>projectTask(t,p,edit,false)).join('')}</details>`:''}
+  ${items.length?'':empty(p.tasks.length?'Tidak ada tugas yang sesuai':'Belum ada tugas',p.tasks.length?'Ubah filter untuk melihat tugas lainnya.':'Tugas yang ditambahkan akan muncul di sini.')}
+ </div>`;
+}
+function projectTask(t,p,edit,late){
+ const content=p.content.find(c=>c.id===t.contentId),complete=t.status==='Selesai';
+ return `<article class="project-item workspace-task-row" id="workspace-task-${esc(t.id)}" tabindex="-1">
+  <div class="workspace-task-main">
+   ${edit&&!complete?`<button type="button" class="circle-btn workspace-task-check" aria-label="Tandai selesai: ${esc(t.title)}" data-do="workspaceTaskDone:${esc(t.id)}">${icon('check')}</button>`:''}
+   <div><h4>${esc(t.title)}</h4>${content?btn(content.title,'workspaceContent:'+content.id,'detail'):''}${t.note?`<p class="project-note">${esc(t.note)}</p>`:''}</div>
+  </div>
+  <div class="workspace-task-facts"><span>${esc(t.assignee||'Belum ditugaskan')}</span>
+   <span class="${late?'workspace-overdue':''}">Tenggat ${showDate(t.due)}</span><span class="pill">${esc(t.status)}</span></div>
+  <div class="workspace-task-foot">${t.updated?`<small>Diperbarui ${showDate(t.updated)}</small>`:''}${edit?btn('Edit tugas','workspaceItem:tasks/'+t.id):''}</div>
+ </article>`;
+}
+function confirmWorkspaceRecord(action,id){
+ db=loadDB();
+ const p=ownProject(workspaceId),done=action==='taskDone',item=p?.[done?'tasks':'content'].find(c=>c.id===id);
+ if(!canUpdateWorkspace(p,me())||!item||(done?item.status==='Selesai':!item.tracking))return;
+ const title=done?'Tandai tugas selesai':'Hapus angka';
+ const fields=hiddenField('projectId',p.id)+hiddenField('itemId',id)+hiddenField('itemVersion',item.version||'')+hiddenField('workspaceAction',action);
+ modal(title,`<p class="form-note">${esc(item.title)}. ${done?'Status tugas akan diperbarui.':'Target dan realisasi konten akan dikosongkan.'}</p>`+form('workspaceRecordForm',fields,title,'close'));
+}
+function updateWorkspaceRecord(a,val){
+ const p=ownProject(val('projectId'),a),action=val('workspaceAction');
+ if(!canUpdateWorkspace(p,a)||!['taskDone','clearNumbers'].includes(action))throw Error('Ruang kerja sedang tidak bisa diperbarui.');
+ const done=action==='taskDone',item=p[done?'tasks':'content'].find(c=>c.id===val('itemId'));
+ if(!item||(item.version||'')!==val('itemVersion')||!done&&!item.tracking)throw Error('Data sudah berubah. Buka kembali ruang kerja.');
+ if(done)item.status='Selesai';
+ else item.tracking=null;
+ item.updated=today();item.version=uid();
+ if(done&&workspaceTaskStatus)workspaceTaskStatus='';
+ return {msg:done?'Tugas selesai.':'Angka konten dikosongkan.'};
+}
+function workspaceMetricPicker(){
+ const p=ownProject(workspaceId);
+ if(!canUpdateWorkspace(p,me())||!p.content.length)return;
+ const choices=datedItems(p.content).map(c=>({value:c.id,label:c.title,detail:showDate(c.due)+', '+c.channel}));
+ modal('Tambah data KPI',form('workspaceMetricPickerForm',pickField('Konten terkait','workspaceMetricContent',choices,undefined,true),'Lanjutkan','close'));
+}
+function selectWorkspaceMetric(formElement){
+ const p=ownProject(workspaceId),c=p?.content.find(item=>item.id===formElement.elements.workspaceMetricContent.value);
+ if(!canUpdateWorkspace(p,me())||!c)return;
+ if(c.kpi)openContentNumbers(c.id);
+ else workspaceItemForm('content/'+c.id);
 }
 function contentKpiChoices(p){
  const linked=p.kpis.map(k=>({value:'project:'+k.id,label:k.title,detail:'KPI kerja sama, '+k.type}));
@@ -2236,10 +2455,106 @@ function contentMeasurementCells(c){
  return `<td role="cell" data-column="Target" class="content-target">${esc(formatKpiTarget(type,target))}</td>
   <td role="cell" data-column="Realisasi" class="content-actual"><div>${esc(formatKpiValue(type,actual))}${status?`<small>${status}</small>`:''}</div></td>`;
 }
-function contentSheet(p,editable,add){
- const byChannel=['Semua kanal',...contentChannels],byStatus=['Semua status',...contentStates];
- const entries=p.content.filter(c=>(!workspaceChannel||c.channel===workspaceChannel)&&(!workspaceContentStatus||c.status===workspaceContentStatus))
-  .sort((a,b)=>a.due.localeCompare(b.due)||a.title.localeCompare(b.title,'id'));
+function currentWorkspaceContentMode(){return workspaceContentMode||(phoneQuery.matches?'list':'month')}
+const workspaceMonthLabel=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
+function workspaceCalendarDate(p){
+ if(workspaceCalendarDay)return workspaceCalendarDay;
+ const date=today();
+ const dates=datedItems(p.content).map(c=>c.due).filter(Boolean);
+ return dates.some(day=>day.startsWith(date.slice(0,7)))?date:dates.find(day=>day>date)||dates.at(-1)||date;
+}
+function workspaceContent(p,edit,add){
+ const mode=currentWorkspaceContentMode();
+ const day=workspaceCalendarDate(p),month=day.slice(0,7)+'-01';
+ const entries=datedItems(p.content).filter(c=>(!workspaceChannel||c.channel===workspaceChannel)&&(!workspaceContentStatus||c.status===workspaceContentStatus));
+ const modeButton=(name,label)=>`<button type="button" data-do="workspaceContentMode:${name}" aria-pressed="${mode===name}">${label}</button>`;
+ return `<div class="stack">
+  <div class="workspace-calendar-tools">
+   ${mode==='month'?`<div class="workspace-month-head">
+    <button type="button" class="circle-btn workspace-month-arrow" data-do="workspaceMonth:-1" aria-label="Bulan sebelumnya">${icon('chevron-left')}</button>
+    <h3 aria-live="polite">${workspaceMonthLabel.format(new Date(month+'T00:00:00Z'))}</h3>
+    <button type="button" class="circle-btn workspace-month-arrow" data-do="workspaceMonth:1" aria-label="Bulan berikutnya">${icon('chevron-right')}</button>
+    ${btn('Hari ini','workspaceMonth:today')}
+   </div>`:''}
+   ${p.content.length?`<div class="content-filters workspace-filters">
+    ${choose('Kanal','contentFilterChannel',['Semua kanal',...contentChannels],workspaceChannel||'Semua kanal')}
+    ${choose('Status','contentFilterStatus',['Semua status',...contentStates],workspaceContentStatus||'Semua status')}</div>`:''}
+   <div class="workspace-toolbar">
+    <div class="workspace-view-switch" role="group" aria-label="Tampilan kalender">${modeButton('month','Bulan')}${modeButton('list','Daftar')}</div>${add}
+   </div>
+  </div>
+  ${mode==='month'?workspaceMonthGrid(p,entries,day,month,edit):contentSheet(p,entries,edit)}
+ </div>`;
+}
+function workspaceMonthGrid(p,entries,day,month,edit){
+ const offset=(new Date(month+'T00:00:00Z').getUTCDay()+6)%7;
+ const events=new Map();
+ entries.forEach(c=>{
+  if(!events.has(c.due))events.set(c.due,[]);
+  events.get(c.due).push(c);
+ });
+ const cells=calendarDays(month).map(date=>{
+  const items=events.get(date)||[];
+  const label=showDate(date)+(items.length?', '+items.length+' konten':'');
+  return `<button type="button" class="workspace-day" data-do="workspaceDay:${date}" aria-label="${label}"
+   aria-pressed="${date===day}" tabindex="${date===day?0:-1}" ${date===today()?'aria-current="date"':''}>
+   <span class="workspace-day-number">${Number(date.slice(-2))}</span>
+   ${items.length?`<span class="workspace-day-count" aria-hidden="true">${items.length}</span>
+    <span class="workspace-day-events" aria-hidden="true">${items.slice(0,2).map(c=>`<span>${esc(c.title)}</span>`).join('')}
+     ${items.length>2?`<small>+${items.length-2} lainnya</small>`:''}</span>`:''}
+  </button>`;
+ }).join('');
+ const selected=events.get(day)||[];
+ const weekdays=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+ return `<div class="workspace-calendar-content">
+  <section class="workspace-month-grid" aria-label="Kalender publikasi">
+   ${weekdays.map(d=>`<span class="workspace-weekday" aria-hidden="true">${d}</span>`).join('')}
+   ${'<span class="workspace-day-empty" aria-hidden="true"></span>'.repeat(offset)}${cells}
+  </section>
+  <section class="workspace-day-detail" aria-labelledby="workspace-day-title">
+   <div class="workspace-toolbar"><h3 aria-live="polite" id="workspace-day-title">${showDate(day)}</h3>
+    ${edit?`<button type="button" class="circle-btn workspace-day-add" aria-label="Tambah konten pada tanggal ini" data-do="workspaceItem:content">${icon('plus')}</button>`:''}</div>
+   ${selected.length?selected.map(c=>workspaceDayCard(c,p,edit)).join(''):'<p>Belum ada konten pada tanggal ini.</p>'}
+  </section></div>`;
+}
+function workspaceDayCard(c,p,edit){
+ const {type,target,actual}=c.tracking||{};
+ return `<article class="panel workspace-day-card" tabindex="-1" id="workspace-content-${esc(c.id)}">
+  <div class="row"><h3>${esc(c.title)}</h3><span class="pill">${esc(c.status)}</span></div>
+  <p>${esc([c.pillar,c.format,c.channel].filter(Boolean).join(', '))}</p>
+  ${c.kpi?`<div class="workspace-day-metric"><span>KPI</span><div>${contentKpiDisplay(c,p)}</div></div>
+   <dl class="workspace-day-values"><div><dt>Target</dt><dd>${esc(target==null?'Belum diisi':formatKpiTarget(type,target))}</dd></div>
+   <div><dt>Realisasi</dt><dd>${esc(actual==null?'Belum diukur':formatKpiValue(type,actual))}</dd></div></dl>`:''}
+  ${c.note?`<p class="project-note">${esc(c.note)}</p>`:''}
+  ${edit?`<div class="actions">${c.kpi?btn('Catat angka','contentNumbers:'+c.id):''}${btn('Edit konten','workspaceItem:content/'+c.id)}</div>`:''}</article>`;
+}
+function refreshWorkspaceControl(action){
+ render();
+ $('view').querySelector(`[data-do="${CSS.escape(action)}"]`)?.focus({preventScroll:true});
+}
+function setWorkspaceCalendarDay(date,focus){
+ if(workspaceTab!=='content'||!ownProject(workspaceId)||!dateAvailable(date,{dataset:{}}))return;
+ workspaceCalendarDay=date;
+ refreshWorkspaceControl(focus);
+}
+function moveWorkspaceMonth(action){
+ const p=ownProject(workspaceId);
+ if(!p||!['today','-1','1'].includes(action))return;
+ const month=workspaceCalendarDate(p).slice(0,7)+'-01';
+ setWorkspaceCalendarDay(action==='today'?today():monthStep(month,Number(action)),'workspaceMonth:'+action);
+}
+function goToWorkspaceContent(id){
+ const p=ownProject(workspaceId),c=p?.content.find(item=>item.id===id);
+ if(!c)return;
+ if(workspaceChannel&&workspaceChannel!==c.channel)workspaceChannel='';
+ if(workspaceContentStatus&&workspaceContentStatus!==c.status)workspaceContentStatus='';
+ workspaceContentMode='month';workspaceCalendarDay=c.due;
+ changeWorkspaceTab('content');
+ const card=$('workspace-content-'+id);
+ card?.scrollIntoView({block:'nearest'});
+ card?.focus({preventScroll:true});
+}
+function contentSheet(p,entries,editable){
  const columns=['Judul konten','Jenis konten','Kanal','Tanggal publikasi','KPI','Target','Realisasi','Status'];
  const rows=entries.map(c=>`<tr role="row" class="content-row${c.kpi?' content-has-kpi':''}${editable?' content-editable':''}">
    <td role="cell" class="content-title"><strong>${esc(c.title)}</strong>
@@ -2254,12 +2569,9 @@ function contentSheet(p,editable,add){
     ${c.kpi?`<div class="content-quick">${btn('Catat angka','contentNumbers:'+c.id)}</div>`:''}</td>`:''}
   </tr>`).join('');
  const emptyRow=`<tr role="row"><td role="cell" colspan="${columns.length+Number(editable)}"><p>${p.content.length?'Belum ada konten yang sesuai dengan filter ini.':'Belum ada rencana konten.'}</p></td></tr>`;
- const filters=p.content.length?`<div class="content-filters">${choose('Kanal','contentFilterChannel',byChannel,workspaceChannel||byChannel[0])}
-  ${choose('Status','contentFilterStatus',byStatus,workspaceContentStatus||byStatus[0])}</div>`:'';
- return `<div class="stack">${filters||add?`<div class="content-tools">${filters}${add}</div>`:''}
-  <div class="content-sheet"><table role="table" class="content-table" aria-label="Rencana konten">
+ return `<div class="content-sheet"><table role="table" class="content-table" aria-label="Rencana konten">
    <thead role="rowgroup"><tr role="row">${columns.map(label=>`<th role="columnheader" scope="col">${label}</th>`).join('')}${editable?'<th class="content-action" role="columnheader" scope="col">Aksi</th>':''}</tr></thead>
-   <tbody role="rowgroup">${rows||emptyRow}</tbody></table></div></div>`;
+   <tbody role="rowgroup">${rows||emptyRow}</tbody></table></div>`;
 }
 
 function partnershipPage(){
@@ -2284,9 +2596,9 @@ function partnershipPage(){
   return `<button type="button" aria-label="${label}" data-do="workspaceTab:${key}" aria-pressed="${workspaceTab===key}">${text}</button>`;
  }).join('')}</div>`;
  const status=p.status==='active'&&a.type==='agency'&&!editable?'<p class="info">Aktifkan langganan dan verifikasi agensi agar bisa memperbarui ruang kerja.</p>':'';
- const body=workspaceTab==='summary'?projectSummary(p,client):projectItems(p,workspaceTab,editable);
+ const body=workspaceTab==='summary'?projectSummary(p):projectItems(p,workspaceTab,editable);
  const finish=workspaceTab==='summary'&&editable?`<div class="actions">${btn('Tandai selesai','projectDecision:'+p.id+'/finish')}</div>`:'';
- return head+tabs+status+(client?`<div class="project-section">${body}</div>`:body)+finish+'</div>';
+ return head+tabs+status+`<div class="project-section">${body}</div>`+finish+'</div>';
 }
 
 function workspaceItemForm(spec){
@@ -2297,7 +2609,7 @@ function workspaceItemForm(spec){
  const old=id?p[kind].find(item=>item.id===id):null;
  if(id&&!old)return;
  const label={kpis:'KPI',content:'konten',tasks:'tugas'}[kind];
- const item=old||{id:uid(),due:kind==='content'?today():plusDay(today(),7)};
+ const item=old||{id:uid(),due:kind==='content'?(workspaceTab==='content'&&currentWorkspaceContentMode()==='month'?workspaceCalendarDate(p):today()):plusDay(today(),7)};
  const fields=hiddenField('projectId',p.id)+hiddenField('itemId',item.id)+hiddenField('itemVersion',item.version||'')+hiddenField('itemKind',kind)
   +input(kind==='content'?'Judul konten':'Nama '+label,'itemTitle',item.title,'text','required maxlength="100"',true);
  const date=dateField(kind==='content'?'Tanggal publikasi':'Tenggat','itemDate',item.due);
@@ -2320,7 +2632,10 @@ function workspaceItemForm(spec){
     ${contentNumberFields(null,true)}
    </div>`;
  }else{
-  detail=date+choose('Status tugas','itemStatus',taskStates,item.status);
+  const choices=[{value:'',label:'Belum ditautkan'},...datedItems(p.content).map(c=>({value:c.id,label:c.title}))];
+  detail=date+choose('Status tugas','itemStatus',taskStates,item.status)
+   +input('Penanggung jawab (opsional)','taskAssignee',item.assignee,'text','maxlength="80"')
+   +pickField('Konten terkait (opsional)','taskContent',choices,item.contentId);
  }
  const notes=field('Catatan (opsional)','itemNote',`<textarea id="itemNote" name="itemNote" maxlength="1200">${esc(item.note)}</textarea>`,true);
  modal((old?'Edit ':'Tambah ')+label,form('workspaceItemForm',fields+detail+notes,'Simpan '+label,'close'));
@@ -2432,15 +2747,23 @@ function updateWorkspaceItem(a,val){
    }
    const tracking=trackingForContent(p,old,kpi,val);
    Object.assign(patch,{channel,format,kpi,pillar,tracking});
+  }else{
+   const contentId=val('taskContent');
+   if(contentId&&!p.content.some(c=>c.id===contentId))throw Error('Konten terkait sudah berubah. Buka kembali tugas.');
+   Object.assign(patch,{assignee:val('taskAssignee'),contentId});
   }
  }
  if(old)Object.assign(old,patch);
  else items.push(patch);
  return {msg:kind==='kpis'?'KPI tersimpan.':kind==='content'?'Konten tersimpan.':'Tugas tersimpan.',after:()=>{
-  workspaceTab=kind;
+  if(kind!=='content'||workspaceTab!=='kpis')workspaceTab=kind;
   if(kind==='content'){
+   workspaceCalendarDay=patch.due;
    if(workspaceChannel&&patch.channel!==workspaceChannel)workspaceChannel='';
    if(workspaceContentStatus&&patch.status!==workspaceContentStatus)workspaceContentStatus='';
+  }else if(kind==='tasks'){
+   if(workspaceTaskStatus&&patch.status!==workspaceTaskStatus)workspaceTaskStatus='';
+   if(workspaceTaskPerson&&(patch.assignee?'name:'+patch.assignee:'none')!==workspaceTaskPerson)workspaceTaskPerson='';
   }
  }};
 }
@@ -2449,13 +2772,14 @@ function changeWorkspaceTab(tab){
  workspaceTab=tab;
  render();
  const active=document.querySelector(`.project-tabs [data-do="workspaceTab:${tab}"]`);
+ const section=document.querySelector('.project-section');
  active?.focus({preventScroll:true});
- if(active&&role==='umkm'&&phoneQuery.matches){
-  const section=document.querySelector('.project-section');
+ if(active&&section&&role==='umkm'&&phoneQuery.matches){
   if(section.getBoundingClientRect().top<active.parentElement.getBoundingClientRect().bottom){
    section.scrollIntoView({block:'start'});
   }
  }
+ playMotion(section,'modal-content');
 }
 function goToWorkspaceKpi(id){
  const p=ownProject(workspaceId);
@@ -3021,6 +3345,15 @@ function pilotAction(name,arg){
  else if(name==='contentNumbers')openContentNumbers(arg);
  else if(name==='workspaceTab')changeWorkspaceTab(arg);
  else if(name==='workspaceKpi')goToWorkspaceKpi(arg);
+ else if(name==='workspaceContent')goToWorkspaceContent(arg);
+ else if(name==='workspaceDay')setWorkspaceCalendarDay(arg,'workspaceDay:'+arg);
+ else if(name==='workspaceMonth')moveWorkspaceMonth(arg);
+ else if(name==='workspaceContentMode'&&['month','list'].includes(arg)){
+  workspaceContentMode=arg;refreshWorkspaceControl('workspaceContentMode:'+arg);
+ }
+ else if(name==='workspaceMetricPicker')workspaceMetricPicker();
+ else if(name==='workspaceTaskDone')confirmWorkspaceRecord('taskDone',arg);
+ else if(name==='contentNumbersClear')confirmWorkspaceRecord('clearNumbers',arg);
  else if(name==='profileSettings')go('settings',0,phoneQuery.matches?'menu':'profile');
  else if(name==='settingsSection')go('settings',0,arg);
  else if(name==='reminderSettings'&&me()&&me().type!=='ops')reminderSettings();
@@ -3083,6 +3416,11 @@ document.addEventListener('change',e=>{
   else workspaceContentStatus=contentStates.includes(source.value)?source.value:'';
   render();$(source.id+'-trigger')?.focus({preventScroll:true});return;
  }
+ if(source.id==='taskFilterPerson'||source.id==='taskFilterStatus'){
+  if(source.id==='taskFilterPerson')workspaceTaskPerson=source.value;
+  else workspaceTaskStatus=taskStates.includes(source.value)?source.value:'';
+  render();$(source.id+'-trigger')?.focus({preventScroll:true});return;
+ }
  let trigger=source.dataset?.picker?$(source.id+'-trigger'):null;
  if(group&&source.type==='checkbox'){
   const input=group.querySelector('[data-picker=multi]');
@@ -3138,11 +3476,18 @@ document.addEventListener('change',e=>{
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
 
-const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm'];
+const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm','workspaceRecordForm'];
 function withDB(callback){
  const run=()=>{db=loadDB();return callback()};
  return navigator.locks?navigator.locks.request(dbKey,run):Promise.resolve().then(run);
 }
+document.addEventListener('keydown',e=>{
+ const day=e.target.closest('.workspace-day'),step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+ if(!day||!step)return;
+ e.preventDefault();
+ const date=plusDay(day.dataset.do.slice(13),step);
+ setWorkspaceCalendarDay(date,'workspaceDay:'+date);
+});
 document.addEventListener('submit',e=>{
  const el=e.target;
  if(!el.noValidate)return;
@@ -3151,6 +3496,7 @@ document.addEventListener('submit',e=>{
  clearFormError(el);
  if(el.id==='compareForm'){selectPack(el.elements.choice.value);return}
  if(el.id==='loginForm'||el.id==='signupForm'){submitAuth(el,e.submitter);return}
+ if(el.id==='workspaceMetricPickerForm'){selectWorkspaceMetric(el);return}
  if(accountForms.includes(el.id))submitPilot(el,e.submitter);
 });
 function updatePilotForm(el,fd){
@@ -3161,6 +3507,7 @@ function updatePilotForm(el,fd){
   case 'projectInviteForm':return createProject(a,val);
   case 'projectDecisionForm':return updateProjectDecision(a,val);
   case 'workspaceItemForm':return updateWorkspaceItem(a,val);
+  case 'workspaceRecordForm':return updateWorkspaceRecord(a,val);
   case 'contentNumbersForm':return updateContentNumbers(a,val);
   case 'reviewForm':return decideVerification(a,val);
   case 'invoiceForm':return createInvoice(a,val);
@@ -3702,7 +4049,7 @@ function validateForm(form){
 }
 const tooltipTargets=[
  '.side .nav','.side .logout','.top .circle-btn','.top-user',
- '.close','.drawer-close','.calendar-head .circle-btn','.input-action','.package-edit','.content-edit'
+ '.close','.drawer-close','.workspace-month-arrow','.workspace-day-add','.workspace-task-check','.calendar-head .circle-btn','.input-action','.package-edit','.content-edit'
 ].map(selector=>selector+'[aria-label]').join(',');
 let tipAnchor=null,tipTimer;
 function tooltipTarget(node){
