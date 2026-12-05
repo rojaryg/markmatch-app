@@ -302,6 +302,7 @@ a { color: var(--accent); }
 .works { display: grid; gap: 10px; margin-top: 12px; }
 .work { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 13px 15px; }
 .work-head { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 12px; }
+.work-head>.pill { justify-self: start; }
 .work h3 { font-size: 16px; margin: 2px 0 0; }
 .work-label { margin: 0; font-size: 12px; font-weight: 650; color: var(--accent); }
 .work-meta { margin: 3px 0 8px; font-size: 13px; }
@@ -1173,6 +1174,55 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .content-table .content-edit-cell { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
 }
 
+.studio-head { gap: 12px 20px; flex-wrap: wrap; }
+.studio-head .head-action { flex: none; }
+.studio-overview { align-items: stretch; }
+.agency-profile-card { background: var(--accent-box); color: var(--on-box); }
+.studio-identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.studio-avatar { display: grid; place-items: center; flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 25px; font-weight: 750; }
+.studio-identity h2 { font-size: clamp(24px,2.5vw,32px); }
+.studio-identity p { color: inherit; margin-top: 4px; }
+.studio-profile-facts { display: grid; gap: 10px; margin-top: 20px; }
+.studio-profile-facts>div { display: grid; grid-template-columns: minmax(90px,.27fr) minmax(0,1fr); align-items: center; gap: 6px 12px; }
+.studio-profile-facts dt { font-weight: 650; }
+.studio-profile-facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; min-width: 0; }
+.studio-profile-facts .tags { margin: 0; }
+.studio-profile-facts .tag { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 5px 10px; background: var(--surface); color: var(--ink); font-size: 13px; }
+.studio-profile-facts .icon { width: 15px; height: 15px; }
+.studio-profile-facts .tag.studio-ready { background: var(--accent); color: var(--on-accent); }
+.studio-summary { display: flex; flex-direction: column; gap: 12px; background: var(--accent); color: var(--on-accent); }
+.studio-summary .facts { display: grid; gap: 6px; margin: 0; }
+.studio-summary .facts>div { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 7px 12px; border: 0; border-radius: 12px; background: color-mix(in srgb,var(--on-accent) 15%,transparent); }
+.studio-summary .facts dt { color: inherit; font-weight: 600; }
+.studio-summary .facts dd { font-size: 21px; font-weight: 700; text-align: right; }
+.studio-summary .facts>div:last-child dd { font-size: 12px; }
+.studio-summary .pill { background: var(--accent-box); color: var(--on-box); }
+.studio-summary .studio-leads { margin-top: auto; min-height: 46px; background: var(--accent-box); color: var(--on-box); border: 0; }
+.studio-summary .studio-leads .icon { width: 18px; height: 18px; }
+@media (hover:hover) { .studio-summary .studio-leads:hover { background: var(--surface); color: var(--ink); } }
+.portfolio-panel { margin-top: clamp(14px,2vw,28px); }
+.portfolio-panel>.row h2 { font-size: clamp(22px,2.1vw,28px); }
+.portfolio-panel .works { gap: 12px; margin-top: 14px; }
+.portfolio-panel .work { display: grid; align-content: start; gap: 9px; min-width: 0; padding: 18px; border: 0; border-radius: 20px; background: var(--layer); }
+.portfolio-panel .work-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.portfolio-panel .work>.work-title h3 { font-size: clamp(17px,1.65vw,21px); margin: 0; }
+.portfolio-panel .work-meta { margin: 3px 0 0; }
+.portfolio-panel .work-results { margin-top: 0; }
+.portfolio-panel .work-results ul { display: grid; gap: 5px; padding: 0; list-style: none; }
+.work-result-icon { display: none; }
+.portfolio-panel .work-results li { display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px; border-radius: 10px; background: var(--surface); }
+.portfolio-panel .work-result-icon { display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-box); color: var(--on-box); }
+.work-result-icon>.icon { width: 13px; height: 13px; }
+@media (min-width: 901px) {
+ .studio-overview { grid-template-columns: minmax(0,1fr) minmax(0,min(37%,440px)); }
+ .portfolio-panel .works { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 721px) and (hover:hover) and (pointer:fine) {
+ .studio-edit-profile,.studio-edit-work { opacity: 0; pointer-events: none; transition: opacity var(--motion-effects-default) var(--motion-effects); }
+ .studio-head:hover .studio-edit-profile,.main:has(.agency-profile-card:hover) .studio-edit-profile,
+ .studio-edit-profile:focus-visible,.work:hover .studio-edit-work,.studio-edit-work:focus-visible { opacity: 1; pointer-events: auto; }
+}
+
 /* Pengaturan akun */
 .settings-layout { display: flex; align-items: flex-start; gap: clamp(16px,3vw,32px); max-width: 1050px; }
 .settings-menu { flex: 0 0 min(210px,32%); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px; border-radius: 17px; background: var(--layer); }
@@ -1960,16 +2010,23 @@ function details(id){
 }
 // ---------- Portofolio: daftar karya agensi ----------
 function workCard(w,i,editable){
- const edit=editable?`<button type="button" class="circle-btn package-edit" data-do="editWork:${i}" aria-label="Edit karya ${esc(w.title)}">${icon('pencil')}</button>`:'';
- const meta=[w.client,w.sector,w.year].filter(Boolean).join(' · ');
- const results=w.results?`<div class="work-results"><p class="work-label">Hasil</p>${listItems(w.results)}</div>`:'';
- return `<article class="work"><div class="work-head"><div><p class="work-label">${esc(serviceLabel(w.service))}</p><h3>${esc(w.title)}</h3></div>${edit}</div><p class="work-meta">${esc(meta)}</p><p>${esc(w.summary)}</p>${results}</article>`;
+ const edit=editable?`<button type="button" class="circle-btn package-edit studio-edit-work" data-do="editWork:${i}" aria-label="Edit karya ${esc(w.title)}">${icon('pencil')}</button>`:'';
+ const meta=[w.client,w.sector,w.year].filter(Boolean).join(', ');
+ const lines=(w.results||'').split('\n').map(line=>line.trim()).filter(Boolean);
+ const results=lines.length?`<div class="work-results"><p class="work-label">Hasil</p><ul>${lines.map(line=>`<li><span class="work-result-icon">${icon('check')}</span><span>${esc(line)}</span></li>`).join('')}</ul></div>`:'';
+ return `<article class="work">
+  <div class="work-head"><span class="pill">${esc(serviceLabel(w.service))}</span>${edit}</div>
+  <div class="work-title"><h3>${esc(w.title)}</h3><p class="work-meta">${esc(meta)}</p></div>
+  <p>${esc(w.summary)}</p>${results}
+ </article>`;
 }
 function worksList(works,editable=false){return `<div class="works">${works.map((w,i)=>workCard(w,i,editable)).join('')}</div>`}
 function portfolioPanel(a){
  const works=a.works||[];
- const list=works.length?worksList(works,true):'<p>Belum ada karya. Tambahkan contoh proyek agar UMKM bisa melihat hasil kerjamu.</p>';
- return `<section class="panel portfolio-panel"><div class="package-card-head"><h2>Portofolio</h2>${btn('Tambah karya','editWork:-1')}</div>${a.portfolio?`<p class="wrap portfolio-summary">${esc(a.portfolio)}</p>`:''}${list}</section>`;
+ const list=works.length?worksList(works,true):'<p>Belum ada karya.</p>';
+ return `<section class="portfolio-panel" aria-labelledby="studio-portfolio-title"><div class="row"><h2 id="studio-portfolio-title">Portofolio</h2>
+  <button type="button" class="primary" data-do="editWork:-1">${icon('plus')}Tambah karya</button></div>
+  ${a.portfolio?`<p class="wrap portfolio-summary">${esc(a.portfolio)}</p>`:''}${list}</section>`;
 }
 function editWork(index){
  const a=me().profile,works=a.works||[];
@@ -1986,10 +2043,39 @@ function removeWork(index){
  modal('Hapus karya?',`<p>“${esc(w.title)}” untuk ${esc(w.client)} akan dihapus dari portofolio.</p>`+form('workRemoveForm',hiddenField('index',index)+hiddenField('revision',JSON.stringify(w)),'Hapus karya','editWork:'+index));
 }
 // ---------- Sisi agensi ----------
+const studioClock=new Intl.DateTimeFormat('id-ID',{hour:'numeric',hourCycle:'h23',timeZone:'Asia/Jakarta'});
+function studioGreeting(a){
+ const hour=Number(studioClock.format(new Date()));
+ const period=hour>=19||hour<5?'malam':hour<11?'pagi':hour<15?'siang':'sore';
+ return 'Selamat '+period+', '+a.name;
+}
 function studio(){
- const user=me(),a=user.profile;
+ const a=me().profile;
  const hint=a.packages.length?'':`<div class="notice"><div><strong>Agensimu belum bisa dicocokkan</strong><p>Lengkapi profil, lalu tambahkan minimal satu penawaran layanan.</p></div></div>`;
- return hint+`<div class="layout"><div class="stack"><section class="panel"><h2>${esc(a.name)}</h2><p>${esc(a.about||'Belum ada deskripsi agensi.')}</p>${facts([['Lokasi',a.city],['Spesialisasi',a.specialties.map(serviceLabel).join(', ')],['Industri klien',sectorList(a.sectors)],['Kesediaan',agencyAvailability(a)]])}</section>${portfolioPanel(a)}</div><aside class="summary"><h2>Ringkasan studio</h2>${facts([['Penawaran layanan',a.packages.length],['Peluang cocok',clients().filter(b=>matchedPackages(agencyView(user),b).length).length],['Kontak',a.email||a.wa?'Sudah diisi':'Belum diisi']])}<div class="actions" style="margin-top:16px">${btn('Lihat peluang UMKM','leads')}</div></aside></div>`;
+ const initial=[...a.name.trim()][0]?.toLocaleUpperCase('id-ID')||'A';
+ const questions=[
+  ['Lokasi',a.city?`<span class="tag">${icon('map-pin')}${esc(a.city)}</span>`:'Belum diisi'],
+  ['Spesialisasi',a.specialties.length?tags(a.specialties):'Belum diisi'],
+  ['Industri klien',a.sectors.length?tags(a.sectors):'Belum diisi'],
+  ['Kesediaan',`<span class="tag${a.capacity>0?' studio-ready':''}">${a.capacity>0?icon('check'):''}${agencyAvailability(a)}</span>`]
+ ];
+ return hint+`<div class="layout studio-overview">
+  <section class="panel agency-profile-card" aria-labelledby="studio-agency-title">
+   <div class="studio-identity"><span class="studio-avatar" aria-hidden="true">${esc(initial)}</span><div>
+    <h2 id="studio-agency-title">${esc(a.name)}</h2><p>${esc(a.about||'Belum ada deskripsi agensi.')}</p>
+   </div></div>
+   <dl class="studio-profile-facts">${questions.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
+  </section>
+  <aside class="summary studio-summary" aria-labelledby="studio-summary-title">
+   <h2 id="studio-summary-title">Ringkasan studio</h2>
+   <dl class="facts">
+    <div><dt>Penawaran layanan</dt><dd>${a.packages.length}</dd></div>
+    <div><dt>Peluang cocok</dt><dd>${eligibleClients().length}</dd></div>
+    <div><dt>Kontak</dt><dd><span class="pill">${hasContact(a)?'Sudah diisi':'Belum diisi'}</span></dd></div>
+   </dl>
+   <button type="button" class="secondary studio-leads" data-do="leads">Lihat peluang UMKM${icon('arrow-right')}</button>
+  </aside>
+ </div>${portfolioPanel(a)}`;
 }
 function editProfile(){
  const a=me().profile;
@@ -3477,12 +3563,13 @@ function render(){
  if(page!=='settings'&&!(role==='umkm'&&page==='result')&&!names.includes(page))page=resolveSettingsPage(initialPage(user));
  $('pageHead').hidden=page==='home'||(page==='partnerships'&&!!ownProject(workspaceId,user));
  renderNav(names);
- $('title').textContent=pages[page][0];
+ const open=canEditAgency(user),studioPage=page==='studio'&&open;
+ $('pageHead').classList.toggle('studio-head',studioPage);
+ $('title').textContent=studioPage?studioGreeting(user.profile):pages[page][0];
  if(page==='settings')$('profileButton').setAttribute('aria-current','page');
  else $('profileButton').removeAttribute('aria-current');
- const open=canEditAgency(user);
- const action=!open?null:page==='studio'?['Edit profil','editProfile','pencil']:page==='packages'?['Tambah penawaran','editPack:-1','plus']:null;
- $('pageAction').innerHTML=action?btn(action[0],action[1],'primary'):'';
+ const action=studioPage?['Edit profil','editProfile','pencil']:open&&page==='packages'?['Tambah penawaran','editPack:-1','plus']:null;
+ $('pageAction').innerHTML=studioPage?`<button type="button" class="primary studio-edit-profile" data-do="editProfile">${icon('pencil')}Edit profil</button>`:action?btn(action[0],action[1],'primary'):'';
  const fab=$('fab'),fabKey=action?action[1]:'';
  // Tombol hanya dibuat ulang saat aksinya berganti, jadi animasinya tidak berulang di setiap render
  if(fab.dataset.action!==fabKey){fab.dataset.action=fabKey;fab.innerHTML=action?`<button type="button" class="fab" data-do="${esc(action[1])}">${icon(action[2])}<span>${esc(action[0])}</span></button>`:''}
