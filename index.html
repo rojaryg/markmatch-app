@@ -189,14 +189,11 @@ a { color: var(--accent); }
 .top-left,.top-right,.top-brand,.auth-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .top-right { justify-content: flex-end; gap: 5px; }
 .top-brand,.auth-brand { font-size: 20px; font-weight: 730; letter-spacing: -.045em; }
-.top-user { display: flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 4px; border-radius: 999px; text-align: left; }
-.top-user-text strong,.top-user-text small { display: block; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
-.top-user-text small { color: var(--muted); font-size: 11px; }
-.avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-box); color: var(--on-box); font-size: 13px; font-weight: 740; }
+.top-user { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--on-box); background: var(--accent-box); }
+.top-user[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--accent); }
 .side { grid-column: 1; grid-row: 2; position: sticky; top: 64px; height: calc(100dvh - 64px); display: flex; flex-direction: column; min-height: 0; padding: 5px 8px 12px; }
 .side .brand,.drawer-close,.scrim { display: none; }
 .side nav { flex: 1; overflow: auto; scrollbar-width: thin; padding: 2px 3px; }
-.nav-divider { border-top: 1px solid var(--line); margin: 9px 10px; opacity: .6; }
 .nav,.logout { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 44px; gap: 9px; margin-bottom: 3px; border-radius: 999px; color: var(--muted); text-align: left; }
 .nav.active { color: var(--on-box); font-weight: 700; }
 .nav>span:not(.count),.logout span { display: none; }
@@ -274,7 +271,7 @@ a { color: var(--accent); }
 .facts>div:last-child { border-bottom: 0; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
-.formgrid,.plan-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
+.formgrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
 .wide { grid-column: 1/-1; }
 .field { min-width: 0; display: grid; align-content: start; gap: 6px; }
 .field label { font-size: 13px; font-weight: 650; }
@@ -297,7 +294,7 @@ a { color: var(--accent); }
 .form-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; border-top: 1px solid var(--line); padding-top: 13px; margin-top: 18px; }
 .field-error { margin: 5px 0 0; padding: 7px 9px; font-size: 13px; }
 .field [aria-invalid=true],.multi-field [aria-invalid=true] { border-color: var(--accent); }
-.pkg,.plan { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 13px 15px; margin: 11px 0; }
+.pkg { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 13px 15px; margin: 11px 0; }
 .pkg ul { margin-block: 7px 0; padding-inline-start: 17px; }
 .package-card-head { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; }
 .package-card-head h2 { font-size: clamp(17px,2.2vw,20px); }
@@ -309,11 +306,6 @@ a { color: var(--accent); }
 .diagnosis-form,.diagnosis-result { max-width: 720px; }
 .result-count { font-size: 13px; }
 .offer { padding-bottom: 13px; border-bottom: 1px solid var(--line); }
-.plan-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,170px),1fr)); margin-top: 13px; }
-.plan { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; margin: 0; }
-.plan .primary,.plan .secondary { margin-top: auto; width: 100%; }
-.plan-price strong { display: block; color: var(--ink); font-size: 21px; letter-spacing: -.03em; }
-.plan-price span { font-size: 12px; }
 .notice,.ledger { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .notice { padding: 12px 15px; margin-bottom: 15px; border-radius: 16px; background: var(--notice); color: var(--notice-ink); }
 .notice p { color: inherit; }
@@ -373,7 +365,6 @@ dialog::backdrop { background: var(--scrim); }
 @media(max-width:1050px) { .grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:900px) {
   .top { grid-template-columns: auto minmax(0,1fr) auto; gap: 9px; }
-  .top-user-text { display: none; }
   .layout { grid-template-columns: 1fr; }
 }
 @media(max-width:720px) {
@@ -877,8 +868,6 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .audit-title { margin-block: 16px 8px; }
 .ledger>div { min-width: 0; }
 .panel .actions:not(:empty),.summary .actions:not(:empty) { margin-top: 12px; }
-.plan-grid>.plan { min-width: 0; }
-.plan .pill { align-self: flex-start; }
 @media (max-width: 1000px) {
  .compare-scroll { display: none; }
  .compare-cards { display: grid; gap: 10px; }
@@ -909,6 +898,37 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 @media (max-width: 480px) {
  .project-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
  .project-calendar .calendar-grid { gap: 2px; }
+}
+/* Pengaturan akun */
+.settings-layout { display: flex; align-items: flex-start; gap: clamp(16px,3vw,32px); max-width: 1050px; }
+.settings-menu { flex: 0 0 min(210px,32%); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px; border-radius: 17px; background: var(--layer); }
+.settings-link { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 11px; border-radius: 12px; text-align: left; }
+.settings-link .icon { width: 18px; height: 18px; }
+.settings-link .icon:last-child { display: none; }
+.settings-link span { min-width: 0; overflow-wrap: anywhere; }
+.settings-link[aria-current="page"] { background: var(--accent-box); color: var(--on-box); font-weight: 650; }
+@media (hover:hover) { .settings-link:not([aria-current]):hover { background: var(--layer-high); } }
+.settings-content { flex: 1 1 0; min-width: 0; padding: clamp(15px,2.5vw,25px); border: 1px solid var(--line); border-radius: 20px; }
+.settings-content>h2 { margin-bottom: 15px; }
+.settings-content p { overflow-wrap: anywhere; }
+.settings-content>.actions,.settings-content .info { margin-top: 12px; }
+.settings-back { display: none; }
+.settings-list { border-top: 1px solid var(--line); margin-top: 14px; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 17px; padding: 14px 0; }
+.settings-row+.settings-row { border-top: 1px solid var(--line); }
+.settings-row>div { min-width: 0; overflow-wrap: anywhere; }
+.settings-row>button { flex: none; max-width: 100%; }
+.settings-row p { margin-top: 4px; }
+.settings-payment { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.settings-access { align-items: flex-start; }
+@media (max-width: 720px) {
+ .settings-layout { display: block; }
+ .settings-menu { padding: 6px; }
+ .settings-link .icon:last-child { display: inline-block; margin-left: auto; }
+ .settings-layout[data-section="menu"] .settings-content,.settings-layout:not([data-section="menu"]) .settings-menu { display: none; }
+ .settings-content { padding: 0; border: 0; }
+ .settings-content>.settings-back { display: inline-flex; margin: 0 0 9px -7px; min-height: 44px; }
+ .settings-row { flex-wrap: wrap; }
 }
 </style>
 </head>
@@ -1094,6 +1114,10 @@ SOFTWARE.
  <path d="m6.34 17.66-1.41 1.41" />
  <path d="m19.07 4.93-1.41 1.41" />
 </symbol>
+<symbol id="lucide-user-round" viewBox="0 0 24 24">
+ <circle cx="12" cy="8" r="5" />
+ <path d="M20 21a8 8 0 0 0-16 0" />
+</symbol>
 <symbol id="lucide-wallet" viewBox="0 0 24 24">
  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
@@ -1110,7 +1134,7 @@ SOFTWARE.
 <div class="side-bottom">
  <button type="button" class="logout" data-do="logout" aria-label="Keluar dari akun"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-log-out"/></svg><span>Keluar</span></button>
 </div></aside>
-<div id="pane"><header class="top"><div class="top-left"><button type="button" class="circle-btn menu-btn" id="menuBtn" data-do="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-menu"/></svg></button><div class="top-brand" aria-hidden="true"><svg class="mark" viewBox="0 0 38 36"><path fill="#171061" d="M1 31V7l8-5 11 11-7 8-5-5v15z"/><path fill="#495dfe" d="m13 21 7-8L29 2l8 5v24h-8V16l-9 11z"/></svg><span>MarkMatch</span></div></div><div class="app-search" id="appSearch" role="search"><div class="search-bar"><button type="button" class="circle-btn search-back" data-do="closeSearchView" aria-label="Tutup pencarian"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-chevron-left"/></svg></button><div class="search-field"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg><input id="searchInput" type="search" placeholder="Cari di MarkMatch…" aria-label="Cari di MarkMatch" autocomplete="off" aria-controls="searchResults"><button type="button" class="input-action" data-clear-search aria-label="Hapus pencarian" aria-controls="searchInput" hidden><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div></div><div class="search-panel" id="searchResults" role="region" aria-label="Hasil pencarian" hidden></div></div><div class="top-right"><button type="button" class="circle-btn search-btn" id="searchToggle" data-do="openSearch" aria-label="Cari" aria-expanded="false" aria-controls="appSearch"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg></button><button type="button" class="top-user" data-do="nav:account" aria-label="Akun saya"><span class="avatar" id="topAvatar"></span><span class="top-user-text"><strong id="topName"></strong><small id="topRole"></small></span></button></div></header>
+<div id="pane"><header class="top"><div class="top-left"><button type="button" class="circle-btn menu-btn" id="menuBtn" data-do="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-menu"/></svg></button><div class="top-brand" aria-hidden="true"><svg class="mark" viewBox="0 0 38 36"><path fill="#171061" d="M1 31V7l8-5 11 11-7 8-5-5v15z"/><path fill="#495dfe" d="m13 21 7-8L29 2l8 5v24h-8V16l-9 11z"/></svg><span>MarkMatch</span></div></div><div class="app-search" id="appSearch" role="search"><div class="search-bar"><button type="button" class="circle-btn search-back" data-do="closeSearchView" aria-label="Tutup pencarian"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-chevron-left"/></svg></button><div class="search-field"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg><input id="searchInput" type="search" placeholder="Cari di MarkMatch…" aria-label="Cari di MarkMatch" autocomplete="off" aria-controls="searchResults"><button type="button" class="input-action" data-clear-search aria-label="Hapus pencarian" aria-controls="searchInput" hidden><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div></div><div class="search-panel" id="searchResults" role="region" aria-label="Hasil pencarian" hidden></div></div><div class="top-right"><button type="button" class="circle-btn search-btn" id="searchToggle" data-do="openSearch" aria-label="Cari" aria-expanded="false" aria-controls="appSearch"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg></button><button type="button" class="top-user" id="profileButton" data-do="profileSettings" aria-label="Pengaturan profil"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-user-round"/></svg></button></div></header>
 <main class="main" id="mainSurface"><div class="page-head" id="pageHead"><h1 id="title" tabindex="-1"></h1><div id="pageAction" class="head-action"></div></div><div id="view"></div></main><div id="fab" class="fab-slot"></div></div></div>
 <div class="scrim" id="scrim" data-do="closeMenu"></div>
 <dialog id="dialog" aria-labelledby="modalTitle"><div class="modal-body"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Tutup"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="modalContent"></div></div></dialog><dialog class="picker-dialog" id="pickerDialog" aria-labelledby="pickerTitle"><div class="modal-body"><div class="modal-head"><h2 id="pickerTitle" tabindex="-1"></h2><button type="button" class="close" id="pickerClose" aria-label="Tutup pilihan"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="pickerBody"></div></div></dialog><div id="appTooltip" class="app-tooltip" aria-hidden="true" hidden></div><div id="toast" class="toast" role="status" hidden></div>
@@ -1121,7 +1145,6 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 const icon = name => `<svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-${name}"/></svg>`;
 const money = n => 'Rp' + Number(n).toLocaleString('id-ID');
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const initials = name => String(name).trim().split(/\s+/).slice(0, 2).map((word,index)=>index===0?word.charAt(0).toUpperCase():word.charAt(0).toLowerCase()).join('');
 const serviceNames={'SEO & website':'Optimasi pencarian dan situs web','Influencer marketing':'Pemasaran melalui kreator','Email & WhatsApp':'Email dan WhatsApp','Branding & desain':'Branding dan desain'};
 const serviceLabel=service=>serviceNames[service]||service;
 const portfolioLine=value=>value===value.toUpperCase()?value.charAt(0)+value.slice(1).toLowerCase():value;
@@ -1258,7 +1281,7 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function seedDB(){
  const day=dayAt(0),until=addMonths(day,1);
  const exampleVerification={status:'approved',audit:[{status:'approved',actor:'Tim operasional contoh',at:new Date().toISOString(),reason:'Akun ilustrasi untuk prototipe.'}]};
- const fresh={offset:0,contacts:[],tickets:[],reminders:[],accounts:[
+ const fresh={offset:0,contacts:[],reminders:[],accounts:[
   {id:'u1',type:'umkm',name:'Kopi Dinda',owner:'Dinda Prameswari',email:'dinda@example.test',demo:true,verification:structuredClone(exampleVerification),history:[],rights:[],brief:null,saved:[]},
   {id:'a1',type:'agency',name:'NexaSocial Agency',owner:'Raka Mahendra',email:'nexa@example.test',demo:true,verification:structuredClone(exampleVerification),history:[{id:'demo-monthly',planId:'monthly',amount:800000,date:day,method:paymentMethods[0],status:'paid',start:day,until}],access:{id:'demo-monthly',planId:'monthly',start:day,until},profile:nexaProfile()},
   {id:'ops1',type:'ops',name:'Petugas demo',demo:true}
@@ -1381,15 +1404,13 @@ const pages={
  packages:['Penawaran layanan','grid-2x2'],
  leads:['Peluang UMKM','sparkles'],
  partnerships:['Kerja sama','briefcase-business'],
- verification:['Verifikasi akun','badge-check'],
- account:['Akun dan akses','wallet'],
- support:['Bantuan','inbox'],
+ settings:['Pengaturan','user-round'],
  operations:['Pemeriksaan akun','badge-check']
 };
 const navByRole={
- umkm:['explore','diagnosis','matches','saved','compare','partnerships','verification','account','support'],
- agency:['studio','packages','leads','partnerships','verification','account','support'],
- ops:['operations','support']
+ umkm:['explore','diagnosis','matches','saved','compare','partnerships'],
+ agency:['studio','packages','leads','partnerships'],
+ ops:['operations']
 };
 
 // ---------- Komponen kecil ----------
@@ -1441,9 +1462,10 @@ function normalizeWhatsApp(value){
 }
 function contactFields(o){return input('Email kontak (opsional)','email',o.email,'email','maxlength="120"')+input('WhatsApp (opsional, awali kode negara)','wa',o.wa,'tel','data-whatsapp autocomplete="tel" placeholder="+62 812 3456 7890"')}
 function form(id,fields,submit,cancel){return `<form id="${id}" novalidate><div class="formgrid">${fields}</div><div class="form-actions">${cancel?btn('Batal',cancel):''}<button class="primary" type="submit">${esc(submit)}</button></div></form>`}
-function go(next,restoreY=0){
+function go(next,restoreY=0,section){
+ next=resolveSettingsPage(next,section);
  const allowed=navByRole[role]||[];
- if(!allowed.includes(next)&&!(role==='umkm'&&next==='result'))return;
+ if(!allowed.includes(next)&&!(role&&next==='settings')&&!(role==='umkm'&&next==='result'))return;
  const motion=motionForPage(page,next);
  recordPage(next);
  closeMenu(false);closeSearch(true);if($('dialog').open)$('dialog').close();
@@ -1454,7 +1476,7 @@ function go(next,restoreY=0){
   playMotion($('pageHead'),motion.name,motion.direction);
   playMotion($('view'),motion.name,motion.direction);
   staggerIn($('view').querySelector('.grid,.stack'));
-  ($('exploreTitle')||$('title')).focus({preventScroll:true});
+  ((next==='settings'&&settingsSection!=='menu'&&$('settings-title'))||$('exploreTitle')||$('title')).focus({preventScroll:true});
  });
 }
 function modal(title,content){
@@ -1758,7 +1780,7 @@ async function showContact(target,id){
   }
   modal('Kontak '+person.name,`<p>${esc(matchReason(a,b))}</p>${links.length?facts(contactRows,'copyable')+`<div class="contact-links">${links.join('')}</div>`:'<p class="info">Email dan WhatsApp belum ditambahkan.</p>'}
    <p class="info">Konfirmasi kerja sama dan pantau progres lewat ruang kerja. Pembayaran jasa dilakukan langsung antara UMKM dan agensi.</p>
-   <div class="actions">${partnershipAction(id)}${btn('Bantuan kontak','help:contact')}</div>`);
+   <div class="actions">${partnershipAction(id)}</div>`);
  });
 }
 
@@ -2044,22 +2066,22 @@ function reminder(){
  const a=me();
  if(!a?.access||daysLeft(a)>7)return '';
  const d=daysLeft(a),label=accessName(a);
- return `<aside class="notice"><div><strong>${d>0?label+' berakhir pada '+showDate(plusDay(a.access.until,-1)):label+' telah berakhir'}</strong><p>${d>0?'Perpanjangan dimulai setelah periode aktif berakhir.':'Perpanjang akses saat dibutuhkan.'}</p></div>${page==='account'?renewalAction(a):btn('Lihat akun','account')}</aside>`;
+ return `<aside class="notice"><div><strong>${d>0?label+' berakhir pada '+showDate(plusDay(a.access.until,-1)):label+' telah berakhir'}</strong><p>${d>0?'Perpanjangan dimulai setelah periode aktif berakhir.':'Perpanjang akses saat dibutuhkan.'}</p></div>${page==='settings'&&settingsSection==='plans'?renewalAction(a):btn('Lihat paket','account')}</aside>`;
 }
-function planCard(plan){
+function planRow(plan){
  const a=me();
  const next=nextClientStep(a);
  const label=plan.type==='agency'?(active(a)?'Perpanjang langganan':'Pilih langganan'):
   active(a)&&a.access.planId===plan.id?'Perpanjang '+plan.label:'Pilih '+plan.label.toLowerCase();
  const action=plan.id==='single'&&(active(a)||unusedMatch(a))?btn(next.label,next.page):
   btn(verified(a)||plan.type==='agency'?label:'Verifikasi akun',verified(a)||plan.type==='agency'?'checkout:'+plan.id:'verification','primary');
- return `<article class="plan"><h3>${plan.label}</h3><p class="plan-price"><strong>${money(plan.price)}</strong><span>${plan.id==='single'?'Untuk satu agensi':plan.type==='agency'?'Per bulan':'Per periode'}</span></p><p>${plan.description}</p>${action}</article>`;
+ return `<div class="settings-row"><div><h3>${plan.label}</h3><p>${plan.description}</p><p><strong>${money(plan.price)}</strong>${plan.type==='agency'?' per bulan':''}</p></div>${action}</div>`;
 }
 function matchChanged(){modal('Kecocokan perlu diperiksa',empty('Pilihan agensi berubah','Lihat hasil yang tersedia dengan paket dan diagnosis saat ini.',btn('Lihat hasil terbaru','matches','primary')))}
 function checkPurchase(a,plan){
  if(!plan)throw Error('Produk akses ini belum tersedia.');
  if(a.type==='agency'){
-  if(['suspended','rejected'].includes(verificationOf(a).status))throw Error('Langganan belum dapat diproses. Hubungi bantuan.');
+  if(['suspended','rejected'].includes(verificationOf(a).status))throw Error('Langganan belum dapat diproses karena status verifikasi akun.');
  }else{
   if(!verified(a))throw Error('Verifikasi akun terlebih dahulu.');
   if(plan.id==='single'&&(active(a)||unusedMatch(a)))throw Error('Gunakan akses yang masih tersedia sebelum membeli paket sekali bayar lagi.');
@@ -2094,7 +2116,7 @@ function showInvoice(id){
   'Konfirmasi berhasil','Pembayaran gagal','Kedaluwarsa','Batalkan pembayaran'
  ],'Konfirmasi berhasil',true),'Terapkan hasil simulasi','close'):
   status==='paid'?(row.agencyId?btn('Buka kontak agensi','contactAgency:'+row.agencyId,'primary'):a.type==='umkm'?btn(next.label,next.page,'primary'):btn('Kembali ke akun','account')):
-  btn('Coba lagi atau ubah metode','checkout:'+row.planId,'primary')+btn('Bantuan pembayaran','help:payment');
+  btn('Coba lagi atau ubah metode','checkout:'+row.planId,'primary');
  const pending=status==='pending'?'<p class="info">Paket baru aktif setelah pembayaran dikonfirmasi. Kamu bisa menutup panel dan membukanya lagi dari riwayat pembayaran.</p>':'';
  modal('Tagihan '+plan.label.toLowerCase(),`<p class="form-note">Pembayaran simulasi</p>`+facts([
   ['Status',paymentStatuses[status]],['Total',money(row.amount)],['Metode',row.method],['Tanggal',showDate(row.date)],
@@ -2141,24 +2163,85 @@ function resolveInvoice(a,val){
  const after=()=>go(landing);
  return {msg:'Pembayaran simulasi berhasil.',after};
 }
-function account(){
- const a=me(),agency=a.type==='agency',name=accessName(a);
- const status=active(a)?`${name} ${agency?'bulan ini':planById(a.access.planId).label} aktif sampai ${showDate(plusDay(a.access.until,-1))}.`:
-  unusedMatch(a)?'Paket sekali bayar siap digunakan untuk satu agensi.':a.access?`${name} berakhir pada ${showDate(plusDay(a.access.until,-1))}.`:agency?'Pilih langganan bulanan untuk mulai.':'Aktifkan paket sebelum mengisi diagnosis untuk mencari agensi.';
- const offer=agency&&['rejected','suspended'].includes(verificationOf(a).status)?'':`<section class="panel"><h2>${agency?'Langganan':'Paket MarkMatch'}</h2><div class="plan-grid">${plansFor(a.type).map(p=>planCard(p)).join('')}</div></section>`;
- const openContacts=a.type==='umkm'?db.contacts.filter(c=>c.clientId===a.id):[];
- const seen=new Map(openContacts.map(c=>[c.agencyId,c]));
- const savedContacts=a.type==='umkm'?[...new Map([...a.rights.filter(c=>c.agencyId).map(c=>[c.agencyId,c]),...seen]).values()]:[];
- const contacts=agency?'':`<section class="panel"><h2>Kontak agensi</h2>${savedContacts.length?savedContacts.map(c=>{
+const settingsItems={
+ profile:{label:'Profil',icon:'user-round',view:profileSettings},
+ verification:{label:'Verifikasi akun',icon:'badge-check',view:verificationPage},
+ plans:{label:'Paket dan akses',icon:'wallet',view:planSettings},
+ billing:{label:'Riwayat pembayaran',icon:'inbox',view:billingSettings},
+ contacts:{label:'Kontak agensi',icon:'briefcase-business',view:contactSettings},
+ reminders:{label:'Pengingat',icon:'calendar-days',view:renewalSettings},
+ demo:{label:'Alat demo',icon:'sparkles',view:demoSettings}
+};
+let settingsSection='profile';
+
+function settingsFor(a){
+ if(!a)return [];
+ if(a.type==='ops')return ['profile'];
+ return ['profile','verification','plans','billing',...(a.type==='umkm'?['contacts']:[]),'reminders',...(demoMode?['demo']:[])];
+}
+function resolveSettingsPage(requested,section){
+ if(!['account','verification','settings'].includes(requested))return requested;
+ const selected=requested==='account'?'plans':requested==='verification'?'verification':section;
+ settingsSection=selected==='menu'||settingsFor(me()).includes(selected)?selected:'profile';
+ return 'settings';
+}
+function settingsPage(){
+ const a=me(),keys=settingsFor(a),selected=settingsSection==='menu'?'profile':settingsSection;
+ const item=settingsItems[selected];
+ const submenu=keys.map(key=>{
+  const {label,icon:iconName}=settingsItems[key];
+  return `<button type="button" class="settings-link" data-do="settingsSection:${key}"${selected===key?' aria-current="page"':''}>${icon(iconName)}<span>${label}</span>${icon('chevron-right')}</button>`;
+ }).join('');
+ return `<div class="settings-layout" data-section="${settingsSection}">
+  <nav class="settings-menu" aria-label="Menu pengaturan">${submenu}</nav>
+  <section class="settings-content" aria-labelledby="settings-title">
+   <button type="button" class="detail settings-back" data-do="settingsSection:menu">${icon('chevron-left')} Pengaturan</button>
+   <h2 id="settings-title" tabindex="-1">${item.label}</h2>
+   ${item.view(a)}
+  </section>
+ </div>`;
+}
+function profileSettings(a){
+ const fields=[['Nama akun',displayName(a)]];
+ if(a.owner)fields.push(['Penanggung jawab',a.owner]);
+ if(a.email)fields.push(['Email',a.email]);
+ return facts(fields)+`<div class="actions">${btn('Keluar dari akun','logout')}</div>`;
+}
+function planSettings(a){
+ const agency=a.type==='agency',name=accessName(a);
+ const description=active(a)?`${name} ${agency?'bulanan':planById(a.access.planId).label} aktif sampai ${showDate(plusDay(a.access.until,-1))}.`:
+  unusedMatch(a)?'Paket sekali bayar siap digunakan untuk satu agensi.':
+  a.access?`${name} berakhir pada ${showDate(plusDay(a.access.until,-1))}.`:
+  agency?'Pilih langganan bulanan untuk mulai.':'Aktifkan paket sebelum mengisi diagnosis untuk mencari agensi.';
+ const unavailable=agency&&['rejected','suspended'].includes(verificationOf(a).status);
+ return `<div class="row settings-access"><p>${description}</p><span class="pill">${accountStatus(a)}</span></div>
+  ${unavailable?'<p class="info">Langganan tidak tersedia untuk status verifikasi akunmu saat ini.</p>':`<div class="settings-list">${plansFor(a.type).map(planRow).join('')}</div>`}`;
+}
+function billingSettings(a){
+ return a.history.length?`<div class="settings-list">${a.history.slice().reverse().map(h=>`<div class="settings-row">
+  <div><strong>${esc(planById(h.planId)?.label||'Paket')}${h.agencyName?', '+esc(h.agencyName):''}</strong><p>${showDate(h.date)}, ${esc(paymentStatuses[invoiceStatus(h)])}</p></div>
+  <div class="settings-payment"><strong>${money(h.amount)}</strong>${btn('Lihat tagihan','invoice:'+h.id,'detail')}</div>
+ </div>`).join('')}</div>`:'<p>Belum ada tagihan.</p>';
+}
+function contactSettings(a){
+ const seen=db.contacts.filter(c=>c.clientId===a.id).map(c=>[c.agencyId,c]);
+ const saved=[...new Map([...a.rights.filter(c=>c.agencyId).map(c=>[c.agencyId,c]),...seen]).values()];
+ return saved.length?`<div class="settings-list">${saved.map(c=>{
   const partner=agencyById(c.agencyId),ready=partner&&contactRight(a,c.agencyId)&&(agencyPass(a,c.agencyId)||matchedPackages(partner,myClient()).length);
   const label=partner?.name||c.agencyName||a.history.find(r=>r.id===c.id)?.agencyName||'Agensi pilihan';
-  return `<div class="ledger"><strong>${esc(label)}</strong>${ready?btn('Buka kontak','contactAgency:'+c.agencyId):'<span class="hint">Akses saat ini tidak tersedia</span>'}</div>`;
- }).join(''):'<p>Belum ada kontak yang dibuka.</p>'}</section>`;
- const history=`<section class="panel"><h2>Riwayat pembayaran</h2>${a.history.length?a.history.slice().reverse().map(h=>`<div class="ledger"><div><strong>${esc(planById(h.planId)?.label||'Paket')}${h.agencyName?', '+esc(h.agencyName):''}</strong><p>${showDate(h.date)}, ${esc(paymentStatuses[invoiceStatus(h)])}</p></div><div><strong>${money(h.amount)}</strong>${btn('Lihat tagihan','invoice:'+h.id,'detail')}</div></div>`).join(''):'<p>Belum ada tagihan.</p>'}</section>`;
- const planned=(db.reminders||[]).find(r=>r.accountId===a.id&&r.accessId===a.access?.id&&a.reminder?.allowed);
- const preferences=`<section class="panel"><h2>Pengingat perpanjangan</h2><p>Pengingat muncul di website menjelang akhir periode. Atur preferensi WhatsApp untuk simulasi.</p>${planned?`<p class="info">Pengingat WhatsApp disimulasikan pada ${showDate(planned.date)}.</p>`:''}<div class="actions">${btn(a.reminder?.allowed?'Ubah preferensi WhatsApp':'Atur WhatsApp','reminderSettings')}</div></section>`;
- return `<div class="layout"><div class="stack"><section class="panel result"><div class="row"><h2>${esc(displayName(a))}</h2><span class="pill">${accountStatus(a)}</span></div><p>${status}</p></section>${offer}${contacts}${history}</div><aside class="stack"><section class="summary"><h2>Detail akun</h2>${facts([['Jenis akun',roleLabel[a.type]],['Penanggung jawab',a.owner],['Email',a.email],['Verifikasi',verificationStatuses[verificationOf(a).status]]])}<div class="actions">${btn('Lihat verifikasi','verification')}${btn('Bantuan','support')}${btn('Keluar','logout')}</div></section>${preferences}${demoMode?`<section class="summary"><h2>Alat demo</h2><p>Tanggal simulasi ${showDate(today())}</p><div class="actions">${btn('Majukan tanggal','clock')}${btn('Atur ulang data','resetDemo')}</div></section>`:''}</aside></div>`;
+  return `<div class="settings-row"><strong>${esc(label)}</strong>${ready?btn('Buka kontak','contactAgency:'+c.agencyId):'<span class="hint">Akses saat ini tidak tersedia</span>'}</div>`;
+ }).join('')}</div>`:'<p>Belum ada kontak yang dibuka.</p>';
 }
+function renewalSettings(a){
+ const reminder=(db.reminders||[]).find(r=>r.accountId===a.id&&r.accessId===a.access?.id&&a.reminder?.allowed);
+ return `<p>Pengingat muncul menjelang akhir periode. Preferensi WhatsApp bisa dicoba dalam simulasi.</p>
+  ${reminder?`<p class="info">Pengingat WhatsApp disimulasikan pada ${showDate(reminder.date)}.</p>`:''}
+  <div class="actions">${btn(a.reminder?.allowed?'Ubah preferensi WhatsApp':'Atur WhatsApp','reminderSettings')}</div>`;
+}
+function demoSettings(){
+ return `<p>Tanggal simulasi ${showDate(today())}</p><div class="actions">${btn('Majukan tanggal','clock')}${btn('Atur ulang data','resetDemo')}</div>`;
+}
+
 function reminderSettings(){
  const a=me(),pref=a.reminder;
  modal('Pengingat WhatsApp',`<p class="form-note">Preferensi disimpan dalam prototipe. Gunakan nomor contoh. Tidak ada pesan yang dikirim.</p>`+form('reminderForm',
@@ -2166,8 +2249,8 @@ function reminderSettings(){
   '<div class="wide"><label class="choice"><input type="checkbox" name="consent"'+(pref?.allowed?' checked':'')+'><span>Izinkan pengingat perpanjangan lewat WhatsApp</span></label></div>','Simpan preferensi','close'));
 }
 
-function verificationPage(){
- const a=me(),v=verificationOf(a),agency=a.type==='agency';
+function verificationPage(a){
+ const v=verificationOf(a),agency=a.type==='agency';
  const latest=[...v.audit].reverse().find(entry=>entry.reason);
  const formReady=['unsubmitted','revise'].includes(v.status)&&(!agency||active(a));
  const next=nextClientStep(a);
@@ -2181,10 +2264,12 @@ function verificationPage(){
   pending:'Tim operasional akan meninjau bukti yang dikirim.',
   revise:'Lengkapi data berdasarkan catatan pemeriksaan, lalu kirim kembali.',
   approved:agency?'Profil dan penawaran dapat dicocokkan selama langganan aktif.':canSeeMatches(a)?'Akses diagnosis dan pencocokan tersedia sesuai paketmu.':'Pilih paket sebelum mengisi diagnosis.',
-  rejected:'Akun belum dapat mengikuti pencocokan. Lihat alasan pemeriksaan atau hubungi bantuan.',
-  suspended:'Akses pencocokan sedang ditangguhkan. Hubungi bantuan untuk meninjau status.'
+  rejected:'Akun belum dapat mengikuti pencocokan. Alasan pemeriksaan tersedia di bawah jika dicatat.',
+  suspended:'Akses pencocokan akun ini sedang ditangguhkan.'
  }[v.status];
- return `<div class="stack"><section class="panel"><div class="row"><h2>${esc(displayName(a))}</h2><span class="pill">${verificationStatuses[v.status]}</span></div><p id="verificationStatus">${detail}</p>${latest?`<p class="info">${esc(latest.reason)}</p>`:''}${action?`<div class="actions">${action}</div>`:''}${fields}</section>${v.status==='pending'?`<section class="panel"><h2>Uji pemeriksaan akun</h2><p>Untuk meninjau pengajuan di prototipe, masuk sebagai petugas demo di browser yang sama.</p>${demoMode?btn('Masuk sebagai petugas demo','quick:ops1'):'<a class="secondary" href="?demo">Buka mode demo</a>'}</section>`:''}<div class="actions">${btn('Bantuan verifikasi','help:verification')}</div></div>`;
+ return `<div class="stack"><div class="row"><p id="verificationStatus">${detail}</p><span class="pill">${verificationStatuses[v.status]}</span></div>
+  ${latest?`<p class="info">${esc(latest.reason)}</p>`:''}${action?`<div class="actions">${action}</div>`:''}${fields}
+  ${v.status==='pending'?`<div class="settings-list"><div class="settings-row"><p>Tinjau pengajuan sebagai petugas demo di browser yang sama.</p>${demoMode?btn('Masuk sebagai petugas demo','quick:ops1'):'<a class="secondary" href="?demo">Buka mode demo</a>'}</div></div>`:''}</div>`;
 }
 function updateVerification(a,data,status,actor,reason='',note=''){
  a.verification={...verificationOf(a),...data,status,audit:[...verificationOf(a).audit,{status,actor,reason,note,at:new Date().toISOString()}]};
@@ -2228,24 +2313,6 @@ function decideVerification(operator,val){
  return {msg:'Keputusan verifikasi disimpan.',after:()=>go('operations')};
 }
 
-const supportTopics={account:'Pendaftaran atau akun',verification:'Verifikasi akun',payment:'Pembayaran atau akses',matching:'Diagnosis atau pencocokan',profile:'Profil dan portofolio',contact:'Kontak atau keluhan'};
-function support(){
- const a=me(),ops=a.type==='ops';
- const rows=db.tickets.filter(ticket=>ops||ticket.ownerId===a.id).slice().reverse();
- const list=rows.map(t=>`<article class="panel"><div class="row"><h2>${esc(t.subject)}</h2><span class="pill">${t.reply?'Sudah ditanggapi':'Menunggu tanggapan'}</span></div><p>${esc(supportTopics[t.topic])}, ${showDate(t.date)}</p><p class="wrap">${esc(t.message)}</p>${t.reply?`<p class="info">${esc(t.reply)}</p>`:ops?btn('Tanggapi permintaan','supportReply:'+t.id):''}</article>`).join('');
- return `<div class="stack"><section class="panel"><h2>${ops?'Permintaan bantuan':'Bantuan MarkMatch'}</h2><p>${ops?'Tanggapi permintaan bantuan contoh.':'Kirim permintaan bantuan untuk verifikasi, pembayaran, pencocokan, atau profil. Permintaan ini disimpan sebagai simulasi.'}</p>${ops?'':`<div class="actions">${btn('Buat permintaan bantuan','help:account','primary')}</div>`}</section>${list}</div>`;
-}
-function help(topic){
- if(!me()||role==='ops')return;
- const fields=pickField('Topik','topic',Object.entries(supportTopics).map(([value,label])=>({value,label})),topic,true)+
-  input('Judul permintaan','subject','','text','required maxlength="100"',true)+area('Ceritakan kendalanya','message','');
- modal('Permintaan bantuan',`<p class="form-note">Gunakan data contoh. Hindari memasukkan kata sandi atau informasi pembayaran.</p>`+form('supportForm',fields,'Simpan permintaan','close'));
-}
-function supportReply(id){
- if(role!=='ops'||!demoMode)return;
- const ticket=db.tickets.find(t=>t.id===id&&!t.reply);
- if(ticket)modal('Tanggapi permintaan',`<p class="form-note">${esc(ticket.message)}</p>`+form('supportReplyForm',hiddenField('ticketId',id)+area('Tanggapan untuk pengguna','reply',''),'Simpan tanggapan','close'));
-}
 function agencyGate(){
  const a=me();
  if(!active(a))return empty('Aktifkan langganan agensi','Langganan bulanan diperlukan untuk mengelola profil dan melihat peluang.',btn('Lihat langganan','account','primary'));
@@ -2254,7 +2321,7 @@ function agencyGate(){
 function clientGate(a){
  if(!verified(a))return empty('Verifikasi akun UMKM','Kirim bukti usaha untuk melanjutkan ke pemilihan paket.',btn('Buka verifikasi','verification','primary'));
  const used=page==='diagnosis'&&canSeeMatches(a);
- return empty(used?'Paket diperlukan untuk diagnosis baru':'Aktifkan paket terlebih dahulu',used?'Kontak yang sudah dibuka bisa dilihat kembali di Akun dan akses.':'Setelah pembayaran terkonfirmasi, kamu bisa mengisi diagnosis dan melihat agensi yang cocok.',btn('Pilih paket','account','primary'));
+ return empty(used?'Paket diperlukan untuk diagnosis baru':'Aktifkan paket terlebih dahulu',used?'Kontak yang sudah dibuka bisa dilihat di Pengaturan, bagian Kontak agensi.':'Setelah pembayaran terkonfirmasi, kamu bisa mengisi diagnosis dan melihat agensi yang cocok.',btn('Pilih paket','account','primary'));
 }
 
 function clockForm(){modal('Majukan tanggal',form('clockForm',input('Jumlah hari','days',24,'number','required min="1" max="365" step="1"',true),'Majukan tanggal','close'))}
@@ -2318,7 +2385,7 @@ function initialPage(acct){
 }
 function enter(acct,landing=initialPage(acct)){
  sessionId=acct.id;writeSession(acct.id);role=acct.type;workspaceId=null;
- page=landing;category='Semua';authTab='login';
+ page=resolveSettingsPage(landing);category='Semua';authTab='login';
  closeMenu(false);render();window.scrollTo(0,0);writeHistory({page},false);
  playMotion($('mainSurface'),'page');
  staggerIn($('view').querySelector('.grid,.stack'));
@@ -2444,7 +2511,7 @@ function renderNav(names){
  const nav=$('nav'),items=names.join();
  if(nav.dataset.items!==items){
   nav.dataset.items=items;
-  nav.innerHTML=names.map(n=>`${n==='verification'?'<div class="nav-divider" aria-hidden="true"></div>':''}<button class="nav" data-do="nav:${n}" aria-label="${pages[n][0]}">${icon(pages[n][1])}<span>${pages[n][0]}</span></button>`).join('');
+  nav.innerHTML=names.map(n=>`<button class="nav" data-do="nav:${n}" aria-label="${pages[n][0]}">${icon(pages[n][1])}<span>${pages[n][0]}</span></button>`).join('');
  }
  markNav(page);
  nav.querySelectorAll('.nav').forEach(button=>{
@@ -2471,16 +2538,12 @@ function render(){
  updateRail();
  if($('auth').firstChild)$('auth').innerHTML='';
  const names=navByRole[role];
- if(!(role==='umkm'&&page==='result')&&!names.includes(page))page=initialPage(user);
+ if(page!=='settings'&&!(role==='umkm'&&page==='result')&&!names.includes(page))page=resolveSettingsPage(initialPage(user));
  $('pageHead').hidden=page==='explore';
  renderNav(names);
- const name=displayName(user),roleName=roleLabel[role];
  $('title').textContent=pages[page][0];
- $('topName').textContent=name;$('topRole').textContent=roleName;
- $('topAvatar').textContent=initials(name);
- const profileButton=$('topAvatar').closest('button');
- profileButton.dataset.do=role==='ops'?'nav:operations':'nav:account';
- profileButton.setAttribute('aria-label',role==='ops'?'Pemeriksaan akun':'Akun saya');
+ if(page==='settings')$('profileButton').setAttribute('aria-current','page');
+ else $('profileButton').removeAttribute('aria-current');
  const open=canEditAgency(user);
  const action=!open?null:page==='studio'?['Edit profil','editProfile','pencil']:page==='packages'?['Tambah penawaran','editPack:-1','plus']:null;
  $('pageAction').innerHTML=action?btn(action[0],action[1],'primary'):'';
@@ -2488,7 +2551,7 @@ function render(){
  // Tombol hanya dibuat ulang saat aksinya berganti, jadi animasinya tidak berulang di setiap render
  if(fab.dataset.action!==fabKey){fab.dataset.action=fabKey;fab.innerHTML=action?`<button type="button" class="fab" data-do="${esc(action[1])}">${icon(action[2])}<span>${esc(action[0])}</span></button>`:''}
  document.body.classList.toggle('has-fab',!!action);
- const views={diagnosis,result,studio,packages,leads,account,verification:verificationPage,support,operations,partnerships:partnershipPage,compare:comparison};
+ const views={diagnosis,result,studio,packages,leads,settings:settingsPage,operations,partnerships:partnershipPage,compare:comparison};
  const agencyLocked=role==='agency'&&['studio','packages','leads'].includes(page)&&!open;
  const clientLocked=role==='umkm'&&(page==='diagnosis'?!canDiagnose(user):['result','matches'].includes(page)&&!canSeeMatches(user));
  $('view').innerHTML=reminder()+(agencyLocked?agencyGate():clientLocked?clientGate(user):views[page]?views[page]():catalog());
@@ -2509,8 +2572,8 @@ function pilotAction(name,arg){
  else if(name==='workspaceList')showWorkspace(null);
  else if(name==='workspaceItem')workspaceItemForm(arg);
  else if(['workspaceTab','workspaceMonth','workspaceDay','workspaceClearDay'].includes(name))changeWorkspaceView(name,arg);
- else if(name==='help')help(arg);
- else if(name==='supportReply')supportReply(arg);
+ else if(name==='profileSettings')go('settings',0,phoneQuery.matches?'menu':'profile');
+ else if(name==='settingsSection')go('settings',0,arg);
  else if(name==='reminderSettings'&&me()&&me().type!=='ops')reminderSettings();
  else if(name==='clock'&&demoMode&&me())clockForm();
  else if(name==='resetDemo'&&demoMode)resetModal();
@@ -2530,7 +2593,7 @@ function handleAction(action){
  if(pilotAction(name,arg))return true;
  if(name==='nav'&&arg==='partnerships')return showWorkspace(null);
  if(name==='nav')return go(arg==='diagnosis'&&myClient()&&(active(me())||!unusedMatch(me()))?'result':arg);
- if(Object.hasOwn(pages,name))return go(name);
+ if(Object.hasOwn(pages,name)||name==='account'||name==='verification')return go(name);
  switch(name){
  case 'filter':{
   if(role!=='umkm'||arg===category)break;
@@ -2656,7 +2719,7 @@ document.addEventListener('change',e=>{
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
 
-const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','supportForm','supportReplyForm','diagnosisForm','profileForm','packageForm','projectInviteForm','projectDecisionForm','workspaceItemForm'];
+const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','reminderForm','diagnosisForm','profileForm','packageForm','projectInviteForm','projectDecisionForm','workspaceItemForm'];
 function withDB(callback){
  const run=()=>{db=loadDB();return callback()};
  return navigator.locks?navigator.locks.request(dbKey,run):Promise.resolve().then(run);
@@ -2682,18 +2745,6 @@ function updatePilotForm(el,fd){
   case 'reviewForm':return decideVerification(a,val);
   case 'invoiceForm':return createInvoice(a,val);
   case 'invoiceDecision':return resolveInvoice(a,val);
-  case 'supportForm':{
-   if(a.type==='ops'||!Object.hasOwn(supportTopics,val('topic'))||!val('subject')||!val('message'))throw Error('Lengkapi permintaan bantuan.');
-   db.tickets.push({id:uid(),ownerId:a.id,topic:val('topic'),subject:val('subject'),message:val('message'),date:today()});
-   return {msg:'Permintaan bantuan simulasi tersimpan.',after:()=>go('support')};
-  }
-  case 'supportReplyForm':{
-   if(a.type!=='ops'||!demoMode)throw Error('Tanggapan hanya tersedia untuk petugas demo.');
-   const t=db.tickets.find(t=>t.id===val('ticketId')&&!t.reply);
-   if(!t||!val('reply'))throw Error('Periksa kembali permintaan bantuan.');
-   t.reply=val('reply');
-   return {msg:'Tanggapan tersimpan.',after:()=>go('support')};
-  }
   case 'reminderForm':{
    if(a.type==='ops')throw Error('Preferensi hanya tersedia untuk UMKM dan agensi.');
    const allowed=fd.has('consent'),wa=normalizeWhatsApp(val('wa'));
@@ -2872,10 +2923,7 @@ const searchKeywords={
  matches:'rekomendasi pencocokan',
  saved:'bookmark favorit',
  compare:'harga selisih perbandingan',
- verification:'bukti pemeriksaan persetujuan identitas',
- support:'bantuan customer service keluhan pembayaran',
  operations:'verifikasi bukti pemeriksaan',
- account:'bayar pembayaran harga langganan profil',
  studio:'profil portofolio kapasitas',
  packages:'layanan jasa harga penawaran',
  leads:'prospek klien calon umkm',
@@ -3295,7 +3343,7 @@ function writeHistory(state,push){
   if(history.state?.page&&!history.state.layer)history.replaceState({...history.state,y:scrollY},'');
   historyIndex++;
  }
- history[push?'pushState':'replaceState']({...state,workspace:state.page==='partnerships'?workspaceId:null,s:sessionId,i:historyIndex},'');
+ history[push?'pushState':'replaceState']({...state,workspace:state.page==='partnerships'?workspaceId:null,settings:state.page==='settings'?settingsSection:null,s:sessionId,i:historyIndex},'');
 }
 function topLayer(){
  const open=name=>document.body.classList.contains(name);
@@ -3308,12 +3356,17 @@ function recordPage(next){
  const state=history.state;
  // Pindah halaman dari dialog atau menu mengganti entri lapisan itu
  if(state?.layer)writeHistory({page:next},false);
- else if(state?.page!==next||state?.s!==sessionId||(next==='partnerships'&&state?.workspace!==workspaceId))writeHistory({page:next},true);
+ else if(!sameView(state,next))writeHistory({page:next},true);
+}
+function sameView(state,next){
+ return state?.s===sessionId&&state.page===next&&
+  (next!=='partnerships'||state.workspace===workspaceId)&&
+  (next!=='settings'||state.settings===settingsSection);
 }
 // Menyamakan riwayat dengan layar bila lapisan dibuka atau ditutup bersamaan
 function syncHistory(){
  if(!me())return;
- const state=history.state||{},layer=topLayer(),same=state.s===sessionId&&state.page===page&&(page!=='partnerships'||state.workspace===workspaceId);
+ const state=history.state||{},layer=topLayer(),same=sameView(state,page);
  if(same&&(state.layer||null)===layer)return;
  writeHistory(layer?{page,layer}:{page},!(same&&state.layer));
 }
@@ -3327,14 +3380,17 @@ window.addEventListener('popstate',e=>{
   else if($('dialog').open)$('dialog').close();
   else if(document.body.classList.contains('menu-open'))closeMenu();
   else if(document.body.classList.contains('search-open'))closeSearch(true);
-  else if(me()&&state.s===sessionId&&state.page&&(state.page!==page||(page==='partnerships'&&state.workspace!==workspaceId))){
+  else if(me()&&state.s===sessionId&&state.page&&!sameView(state,page)){
    if(state.page==='partnerships')setWorkspace(state.workspace);
-   go(state.page,state.y||0);
+   go(state.page,state.y||0,state.settings);
   }
   else if(back)history.back(); // entri ini tidak mengubah layar, lewati
  }finally{fromHistory=false}
 });
-if(me())page=initialPage(me());
+if(me()){
+ const state=history.state;
+ page=state?.s===sessionId&&state.page==='settings'?resolveSettingsPage('settings',state.settings):resolveSettingsPage(initialPage(me()));
+}
 render();
 if(me())writeHistory({page},false);
 </script></body></html>
