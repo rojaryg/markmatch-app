@@ -1822,15 +1822,6 @@ sampleAgencies.forEach(a=>{
  a.works=sampleWorks[a.id]||[];
  ensureOfferIds(a.packages);
 });
-const sampleClients = [
- {id:'tanah',name:'Tanah Cerita',sector:'Kerajinan',goal:goals[1],obstacle:'Foto dan video produk terbatas',channel:'Marketplace',budget:2800000,email:'',wa:''},
- {id:'kebun',name:'Kebun Aroma',sector:'Kecantikan',goal:goals[1],obstacle:'Sulit ditemukan di Google',channel:'Instagram',budget:4000000,email:'',wa:''},
- {id:'kain',name:'Kain Nusa',sector:'Fashion',goal:goals[2],obstacle:'Toko online kurang terurus',channel:'Marketplace',budget:2500000,email:'',wa:''},
- {id:'roti',name:'Roti Pagi',sector:'Kuliner',goal:goals[0],obstacle:'Pelanggan lama jarang kembali',channel:'WhatsApp',budget:2000000,email:'',wa:''},
- {id:'warna',name:'Warna Tenun',sector:'Kerajinan',goal:goals[1],obstacle:'Tampilan merek belum konsisten',channel:'Instagram',budget:4500000,email:'',wa:''},
- {id:'senyum',name:'Klinik Senyum Sehat',sector:'Kesehatan',goal:'Mudah ditemukan secara online',obstacle:'Belum punya website atau halaman usaha',channel:'Google Maps',budget:3500000,email:'',wa:''},
- {id:'pintar',name:'Bimbel Pintar',sector:'Pendidikan',goal:'Membuat pelanggan membeli lagi',obstacle:'Belum punya daftar kontak pelanggan',channel:'WhatsApp',budget:2500000,email:'',wa:''}
-];
 const extraQuickClients=[
  {id:'benang',name:'Benang Sore',owner:'Maya Utami',email:'maya.benangsore@example.test',planId:'six',
   sectors:['Fashion'],channels:['TikTok','Instagram'],goal:'Memperkenalkan produk',obstacle:'Akun jarang terurus',budget:4500000,
@@ -2097,7 +2088,7 @@ function seedDB(){
 }
 function prepareDemoPreset(data){
  const version=data.demoPreset??0;
- if(version>=6)return false;
+ if(version>=7)return false;
  const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
  const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
  if(client&&agency&&version<1){
@@ -2119,22 +2110,17 @@ function prepareDemoPreset(data){
  if(version<4)data.accounts=data.accounts.filter(account=>!(account.id==='ops1'&&account.demo&&account.type==='ops'));
  if(version<5){
   data.accounts.forEach(account=>{if(account.type==='agency'&&account.profile?.packages)ensureOfferIds(account.profile.packages)});
-  if(agency?.profile)seedOfferInterests(data,agency);
  }
- prepareQuickAgencies(data);
- data.demoPreset=6;
+ if(version<6)prepareQuickAgencies(data);
+ if(version>=5)removeSeededInterests(data);
+ data.demoPreset=7;
  return true;
 }
-function seedOfferInterests(data,agency){
- const presets=[
-  ['u1','demo-dinda-weekend','Kelola Akun Kedai'],
-  ['benang','demo-campaign-benang','Social Media Starter']
- ];
- for(const [clientId,projectId,name] of presets){
-  if(!data.projects?.some(project=>project.id===projectId))continue;
+function removeSeededInterests(data){
+ // Older presets stored these two selections in the same format as a click.
+ for(const [clientId,offerId] of [['u1','offer-2'],['benang','offer-1']]){
   const client=data.accounts.find(a=>a.id===clientId&&a.demo&&a.type==='umkm');
-  const offer=agency.profile.packages.find(p=>p.name===name&&p.service==='Media sosial'&&p.price<=client?.brief?.budget);
-  if(offer&&!client.offerInterests)client.offerInterests={[agency.id]:offer.id};
+  if(client?.offerInterests?.a1===offerId)delete client.offerInterests.a1;
  }
 }
 // Data lama belum punya daftar karya. Akun agensi contoh langsung diberi karya contoh.
@@ -2188,10 +2174,6 @@ function agencies(){
 }
 const agencyById=id=>agencies().find(a=>a.id===id);
 function myAgency(){const a=me();return a?.type==='agency'?agencyView(a):null}
-function clients(){
- const own=db.accounts.filter(a=>a.type==='umkm'&&a.brief&&canSeeMatches(a)).map(clientView);
- return [...own,...sampleClients.map(c=>({...c,ownerId:null,demo:true,live:true}))];
-}
 function myClient(){const a=me();return a?.type==='umkm'&&a.brief&&canSeeMatches(a)?clientView(a):null}
 function unusedMatch(a){return a?.rights?.find(right=>right.planId==='single'&&!right.agencyId)}
 function canDiagnose(a){return a?.type==='umkm'&&verified(a)&&(active(a)||!!unusedMatch(a))}
@@ -2688,21 +2670,23 @@ function editPack(index){
  const fields=input('Nama penawaran','name',p.name,'text','required maxlength="100"',true)+choose('Jenis layanan','service',a.specialties,p.service)+moneyInput('Harga jasa (Rp)','price',p.price)+input('Durasi pengerjaan','duration',p.duration,'text','required maxlength="60" placeholder="Misalnya 1 bulan"',true)+bulletArea('Hasil kerja','items',p.items,1200,true)+hiddenField('index',index)+hiddenField('revision',index<0?'':JSON.stringify(p));
  modal(index<0?'Tambah penawaran layanan':'Edit penawaran layanan',form('packageForm',fields,'Simpan penawaran','close'));
 }
-function eligibleLeads(){
- const agency=myAgency();
- return clients().flatMap(client=>{
-  const offers=matchedPackages(agency,client);
-  return offers.length?[{client,interest:interestedOffer(agency,client,offers)}]:[];
- });
+function incomingLead(agency,account){
+ if(!agency||!account?.brief||!contactRight(account,agency.id))return null;
+ const client=clientView(account);
+ const interest=interestedOffer(agency,client,matchedPackages(agency,client));
+ const invitation=projectRows().some(project=>
+  project.agencyId===agency.id&&project.clientId===account.id&&project.requestedBy===account.id&&project.status==='pending'
+ );
+ return interest||invitation?{client,interest,invitation}:null;
 }
 function leads(){
- const eligible=eligibleLeads();
- if(!eligible.length)return empty('Belum ada peluang yang sesuai','Periksa layanan, industri, harga penawaran, dan kesediaan menerima klien baru.',btn('Lihat profil','studio'));
- const rows=eligible.map(({client,interest})=>{
+ const agency=myAgency(),eligible=db.accounts.map(account=>incomingLead(agency,account)).filter(Boolean);
+ if(!eligible.length)return empty('Belum ada peluang UMKM','Peluang muncul saat UMKM menandai penawaran atau mengirim ajakan kerja sama.');
+ const rows=eligible.map(({client,interest,invitation})=>{
   const active=clientChannels(client);
   const goal=active.length?client.goal+' lewat '+active.join(', '):client.goal;
   return `<article class="lead lead-row" role="row">
-   <div class="lead-profile" role="rowheader"><span class="pill">${esc(sectorList(clientIndustries(client)))}</span><h2>${esc(client.name)}</h2><p>${esc(goal)}</p></div>
+   <div class="lead-profile" role="rowheader"><span class="pill">${esc(sectorList(clientIndustries(client)))}</span><h2>${esc(client.name)}</h2><p>${esc(goal)}</p>${invitation?'<p class="hint">Ajakan menunggu konfirmasi</p>':''}</div>
    <div class="lead-interest-cell" role="cell"><small class="lead-cell-label" aria-hidden="true">Penawaran yang diminati</small>${interest?`<span class="lead-interest">${esc(interest.name)}</span>`:'<span class="hint">Belum memilih</span>'}</div>
    <div class="lead-money" role="cell"><small class="lead-cell-label" aria-hidden="true">Harga</small>${interest?`<strong>${money(interest.price)}</strong>`:'<span class="hint">—</span>'}</div>
    <div class="lead-money" role="cell"><small class="lead-cell-label" aria-hidden="true">Batas anggaran</small><strong>${money(client.budget)}</strong></div>
@@ -2716,13 +2700,12 @@ function leads(){
 }
 function showClient(id){
  if(!canEditAgency(me()))return go('studio');
- const b=clients().find(o=>o.id===id),a=myAgency(),packs=matchedPackages(a,b);
- if(!packs.length)return;
- const interest=interestedOffer(a,b,packs);
- const right=contactRight(db.accounts.find(o=>o.id===b.ownerId),a.id);
- const contact=right&&hasContact(b)?btn('Buka kontak UMKM','contactClient:'+id,'primary'):'';
+ const lead=incomingLead(myAgency(),db.accounts.find(account=>account.id===id));
+ if(!lead)return;
+ const {client:b,interest}=lead;
+ const contact=hasContact(b)?btn('Buka kontak UMKM','contactClient:'+id,'primary'):'';
  const cooperation=partnershipAction(id,contact?'secondary':'primary');
- const info=right&&!contact?'UMKM belum membagikan kontak.':'';
+ const info=!contact?'UMKM belum membagikan kontak.':'';
  const selection=interest?`${interest.name}, ${money(interest.price)} untuk ${interest.duration}`:'Belum memilih penawaran';
  const brief=[['Tujuan',b.goal],['Industri',sectorList(clientIndustries(b))],['Kanal aktif',clientChannels(b).join(', ')||noChannel],['Anggaran maksimal',money(b.budget),'client-needs-budget'],
   ['Penawaran yang diminati',selection,'client-needs-interest']];
@@ -2753,15 +2736,12 @@ async function showContact(target,id){
   if(session!==readSession()||session!==sessionId)return;
   const isAgency=target==='agency';
   if(isAgency?role!=='umkm':!canEditAgency(me()))return;
-  const a=isAgency?agencyById(id):myAgency(),b=isAgency?myClient():clients().find(x=>x.id===id);
-  const account=isAgency?me():db.accounts.find(o=>o.id===b?.ownerId);
-  const assigned=isAgency&&a&&verified(account)&&agencyPass(account,a.id);
+  const a=isAgency?agencyById(id):myAgency();
+  const account=isAgency?me():db.accounts.find(o=>o.id===id);
+  const b=isAgency?myClient():incomingLead(a,account)?.client;
+  if(!a||!b)return isAgency?matchChanged():notify('Peluang ini sudah tidak tersedia.');
   const matching=matchedPackages(a,b);
-  if(!(assigned||matching.length)){
-   if(isAgency)matchChanged();
-   else modal('Peluang berubah',empty('Peluang sudah tidak cocok','Periksa kembali daftar kebutuhan UMKM.',btn('Lihat peluang','leads')));
-   return;
-  }
+  if(isAgency&&!agencyPass(account,a.id)&&!matching.length)return matchChanged();
   const right=contactRight(account,a.id);
   if(!right){
    if(isAgency)matchChanged();
@@ -2907,6 +2887,7 @@ function inviteProject(partnerId){
  if(!pair)return modal('Kerja sama belum tersedia','<p>Akses kecocokan yang sah diperlukan untuk mengirim ajakan.</p>');
  const existing=openPartnership(pair.client.id,pair.agency.id);
  if(existing)return showWorkspace(existing.id);
+ if(a.type==='agency'&&!incomingLead(pair.agency,pair.client))return notify('Ajakan dapat dibuat setelah UMKM menyatakan minat.');
  const other=a.type==='umkm'?pair.agency.name:pair.client.name;
  const fields=hiddenField('partnerId',partnerId)+input('Nama kerja sama','projectTitle','','text','required maxlength="100"',true)+
   area('Tujuan atau lingkup kerja','projectScope','');
@@ -2919,6 +2900,7 @@ function createProject(a,val){
  if(!title||!scope)throw Error('Isi nama dan lingkup kerja.');
  const {client,agency}=pair;
  if(openPartnership(client.id,agency.id))throw Error('Sudah ada ajakan atau kerja sama aktif untuk pasangan ini.');
+ if(a.type==='agency'&&!incomingLead(agency,client))throw Error('Peluang UMKM sudah tidak tersedia.');
  const id=uid();
  (db.projects??=[]).push({
   id,clientId:client.id,agencyId:agency.id,clientName:client.name,agencyName:agency.name,title,scope,
