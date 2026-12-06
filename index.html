@@ -347,7 +347,7 @@ a { color: var(--accent); }
 .work-results ul { margin-block: 4px 0; padding-inline-start: 18px; }
 
 .work-fold .works { margin-top: 0; }
-.work-remove { display: flex; justify-content: flex-start; margin-top: 12px; }
+.work-remove { display: flex; justify-content: flex-start; margin-inline-end: auto; }
 @media (min-width: 1100px) { .portfolio-panel .works { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .result-count { font-size: 13px; }
 .offer { padding-bottom: 13px; border-bottom: 1px solid var(--line); }
@@ -842,12 +842,13 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 }
 /* Dialog edit profil */
 @media (min-width: 721px) {
- #dialog:has(.profile-editor) { width: min(800px,calc(100vw - 36px)); scroll-padding-block-end: 84px; }
+ #dialog:has(.profile-editor) { width: min(800px,calc(100vw - 36px)); }
  #dialog:has(.profile-editor) .modal-head h2 { font-size: clamp(24px,2.4vw,30px); }
  #profileForm:has(.profile-editor)>.form-actions {
   position: sticky; z-index: 1; bottom: 0;
-  margin: var(--space-section) calc(-1 * var(--dialog-inset)) calc(-1 * var(--dialog-inset));
-  padding: var(--space-related) var(--dialog-inset) 18px;
+  margin-block: var(--space-section) calc(-1 * var(--dialog-content-end));
+  margin-inline: calc(-1 * var(--dialog-inset)) calc(-1 * var(--dialog-content-end));
+  padding: var(--space-related) var(--dialog-content-end) 18px var(--dialog-inset);
   background: var(--surface);
  }
  #profileForm:has(.profile-editor)>.form-actions button { min-height: 44px; }
@@ -903,11 +904,12 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
     padding-bottom: max(12px,env(safe-area-inset-bottom));
     background: var(--layer);
   }
-  #modalContent>form:last-child>.form-actions {
+  #modalContent>form:last-child:not(:has(.work-remove))>.form-actions {
     position: sticky; z-index: 1; bottom: 0;
     margin: 18px -23px -22px; padding: 12px 23px max(12px,env(safe-area-inset-bottom));
     background: var(--surface);
   }
+  .work-remove { flex: 1 0 100%; margin-block-end: 3px; }
   :root[data-form-editing] dialog {
     max-height: min(90dvh, calc(var(--form-viewport-height) - 8px));
     margin-bottom: var(--form-keyboard-inset);
@@ -1403,12 +1405,29 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .formgrid,.profile-editor { gap: var(--space-group); }
  .form-actions { margin-block-start: var(--space-section); padding-block-start: var(--space-group); }
 
- #dialog { --dialog-inset: var(--space-section); scroll-padding-block-start: 86px; }
- #dialog .modal-body { padding: 0 var(--dialog-inset) var(--dialog-inset); }
- #dialog .modal-head {
+ dialog {
+  --dialog-height: min(89dvh,850px);
+  --dialog-inset: var(--space-section);
+  --scroll-inset: var(--space-related);
+  --dialog-content-end: calc(var(--dialog-inset) - var(--scroll-inset));
+  max-block-size: var(--dialog-height);
+  padding: var(--scroll-inset) var(--scroll-inset) var(--scroll-inset) 0;
+  overflow: clip;
+ }
+ dialog>.modal-body {
+  max-block-size: calc(var(--dialog-height) - 2 * var(--scroll-inset) - 2px);
+  padding: 0 var(--dialog-content-end) var(--dialog-content-end) var(--dialog-inset);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scroll-padding-block-start: 76px;
+ }
+ #dialog:has(.profile-editor)>.modal-body { scroll-padding-block-end: 84px; }
+ dialog .modal-head {
   gap: var(--space-group);
-  padding: 20px var(--dialog-inset) var(--space-related);
-  margin: 0 calc(-1 * var(--dialog-inset)) var(--space-group);
+  padding: var(--space-control) var(--dialog-content-end) var(--space-related) var(--dialog-inset);
+  margin-block: 0 var(--space-group);
+  margin-inline: calc(-1 * var(--dialog-inset)) calc(-1 * var(--dialog-content-end));
  }
  #modalContent {
   display: grid;
@@ -2102,7 +2121,7 @@ function normalizeWhatsApp(value){
  return /^\+?[\d\s().-]+$/.test(text)&&/^[1-9]\d{7,14}$/.test(digits)?digits:null;
 }
 function contactFields(o){return input('Email kontak (opsional)','email',o.email,'email','maxlength="120"')+input('WhatsApp (opsional, awali kode negara)','wa',o.wa,'tel','data-whatsapp autocomplete="tel" placeholder="+62 812 3456 7890"')}
-function form(id,fields,submit,cancel){return `<form id="${id}" novalidate><div class="formgrid">${fields}</div><div class="form-actions">${cancel?btn('Batal',cancel):''}<button class="primary" type="submit">${esc(submit)}</button></div></form>`}
+function form(id,fields,submit,cancel,leadingAction=''){return `<form id="${id}" novalidate><div class="formgrid">${fields}</div><div class="form-actions">${leadingAction}${cancel?btn('Batal',cancel):''}<button class="primary" type="submit">${esc(submit)}</button></div></form>`}
 function go(next,restoreY=0,section){
  if(next==='compare'&&role==='umkm')next='matches';
  next=resolveSettingsPage(next==='explore'||next==='saved'?'home':next,section);
@@ -2123,6 +2142,9 @@ function go(next,restoreY=0,section){
   ((next==='settings'&&settingsSection!=='menu'&&$('settings-title'))||$('workspace-title')||$('homeTitle')||$('title')).focus({preventScroll:true});
  });
 }
+function dialogScroller(dialog){
+ return phoneQuery.matches?dialog:dialog.querySelector('.modal-body');
+}
 function modal(title,content){
  const dialog=$('dialog'),body=$('modalContent'),from=dialog.open?dialog.offsetHeight:0;
  const retitled=$('modalTitle').textContent!==title;
@@ -2130,7 +2152,13 @@ function modal(title,content){
  $('modalTitle').textContent=title;
  delete body.dataset.motion;
  body.innerHTML=content;
- if(!dialog.open){dialog.showModal();openLayer('dialog');return}
+ if(!dialog.open){
+  dialog.showModal();
+  dialogScroller(dialog).scrollTop=0;
+  openLayer('dialog');
+  return;
+ }
+ dialogScroller(dialog).scrollTop=0;
  // Dialog yang sudah terbuka berubah tinggi perlahan mengikuti isi barunya
  resizeFrom(dialog,from);
  if(retitled)playMotion($('modalTitle'),'message');
@@ -2305,7 +2333,7 @@ function editWork(index){
  const results=field('Hasil yang dicapai (satu per baris, opsional)','workResults',`<textarea id="workResults" name="workResults" maxlength="600" placeholder="Misalnya: Pesanan naik 30% dalam 2 bulan">${esc(w.results)}</textarea>`,true);
  const fields=input('Judul proyek','workTitle',w.title,'text','required maxlength="80"',true)+'<div class="field-pair">'+input('Nama klien','workClient',w.client,'text','required maxlength="80"')+input('Tahun','workYear',w.year,'number','required min="2000" max="2100" step="1" inputmode="numeric"')+'</div>'+choose('Industri klien','workSector',sectors,w.sector)+choose('Layanan','workService',services,w.service)+area('Ringkasan pekerjaan','workSummary',w.summary)+results+hiddenField('index',index)+hiddenField('revision',index<0?'':JSON.stringify(w));
  const remove=index<0?'':`<div class="work-remove">${btn('Hapus karya','removeWork:'+index)}</div>`;
- modal(index<0?'Tambah karya':'Edit karya',form('workForm',fields,'Simpan karya','close')+remove);
+ modal(index<0?'Tambah karya':'Edit karya',form('workForm',fields,'Simpan karya','close',remove));
 }
 function removeWork(index){
  const w=me().profile.works?.[index];
@@ -2369,7 +2397,6 @@ function editProfile(){
     </details>
    </div>`;
   modal('Edit profil',form('profileForm',revision+fields,'Simpan profil','close'));
-  $('dialog').scrollTop=0;
   return;
  }
  const sections=[
@@ -2380,12 +2407,11 @@ function editProfile(){
  const tabs=`<div class="profile-tabs" role="group" aria-label="Bagian profil">${sections.map(([id,label],index)=>`<button type="button" aria-controls="profile-${id}" aria-pressed="${index===0}">${esc(label)}</button>`).join('')}</div>`;
  const fields=sections.map(([id,,content],index)=>`<div class="profile-section" id="profile-${id}"${index===0?' data-active':''}>${content}</div>`).join('');
  modal('Edit profil agensi',form('profileForm',revision+tabs+fields,'Simpan profil','close'));
- $('dialog').scrollTop=0;
  $('profileForm').querySelector('.profile-tabs').addEventListener('click',e=>{
   const button=e.target.closest('button');
   if(!button||button.getAttribute('aria-pressed')==='true')return;
   showProfileSection($(button.getAttribute('aria-controls')));
-  $('dialog').scrollTop=0;
+  dialogScroller($('dialog')).scrollTop=0;
  });
 }
 function showProfileSection(section){
@@ -3793,7 +3819,7 @@ function revealFormField(control){
  let box=field.getBoundingClientRect();
  if(box.height>bottom-top)box=control.getBoundingClientRect();
  const offset=box.top<top?box.top-top:box.bottom>bottom?Math.min(box.bottom-bottom,box.top-top):0;
- if(Math.abs(offset)>1)(dialog||window).scrollBy({top:offset,behavior:'instant'});
+ if(Math.abs(offset)>1)(dialog?dialogScroller(dialog):window).scrollBy({top:offset,behavior:'instant'});
 }
 function queueFormViewport(){
  cancelAnimationFrame(formViewportFrame);
@@ -4185,7 +4211,12 @@ async function submitPilot(el,button){
 
 $('close').onclick=()=>$('dialog').close();
 $('dialog').addEventListener('close',()=>{if(!$('dialog').open)leaveLayer('dialog')});
-$('dialog').onclick=e=>{if(e.target===$('dialog'))$('dialog').close()};
+function clickedBackdrop(e){
+ if(e.target!==e.currentTarget)return false;
+ const {left,right,top,bottom}=e.currentTarget.getBoundingClientRect();
+ return e.clientX<left||e.clientX>=right||e.clientY<top||e.clientY>=bottom;
+}
+$('dialog').onclick=e=>{if(clickedBackdrop(e))e.currentTarget.close()};
 // Di layar HP: geser kepala sheet ke bawah untuk menutup dialog atau daftar pilihan
 function sheetSwipe(d,dismiss){
  let y0=null,dy=0;
@@ -4465,6 +4496,7 @@ function startPicker(id){
  }
  trigger.setAttribute('aria-expanded','true');
  dialog.showModal();
+ dialogScroller(dialog).scrollTop=0;
  openLayer('picker');
  $('pickerTitle').focus({preventScroll:true});
 }
@@ -4533,7 +4565,7 @@ $('pickerDialog').addEventListener('input',e=>{
 $('pickerDialog').addEventListener('click',e=>{
  if(!picker)return;
  if(e.target.closest('[data-done]')){applyMultiPicker();return}
- if(e.target===$('pickerDialog')||e.target.closest('#pickerClose')){dismissPicker();return}
+ if(clickedBackdrop(e)||e.target.closest('#pickerClose')){dismissPicker();return}
  const option=e.target.closest('[data-choice]');
  // Multi-pilih: ketukan mencentang atau melepas, lembar tetap terbuka sampai Selesai
  if(option&&!option.disabled){if(picker.kind==='multi')toggleMulti(option);else commitPicker(option.dataset.choice);return}
