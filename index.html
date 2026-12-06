@@ -207,6 +207,8 @@ a { color: var(--accent); }
 .top-left,.top-right,.top-brand,.auth-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .top-right { justify-content: flex-end; gap: 5px; }
 .top-brand,.auth-brand { font-size: 20px; font-weight: 730; letter-spacing: -.045em; }
+.top-brand { min-height: 44px; padding: 0; border-radius: 8px; }
+@media (hover:hover) { .top-brand:hover { color: var(--accent); } }
 .top-user { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--on-box); background: var(--accent-box); }
 .top-user[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--accent); }
 .side { grid-column: 1; grid-row: 2; position: sticky; top: 64px; height: calc(100dvh - 64px); display: flex; flex-direction: column; min-height: 0; padding: 5px 8px 12px; }
@@ -392,15 +394,9 @@ dialog::backdrop { background: var(--scrim); }
 .seg button { flex: 1; min-height: 38px; border-radius: 999px; font-weight: 650; }
 .seg button[aria-pressed="true"] { color: var(--accent); }
 .demo { display: grid; gap: 7px; margin-bottom: 16px; }
-.demo-label { font-size: 13px; font-weight: 650; }
-.demo-entry {
-  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 9px;
-  min-height: 46px; padding: 8px 11px; border: 1px solid transparent; border-radius: 14px;
-  background: var(--accent-box); color: var(--on-box); text-align: left; font-weight: 650;
-}
-.demo-entry .icon { width: 17px; height: 17px; }
-@media (hover:hover) { .demo-entry:hover { border-color: var(--accent); } }
-.demo .secondary { justify-self: start; }
+.demo .pick-trigger { border-color: transparent; background: var(--accent-box); color: var(--on-box); font-weight: 650; }
+.demo .pick-trigger[aria-expanded="true"] { border-color: var(--accent); }
+@media (hover:hover) { .demo .pick-trigger:hover { border-color: var(--accent); } }
 .typepick { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; min-width: 0; padding: 0; margin: 0; border: 0; }
 .typepick legend { padding: 0; margin-bottom: 7px; font-weight: 650; }
 .choice { display: flex; align-items: start; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
@@ -1654,7 +1650,7 @@ SOFTWARE.
 <div class="side-bottom">
  <button type="button" class="logout" data-do="logout" aria-label="Keluar dari akun"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-log-out"/></svg><span>Keluar</span></button>
 </div></aside>
-<div id="pane"><header class="top"><div class="top-left"><button type="button" class="circle-btn menu-btn" id="menuBtn" data-do="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-menu"/></svg></button><div class="top-brand" aria-hidden="true"><svg class="mark" viewBox="0 0 38 36"><path fill="#171061" d="M1 31V7l8-5 11 11-7 8-5-5v15z"/><path fill="#495dfe" d="m13 21 7-8L29 2l8 5v24h-8V16l-9 11z"/></svg><span>MarkMatch</span></div></div><div class="app-search" id="appSearch" role="search"><div class="search-bar"><button type="button" class="circle-btn search-back" data-do="closeSearchView" aria-label="Tutup pencarian"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-chevron-left"/></svg></button><div class="search-field"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg><input id="searchInput" type="search" placeholder="Cari di MarkMatch…" aria-label="Cari di MarkMatch" autocomplete="off" aria-controls="searchResults"><button type="button" class="input-action" data-clear-search aria-label="Hapus pencarian" aria-controls="searchInput" hidden><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div></div><div class="search-panel" id="searchResults" role="region" aria-label="Hasil pencarian" hidden></div></div><div class="top-right"><button type="button" class="circle-btn search-btn" id="searchToggle" data-do="openSearch" aria-label="Cari" aria-expanded="false" aria-controls="appSearch"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg></button><button type="button" class="top-user" id="profileButton" data-do="profileSettings" aria-label="Pengaturan profil"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-user-round"/></svg></button></div></header>
+<div id="pane"><header class="top"><div class="top-left"><button type="button" class="circle-btn menu-btn" id="menuBtn" data-do="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-menu"/></svg></button><button type="button" class="top-brand" data-do="brandHome" aria-label="MarkMatch, kembali ke beranda"><svg class="mark" viewBox="0 0 38 36" aria-hidden="true"><path fill="#171061" d="M1 31V7l8-5 11 11-7 8-5-5v15z"/><path fill="#495dfe" d="m13 21 7-8L29 2l8 5v24h-8V16l-9 11z"/></svg><span>MarkMatch</span></button></div><div class="app-search" id="appSearch" role="search"><div class="search-bar"><button type="button" class="circle-btn search-back" data-do="closeSearchView" aria-label="Tutup pencarian"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-chevron-left"/></svg></button><div class="search-field"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg><input id="searchInput" type="search" placeholder="Cari di MarkMatch…" aria-label="Cari di MarkMatch" autocomplete="off" aria-controls="searchResults"><button type="button" class="input-action" data-clear-search aria-label="Hapus pencarian" aria-controls="searchInput" hidden><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div></div><div class="search-panel" id="searchResults" role="region" aria-label="Hasil pencarian" hidden></div></div><div class="top-right"><button type="button" class="circle-btn search-btn" id="searchToggle" data-do="openSearch" aria-label="Cari" aria-expanded="false" aria-controls="appSearch"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg></button><button type="button" class="top-user" id="profileButton" data-do="profileSettings" aria-label="Pengaturan profil"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-user-round"/></svg></button></div></header>
 <main class="main" id="mainSurface"><div class="page-head" id="pageHead"><h1 id="title" tabindex="-1"></h1><div id="pageAction" class="head-action"></div></div><div id="view"></div></main><div id="fab" class="fab-slot"></div></div></div>
 <div class="scrim" id="scrim" data-do="closeMenu"></div>
 <dialog id="dialog" aria-labelledby="modalTitle"><div class="modal-body"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Tutup"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="modalContent"></div></div></dialog><dialog class="picker-dialog" id="pickerDialog" aria-labelledby="pickerTitle"><div class="modal-body"><div class="modal-head"><h2 id="pickerTitle" tabindex="-1"></h2><button type="button" class="close" id="pickerClose" aria-label="Tutup pilihan"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="pickerBody"></div></div></dialog><div id="appTooltip" class="app-tooltip" aria-hidden="true" hidden></div><div id="toast" class="toast" role="status" hidden></div>
@@ -1803,18 +1799,66 @@ const sampleAgencies = [
 ];
 sampleAgencies.forEach(a=>a.works=sampleWorks[a.id]||[]);
 const sampleClients = [
- {id:'benang',name:'Benang Sore',sector:'Fashion',goal:goals[0],obstacle:'Akun jarang terurus',channel:'TikTok',budget:4500000,email:'',wa:''},
  {id:'tanah',name:'Tanah Cerita',sector:'Kerajinan',goal:goals[1],obstacle:'Foto dan video produk terbatas',channel:'Marketplace',budget:2800000,email:'',wa:''},
  {id:'kebun',name:'Kebun Aroma',sector:'Kecantikan',goal:goals[1],obstacle:'Sulit ditemukan di Google',channel:'Instagram',budget:4000000,email:'',wa:''},
- {id:'laras',name:'Laras Skincare',sector:'Kecantikan',goal:goals[1],obstacle:'Belum dikenal calon pembeli baru',channel:'TikTok',budget:3500000,email:'',wa:''},
  {id:'kain',name:'Kain Nusa',sector:'Fashion',goal:goals[2],obstacle:'Toko online kurang terurus',channel:'Marketplace',budget:2500000,email:'',wa:''},
  {id:'roti',name:'Roti Pagi',sector:'Kuliner',goal:goals[0],obstacle:'Pelanggan lama jarang kembali',channel:'WhatsApp',budget:2000000,email:'',wa:''},
  {id:'warna',name:'Warna Tenun',sector:'Kerajinan',goal:goals[1],obstacle:'Tampilan merek belum konsisten',channel:'Instagram',budget:4500000,email:'',wa:''},
- {id:'kilat',name:'Cuci Kilat',sector:'Jasa',goal:'Menjaga interaksi pelanggan',obstacle:'Akun jarang terurus',channel:'Instagram',budget:3200000,email:'',wa:''},
- {id:'kabut',name:'Penginapan Kabut Pagi',sector:'Pariwisata',goal:'Menjaga interaksi pelanggan',obstacle:'Pengikut dan interaksi tidak bertambah',channel:'Instagram',budget:4000000,email:'',wa:''},
  {id:'senyum',name:'Klinik Senyum Sehat',sector:'Kesehatan',goal:'Mudah ditemukan secara online',obstacle:'Belum punya website atau halaman usaha',channel:'Google Maps',budget:3500000,email:'',wa:''},
  {id:'pintar',name:'Bimbel Pintar',sector:'Pendidikan',goal:'Membuat pelanggan membeli lagi',obstacle:'Belum punya daftar kontak pelanggan',channel:'WhatsApp',budget:2500000,email:'',wa:''}
 ];
+const extraQuickClients=[
+ {id:'benang',name:'Benang Sore',owner:'Maya Utami',email:'maya.benangsore@example.test',planId:'six',
+  sectors:['Fashion'],channels:['TikTok','Instagram'],goal:'Memperkenalkan produk',obstacle:'Akun jarang terurus',budget:4500000,
+  campaign:{
+   title:'Peluncuran koleksi linen Benang Sore',scope:'Kenalkan tiga potong pakaian linen dan cara memilih ukuran lewat video padu padan dan panduan bahan.',
+   start:-15,finish:null,metric:{type:'Tayangan video',title:'Tayangan koleksi linen',target:10000,actual:6280},
+   content:[
+    {title:'Tiga cara pakai kemeja linen',format:'Video pendek',channel:'TikTok',due:-10,status:'Terbit',target:4000,actual:4680},
+    {title:'Memilih ukuran celana linen',format:'Video pendek',channel:'Instagram',due:-5,status:'Terbit',target:1800,actual:1600},
+    {title:'Cara cuci linen agar seratnya awet',format:'Video pendek',channel:'TikTok',due:3,status:'Terjadwal',target:2000},
+    {title:'Padu padan linen untuk akhir pekan',format:'Video pendek',channel:'Instagram',due:7,status:'Siap ditinjau',target:2200}
+   ],
+   prep:'Siapkan sampel koleksi linen',review:'Tinjau video padu padan',report:'Rekap tayangan koleksi linen'
+  }},
+ {id:'laras',name:'Laras Skincare',owner:'Laras Wulandari',email:'laras.skincare@example.test',planId:'year',
+  sectors:['Kecantikan'],channels:['Instagram','TikTok'],goal:'Menjaga interaksi pelanggan',obstacle:'Pengikut dan interaksi tidak bertambah',budget:3900000,
+  campaign:{
+   title:'Seri rutinitas kulit Laras Skincare',scope:'Terbitkan tiga panduan singkat tentang rutinitas perawatan kulit dan ukur berapa kali konten disimpan.',
+   start:-56,finish:-31,metric:{type:'Disimpan',title:'Panduan yang disimpan audiens',target:230,actual:274},
+   content:[
+    {title:'Rutinitas pagi dalam tiga langkah',format:'Karosel',channel:'Instagram',due:-51,status:'Terbit',target:80,actual:102},
+    {title:'Cara baca label pelembap',format:'Video pendek',channel:'TikTok',due:-43,status:'Terbit',target:70,actual:74},
+    {title:'Urutan pemakaian produk malam',format:'Karosel',channel:'Instagram',due:-36,status:'Terbit',target:80,actual:98}
+   ],
+   prep:'Pilih pertanyaan umum pelanggan',review:'Periksa naskah panduan produk',report:'Kirim rekap simpan konten'
+  }},
+ {id:'kilat',name:'Cuci Kilat',owner:'Reza Pratama',email:'reza.cucikilat@example.test',planId:'six',
+  sectors:['Jasa'],channels:['Instagram','WhatsApp'],goal:'Menambah pesanan',obstacle:'Akun jarang terurus',budget:3200000,
+  campaign:{
+   title:'Jemput cucian Cuci Kilat',scope:'Kenalkan jadwal dan area layanan jemput cucian, lalu arahkan pelanggan ke tautan pemesanan.',
+   start:-46,finish:-20,metric:{type:'Klik tautan',title:'Klik pemesanan jemput cucian',target:110,actual:128},
+   content:[
+    {title:'Cara pesan jemput cucian',format:'Video pendek',channel:'Instagram',due:-41,status:'Terbit',target:40,actual:48},
+    {title:'Jadwal jemput dan area layanan',format:'Karosel',channel:'Instagram',due:-34,status:'Terbit',target:35,actual:43},
+    {title:'Pesan lewat WhatsApp dari bio',format:'Cerita',channel:'Instagram',due:-25,status:'Terbit',target:35,actual:37}
+   ],
+   prep:'Periksa jadwal dan area jemput',review:'Uji tautan pemesanan',report:'Rekap klik pemesanan jemput'
+  }},
+ {id:'kabut',name:'Penginapan Kabut Pagi',owner:'Nisa Rahmawati',email:'nisa.kabutpagi@example.test',planId:'year',
+  sectors:['Pariwisata'],channels:['Instagram','Google Maps'],goal:'Mudah ditemukan secara online',obstacle:'Pengikut dan interaksi tidak bertambah',budget:4200000,
+  campaign:{
+   title:'Akhir pekan di Penginapan Kabut Pagi',scope:'Tampilkan suasana penginapan, fasilitas, dan rute kedatangan agar calon tamu lebih mudah merencanakan kunjungan.',
+   start:-78,finish:-52,metric:{type:'Kunjungan profil',title:'Kunjungan ke profil penginapan',target:420,actual:476},
+   content:[
+    {title:'Pagi pertama di Kabut Pagi',format:'Video pendek',channel:'Instagram',due:-73,status:'Terbit',target:140,actual:172},
+    {title:'Pilihan kamar untuk keluarga',format:'Karosel',channel:'Instagram',due:-66,status:'Terbit',target:150,actual:167},
+    {title:'Rute dari jalan utama',format:'Video pendek',channel:'Instagram',due:-57,status:'Terbit',target:130,actual:137}
+   ],
+   prep:'Ambil foto kamar dan area sarapan',review:'Pastikan rute dan patokan lokasi',report:'Kirim rekap kunjungan profil'
+  }}
+];
+const quickClientIds=['u1',...extraQuickClients.map(client=>client.id)];
 function emptyProfile(name){return {name,city:'',about:'',specialties:[],sectors:[],capacity:0,email:'',wa:'',works:[],packages:[]}}
 function nexaProfile(){return {name:'NexaSocial Agency',city:'Jakarta Selatan',about:'Pengelolaan media sosial dan iklan untuk bisnis yang ingin membangun interaksi dengan pelanggan.',specialties:['Media sosial','Iklan digital'],sectors:['Kuliner','Fashion','Kecantikan','Jasa','Pariwisata'],capacity:2,portfolio:'Kopi Sela — konsep kalender konten dan seri kampanye kedai kopi.',email:'nexa@example.test',wa:'',art:{style:0,kicker:'Nexa / Seri kopi',title:['Kopi','Sela.'],tag:'Kampanye media sosial'},works:structuredClone(sampleWorks.nexa),packages:[
  {name:'Social Media Starter',service:'Media sosial',price:4000000,duration:'1 bulan',items:'Strategi konten untuk satu akun\nKalender dan 12 konten\nLaporan performa bulanan'},
@@ -1900,6 +1944,50 @@ function prepareDemoCampaigns(data,client,agency){
  projects.unshift(...missing);
 }
 
+function quickClientCampaign(client,agency,campaign,day){
+ const date=offset=>plusDay(day,offset);
+ const id='demo-campaign-'+client.id,metricId=id+'-metric';
+ const done=campaign.finish!==null,finished=done?date(campaign.finish):null;
+ const confirmed=date(campaign.start),updated=finished||day,due=finished||date(12);
+ const content=campaign.content.map(({due:offset,target,actual=null,...post},i)=>({
+  ...post,id:id+'-post-'+(i+1),due:date(offset),kpi:'project:'+metricId,
+  tracking:{type:campaign.metric.type,target,actual},
+  updated:post.status==='Terbit'?date(offset+1):updated
+ }));
+ const published=content.filter(post=>post.status==='Terbit').length;
+ const tasks=[
+  {id:id+'-prep',title:campaign.prep,assignee:client.owner.split(' ')[0],status:'Selesai',due:date(campaign.start+1),updated:date(campaign.start+1),contentId:content[0].id},
+  {id:id+'-review',title:campaign.review,assignee:'Mira',status:done?'Selesai':'Dikerjakan',due:done?date(campaign.finish-3):date(2),updated,contentId:content.at(-1).id},
+  {id:id+'-report',title:campaign.report,assignee:'Raka',status:done?'Selesai':'Belum mulai',due,updated,contentId:''}
+ ];
+ return {
+  id,clientId:client.id,clientName:client.name,agencyId:agency.id,agencyName:agency.profile.name,requestedBy:client.id,
+  title:campaign.title,scope:campaign.scope,status:done?'done':'active',created:date(campaign.start-2),confirmed,
+  ...(done?{finished}:{}),detailsUpdated:updated,
+  kpis:[
+   {...campaign.metric,id:metricId,due,updated,source:'Insight media sosial'},
+   {id:id+'-publishing',title:'Publikasi konten kampanye',type:'Konten terbit',target:content.length,actual:published,due,updated,source:'Kalender konten'}
+  ],content,tasks
+ };
+}
+function prepareQuickClients(data,agency){
+ const day=dayAt(data.offset);
+ for(const {id,name,owner,email,planId,campaign,...brief} of extraQuickClients){
+  if(data.accounts.some(account=>account.id===id))continue;
+  const plan=planById(planId),accessId='demo-access-'+id;
+  const start=plusDay(day,campaign.start-4),until=addMonths(start,plan.months);
+  const client={id,name,owner,email,type:'umkm',demo:true,verification:demoVerification(),rights:[],
+   brief:{...brief,email,wa:''},access:{id:accessId,planId,start,until},
+   history:[{id:accessId,planId,amount:plan.price,date:start,method:paymentMethods[0],status:'paid',start,until}]};
+  data.accounts.push(client);
+  if(agency?.profile){
+   const project=quickClientCampaign(client,agency,campaign,day),projects=data.projects??=[];
+   if(!projects.some(row=>row.id===project.id))projects.unshift(project);
+   (data.contacts??=[]).push({clientId:id,agencyId:agency.id,agencyName:agency.profile.name,rightId:accessId,at:start+'T03:00:00.000Z'});
+  }
+ }
+}
+
 // ---------- Waktu (tanggal demo bisa dimajukan) ----------
 function dayAt(offset){return new Date(Date.now()+7*3600000+offset*dateUnit).toISOString().slice(0,10)}
 function plusDay(day,n){return new Date(Date.parse(day+'T00:00:00Z')+n*dateUnit).toISOString().slice(0,10)}
@@ -1911,22 +1999,25 @@ let toastTimer;
 function notify(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,3300)}
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{notify('Penyimpanan browser tidak tersedia.');return false}}
+function demoVerification(){
+ return {status:'approved',audit:[{status:'approved',actor:'Tim operasional',at:new Date().toISOString(),reason:''}]};
+}
 function seedDB(){
  const day=dayAt(0),until=addMonths(day,1);
- const exampleVerification={status:'approved',audit:[{status:'approved',actor:'Tim operasional',at:new Date().toISOString(),reason:''}]};
  const fresh={offset:0,contacts:[],reminders:[],accounts:[
-  {id:'u1',type:'umkm',name:'Kopi Dinda',owner:'Dinda Prameswari',email:'dinda@example.test',demo:true,verification:structuredClone(exampleVerification),history:[],rights:[],brief:null},
-  {id:'a1',type:'agency',name:'NexaSocial Agency',owner:'Raka Mahendra',email:'nexa@example.test',demo:true,verification:structuredClone(exampleVerification),history:[{id:'demo-monthly',planId:'monthly',amount:800000,date:day,method:paymentMethods[0],status:'paid',start:day,until}],access:{id:'demo-monthly',planId:'monthly',start:day,until},profile:nexaProfile()},
+  {id:'u1',type:'umkm',name:'Kopi Dinda',owner:'Dinda Prameswari',email:'dinda@example.test',demo:true,verification:demoVerification(),history:[],rights:[],brief:null},
+  {id:'a1',type:'agency',name:'NexaSocial Agency',owner:'Raka Mahendra',email:'nexa@example.test',demo:true,verification:demoVerification(),history:[{id:'demo-monthly',planId:'monthly',amount:800000,date:day,method:paymentMethods[0],status:'paid',start:day,until}],access:{id:'demo-monthly',planId:'monthly',start:day,until},profile:nexaProfile()},
   {id:'ops1',type:'ops',name:'Petugas verifikasi',demo:true}
  ]};
  prepareDemoPreset(fresh);
  return fresh;
 }
 function prepareDemoPreset(data){
- if(data.demoPreset===2)return false;
+ const version=data.demoPreset??0;
+ if(version>=3)return false;
  const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
  const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
- if(client&&agency&&data.demoPreset!==1){
+ if(client&&agency&&version<1){
   const day=dayAt(data.offset),plan=planById('single'),id='demo-single-nexa';
   client.brief??={goal:'Menambah pesanan',obstacle:'Akun jarang terurus',channel:'Instagram',sector:'Kuliner',budget:3000000,email:'dinda@example.test',wa:''};
   if(!client.rights.some(right=>right.agencyId===agency.id)){
@@ -1940,8 +2031,9 @@ function prepareDemoPreset(data){
    if(invoice)Object.assign(invoice,{date:day,start:day,until});
   }
  }
- if(client&&agency?.profile)prepareDemoCampaigns(data,client,agency);
- data.demoPreset=2;
+ if(client&&agency?.profile&&version<2)prepareDemoCampaigns(data,client,agency);
+ prepareQuickClients(data,agency);
+ data.demoPreset=3;
  return true;
 }
 // Data lama belum punya daftar karya. Akun agensi contoh langsung diberi karya contoh.
@@ -3673,14 +3765,19 @@ function resetDemo(){
 
 // ---------- Masuk, daftar, keluar ----------
 function authHeading(){return authTab==='login'?'Masuk ke MarkMatch':'Buat akun baru'}
-function demoEntry(label,id,iconName){
- return `<button type="button" class="demo-entry" data-do="quick:${id}">${icon(iconName)}<span>${esc(label)}</span>${icon('arrow-right')}</button>`;
+function quickAccess(){
+ const ids=[...quickClientIds,'a1',...(demoMode?['ops1']:[])];
+ const options=ids.map(id=>db.accounts.find(account=>account.id===id&&account.demo)).filter(Boolean).map(account=>({
+  value:account.id,label:displayName(account),
+  detail:account.type==='umkm'?['UMKM',...clientIndustries(account.brief||{})].join(', '):roleLabel[account.type]
+ }));
+ const control=pickControl('Akses cepat','quickAccount','list','','Pilih akun',`data-options="${esc(JSON.stringify(options))}"`);
+ return `<div class="demo">${field('Akses cepat','quickAccount-trigger',control)}</div>`;
 }
 function authBody(){
  if(authTab==='login'){
   const loginForm=form('loginForm',input('Email','email','','email','required maxlength="120" autocomplete="username"',true)+passwordField('Kata sandi','maxlength="64" autocomplete="current-password"'),'Masuk');
-  const quick=`<div class="demo" role="group" aria-label="Akses cepat"><p class="demo-label">Akses cepat</p>${demoEntry('Kopi Dinda (UMKM)','u1','house')}${demoEntry('NexaSocial (agensi)','a1','briefcase-business')}${demoMode?btn('Petugas verifikasi','quick:ops1'):''}</div>`;
-  return quick+loginForm;
+  return quickAccess()+loginForm;
  }
  const picker=`<fieldset class="typepick wide"><legend>Jenis akun</legend>${[['umkm','UMKM','Cari agensi yang cocok'],['agency','Agensi','Temukan UMKM yang cocok']].map(([v,t,d],i)=>`<label class="choice"><input type="radio" name="type" value="${v}"${i===0?' checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</fieldset>`;
  return form('signupForm',picker+input('Nama usaha','name','','text','required maxlength="80"',true)+input('Nama penanggung jawab','owner','','text','required maxlength="80" autocomplete="name"',true)+input('Email','email','','email','required maxlength="120" autocomplete="username"',true)+passwordField('Kata sandi (minimal 6 karakter)','minlength="6" maxlength="64" autocomplete="new-password"'),'Buat akun');
@@ -3758,7 +3855,7 @@ async function doSignup(el){
  });
 }
 function quickLogin(id){
- if(!['u1','a1'].includes(id)&&!(id==='ops1'&&demoMode))return;
+ if(!quickClientIds.includes(id)&&id!=='a1'&&!(id==='ops1'&&demoMode))return;
  db=loadDB();
  const acct=db.accounts.find(a=>a.id===id&&a.demo);
  if(acct)enter(acct);
@@ -3924,6 +4021,7 @@ function pilotAction(name,arg){
  else if(name==='workspaceProjectEdit')editWorkspaceProject(arg);
  else if(name==='workspaceTaskDone')confirmWorkspaceRecord('taskDone',arg);
  else if(name==='contentNumbersClear')confirmWorkspaceRecord('clearNumbers',arg);
+ else if(name==='brandHome'&&me())go(role==='agency'?'studio':role==='ops'?'operations':'home');
  else if(name==='profileSettings')go('settings');
  else if(name==='settingsAt')go('settings',0,arg);
  else if(name==='clock'&&demoMode&&me())clockForm();
@@ -3981,6 +4079,7 @@ document.addEventListener('click',e=>{
 // Ringkasan dropdown multi-pilih selalu mengikuti kotak centang.
 document.addEventListener('change',e=>{
  const source=e.target,group=source.closest?.('.multi-field');
+ if(source.id==='quickAccount'){quickLogin(source.value);return}
  if(source.id==='contentFilterChannel'||source.id==='contentFilterStatus'){
   if(source.id==='contentFilterChannel')workspaceChannel=contentChannels.includes(source.value)?source.value:'';
   else workspaceContentStatus=contentStates.includes(source.value)?source.value:'';
