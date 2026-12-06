@@ -817,6 +817,8 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .picker-option[aria-pressed=true],.day-button[aria-pressed=true] { background:var(--accent-box); color:var(--on-box); }
 .picker-option strong,.picker-option small { display:block; }
 .picker-option small { color:var(--muted); font-size:12px; }
+.picker-option:has(.picker-role-badge) { grid-template-columns: minmax(0,1fr) auto; }
+.picker-role-badge { justify-self: end; white-space: nowrap; }
 .picker-option [aria-hidden] .icon { width:18px; height:18px; }
 .picker-empty { padding:14px 10px; }
 /* Dropdown multi-pilih (kotak centang) hanya dipakai di HP; layar lebar tetap memakai chip */
@@ -3912,9 +3914,10 @@ function quickAccess(){
  const ids=[...quickClientIds,...quickAgencyIds];
  const options=ids.map(id=>db.accounts.find(account=>account.id===id&&account.demo)).filter(Boolean).map(account=>({
   value:account.id,label:displayName(account),
-  detail:[roleLabel[account.type],...(account.type==='umkm'?clientIndustries(account.brief||{}):account.profile.specialties)].join(', ')
+  detail:sectorList(account.type==='umkm'?clientIndustries(account.brief||{}):account.profile.sectors),
+  badge:roleLabel[account.type]
  }));
- const control=pickControl('Akses cepat','quickAccount','list','','Pilih akun',`data-options="${esc(JSON.stringify(options))}"`);
+ const control=pickControl('Akses cepat','quickAccount','list','','Pilih akun',`data-no-search data-options="${esc(JSON.stringify(options))}"`);
  return `<div class="demo">${field('Akses cepat','quickAccount-trigger',control)}</div>`;
 }
 function authBody(){
@@ -3941,8 +3944,8 @@ function authHTML(){
   </section>
   <aside class="auth-story">
    <div class="auth-brand">${LOGO}<span>MarkMatch</span></div>
-   <h2>Temukan agensi untuk usahamu</h2>
-   <p>Pilih layanan pemasaran berdasarkan kebutuhan dan anggaran usahamu.</p>
+   <h2>Cocokkan kebutuhan, bukan coba-coba.</h2>
+   <p>Temukan layanan pemasaran dan agensi terverifikasi yang sesuai dengan kebutuhan usahamu.</p>
   </aside>
  </div>`;
 }
@@ -4725,7 +4728,7 @@ function startPicker(id){
  $('pickerTitle').textContent=input.dataset.label;
  if(kind==='date')renderCalendar();
  else{
-  const canSearch=pickerOptions(input).length>=7;
+  const canSearch=!input.hasAttribute('data-no-search')&&pickerOptions(input).length>=7;
   body.innerHTML=`${canSearch?`<div class="picker-search">${icon('search')}<input type="search" id="pickerQuery" aria-label="Cari pilihan" placeholder="Cari pilihan…" autocomplete="off"><button type="button" class="input-action" data-clear-search aria-label="Hapus pencarian" aria-controls="pickerQuery" hidden>${icon('x')}</button></div>`:''}<div class="picker-list" id="pickerList"></div>${kind==='multi'?'<div class="picker-done"><button type="button" class="primary" data-done>Selesai</button></div>':''}`;
   renderChoices();
  }
@@ -4753,7 +4756,8 @@ function renderChoices(query=''){
  });
  $('pickerList').innerHTML=matches.length?matches.map(o=>{
   const selected=o.selected;
-  return `<button type="button" class="picker-option" data-choice="${esc(o.value)}" aria-pressed="${selected}"><span><strong>${esc(o.label)}</strong>${o.detail?`<small>${esc(o.detail)}</small>`:''}</span><span aria-hidden="true">${selected?icon('check'):''}</span></button>`;
+  const marker=o.badge?`<span class="pill picker-role-badge">${esc(o.badge)}</span>`:`<span aria-hidden="true">${selected?icon('check'):''}</span>`;
+  return `<button type="button" class="picker-option" data-choice="${esc(o.value)}" aria-pressed="${selected}"><span><strong>${esc(o.label)}</strong>${o.detail?`<small>${esc(o.detail)}</small>`:''}</span>${marker}</button>`;
  }).join(''):'<p class="picker-empty" role="status">Tidak ada pilihan yang cocok.</p>';
 }
 function monthStep(month,step){
