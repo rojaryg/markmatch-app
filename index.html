@@ -243,10 +243,31 @@ a { color: var(--accent); }
 .search-hit strong { display: block; }
 
 /* Beranda dan hasil pencocokan */
-.home-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(18px,3vw,25px); min-height: clamp(220px,43vh,420px); padding: clamp(18px,5vw,44px); text-align: center; }
-.home-welcome h1 { max-width: 20ch; font-size: clamp(35px,6vw,68px); }
-.home-welcome p { margin-top: 8px; }
-.home-welcome .primary { min-height: 48px; padding-inline: 21px; }
+.home-dashboard.stack { gap: clamp(16px,2.2vw,28px); max-width: 1200px; }
+.home-dashboard>header { min-width: 0; align-items: center; }
+.home-overview,.home-project-counts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(8px,1.2vw,16px); }
+.home-overview>div { display: grid; align-content: start; gap: 6px; padding: clamp(10px,2vw,22px); border-radius: 20px; background: var(--layer); }
+.home-overview dt,.home-project-counts dt { color: var(--muted); overflow-wrap: anywhere; }
+.home-overview dd,.home-project-counts dd,.home-project-results dd { margin: 0; font-variant-numeric: tabular-nums; }
+.home-overview dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; }
+.home-overview strong { font-size: clamp(25px,4vw,40px); line-height: 1.1; }
+.home-overview dd span { color: var(--muted); }
+.home-projects { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,370px),1fr)); gap: 16px; }
+.home-project { display: grid; align-content: start; gap: 14px; }
+.home-project-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.home-project-head>div { min-width: 0; flex: 1 1 175px; }
+.home-project-head p { margin-block-start: 4px; }
+.home-project-counts { padding-block: 12px; border-block: 1px solid var(--line); font-size: 13px; }
+.home-project-counts dd { font-weight: 700; }
+.home-project-results { display: grid; gap: 8px; font-size: 13px; }
+.home-project-results>div { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 8px; }
+.home-project-results dd { color: var(--on-box); font-weight: 700; text-align: end; }
+.home-project .secondary { justify-self: start; }
+@media (max-width:720px) {
+ .home-overview>div { border-radius: 15px; }
+ .home-overview dt,.home-overview dd span { font-size: 12px; }
+ .home-projects { gap: 12px; }
+}
 .section-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 13px; }
 .section-head p { margin-top: 3px; font-size: 13px; }
 .directory { max-width: 1450px; margin-inline: auto; }
@@ -2428,16 +2449,47 @@ function renderPosters(){
 }
 // ---------- Sisi usaha kecil ----------
 function home(){
- const a=me(),firstName=(a.owner||a.name).trim().split(/\s+/)[0];
- const projects=ownProjects(a).filter(project=>project.status==='active');
- const next=nextClientStep(a);
- const action=projects.length===1?{label:'Buka ruang kerja',page:'workspace:'+projects[0].id}:
-  projects.length?{label:'Lihat kerja sama',page:'partnerships'}:
-  next.page==='matches'?{label:'Lihat hasil diagnosis',page:'result'}:next;
- const status=projects.length?`<p>${projects.length} kerja sama sedang berjalan</p>`:'';
- return `<section class="home-welcome" aria-labelledby="homeTitle"><div><h1 id="homeTitle" tabindex="-1">Halo, ${esc(firstName)}</h1>${status}</div>
-  <button type="button" class="primary" data-do="${esc(action.page)}">${esc(action.label)} ${icon('arrow-right')}</button>
+ const user=me(),projects=ownProjects(user);
+ const summaries=projects.filter(project=>['active','done'].includes(project.status))
+  .sort((a,b)=>Number(b.status==='active')-Number(a.status==='active')||
+   (b.finished||b.confirmed||b.created||'').localeCompare(a.finished||a.confirmed||a.created||''))
+  .map(project=>({project,progress:projectProgress(project)}));
+ const title='<h1 id="homeTitle" tabindex="-1">Ringkasan hasil kerja</h1>';
+ if(!summaries.length){
+  const next=nextClientStep(user);
+  const action=projects.some(project=>project.status==='pending')?btn('Lihat ajakan kerja sama','workspaceList','primary'):
+   next.page==='matches'?btn('Lihat hasil diagnosis','result','primary'):btn(next.label,next.page,'primary');
+  return `<section class="home-dashboard stack" aria-labelledby="homeTitle">${title}
+   ${empty('Belum ada hasil kerja','Ringkasan akan terisi saat kerja sama berjalan.',action)}</section>`;
+ }
+ const totals=homeProgressLabels.map(([key,label])=>{
+  const count=summaries.reduce((sum,row)=>sum+row.progress[key].count,0);
+  const total=summaries.reduce((sum,row)=>sum+row.progress[key].total,0);
+  return `<div><dt>${label}</dt><dd><strong>${projectNumber(count)}</strong>${total?` <span>dari ${projectNumber(total)}</span>`:''}</dd></div>`;
+ }).join('');
+ return `<section class="home-dashboard stack" aria-labelledby="homeTitle">
+  <header class="row">${title}${btn('Lihat semua kerja sama','workspaceList')}</header>
+  <dl class="home-overview">${totals}</dl>
+  <div class="home-projects">${summaries.slice(0,4).map(({project,progress})=>homeProjectCard(project,progress)).join('')}</div>
  </section>`;
+}
+const homeProgressLabels=[['content','Konten terbit'],['kpis','KPI tercapai'],['tasks','Tugas selesai']];
+function homeProjectCard(project,progress){
+ const counts=homeProgressLabels.map(([key,label])=>{
+  const {count,total}=progress[key];
+  return `<div><dt>${label}</dt><dd>${projectNumber(count)}${total?' dari '+projectNumber(total):''}</dd></div>`;
+ }).join('');
+ const metrics=(project.kpis||[]).filter(metric=>metric.actual!=null).slice(0,2).map(metric=>
+  `<div><dt>${esc(metric.title)}</dt><dd>${esc(formatKpiValue(metric.type,metric.actual))}</dd></div>`
+ ).join('');
+ const done=project.status==='done';
+ return `<article class="panel home-project">
+  <header class="home-project-head"><div><h2>${esc(project.title)}</h2><p>${esc(project.agencyName)}</p></div>
+   <span class="pill">${done?'Selesai':'Berjalan'}</span></header>
+  <dl class="home-project-counts">${counts}</dl>
+  ${metrics?`<dl class="home-project-results">${metrics}</dl>`:''}
+  ${btn(done?'Lihat hasil kerja':'Buka ruang kerja','workspace:'+project.id)}
+ </article>`;
 }
 function matchCard(a,client){
  const offers=matchedPackages(a,client),price=money(offers[0].price);
@@ -2561,12 +2613,6 @@ function removeWork(index){
  modal('Hapus karya?',`<p>“${esc(w.title)}” untuk ${esc(w.client)} akan dihapus dari portofolio.</p>`+form('workRemoveForm',hiddenField('index',index)+hiddenField('revision',JSON.stringify(w)),'Hapus karya','editWork:'+index));
 }
 // ---------- Sisi agensi ----------
-const studioClock=new Intl.DateTimeFormat('id-ID',{hour:'numeric',hourCycle:'h23',timeZone:'Asia/Jakarta'});
-function studioGreeting(a){
- const hour=Number(studioClock.format(new Date()));
- const period=hour>=19||hour<5?'malam':hour<11?'pagi':hour<15?'siang':'sore';
- return 'Selamat '+period+', '+a.name;
-}
 function studio(){
  const a=me().profile;
  const hint=a.packages.length?'':`<div class="notice"><div><strong>Agensimu belum bisa dicocokkan</strong><p>Lengkapi profil, lalu tambahkan minimal satu penawaran layanan.</p></div></div>`;
@@ -3067,10 +3113,18 @@ function updateWorkspaceProject(a,val){
  Object.assign(p,{title,scope,detailsUpdated:today(),detailsVersion:uid()});
  return {msg:'Kerja sama diperbarui.'};
 }
+function projectProgress(project){
+ const {content=[],kpis=[],tasks=[]}=project;
+ return {
+  content:{count:content.filter(item=>item.status==='Terbit').length,total:content.length},
+  kpis:{count:kpis.filter(item=>kpiResult(item).hit).length,total:kpis.length},
+  tasks:{count:tasks.filter(item=>item.status==='Selesai').length,total:tasks.length}
+ };
+}
 function projectSummary(p,edit){
- const date=today(),total=p.content.length,published=p.content.filter(c=>c.status==='Terbit').length;
+ const date=today(),{content:{count:published,total},kpis:{count:achieved},tasks:{count:done}}=projectProgress(p);
  const production=p.content.filter(c=>['Dikerjakan','Siap ditinjau','Perlu revisi'].includes(c.status)).length;
- const planned=total-published-production,done=p.tasks.filter(t=>t.status==='Selesai').length;
+ const planned=total-published-production;
  const overdue=p.status==='active'?p.tasks.filter(t=>t.status!=='Selesai'&&t.due<date).length:0;
  const percent=total?Math.round(100*published/total):0;
  const next=p.status==='active'?datedItems(p.content).filter(c=>c.status!=='Terbit'&&c.due>=date).slice(0,4):[];
@@ -3083,7 +3137,6 @@ function projectSummary(p,edit){
    <span>${k.actual==null?'Belum diukur':esc(formatKpiValue(k.type,k.actual))}</span></button>${edit?workspaceActions('kpis',k,'preview'):''}</div>
    ${meter('Capaian '+k.title,result.percent)}</li>`;
  }).join('');
- const achieved=p.kpis.filter(k=>kpiResult(k).hit).length;
  const stats=[
   ['Terbit',published,'dari '+total+' konten'],['Diproduksi',production,'dalam proses'],
   ['Direncanakan',planned,'termasuk terjadwal'],['Tugas',done+'/'+p.tasks.length,'selesai'+(overdue?', '+overdue+' terlambat':'')]
@@ -4015,8 +4068,8 @@ function render(){
  if(page!=='settings'&&!(role==='umkm'&&page==='result')&&!names.includes(page))page=resolveSettingsPage(initialPage(user));
  $('pageHead').hidden=page==='home'||(page==='partnerships'&&!!ownProject(workspaceId,user));
  renderNav(names);
- const open=canEditAgency(user),studioPage=page==='studio'&&open;
- $('title').textContent=studioPage?studioGreeting(user.profile):pages[page][0];
+ const open=canEditAgency(user);
+ $('title').textContent=pages[page][0];
  if(page==='settings')$('profileButton').setAttribute('aria-current','page');
  else $('profileButton').removeAttribute('aria-current');
  const action=open&&page==='packages'?['Tambah penawaran','editPack:-1','plus']:null;
