@@ -385,8 +385,6 @@ dialog::backdrop { background: var(--scrim); }
 .auth-brand { margin-bottom: 27px; }
 .auth-story h2 { font-size: clamp(27px,4vw,44px); font-weight: 675; letter-spacing: -.043em; max-width: 15ch; }
 .auth-story>p { margin-top: 10px; }
-.auth-story .match-note { margin-top: 23px; padding: 14px 16px; border-radius: 20px; background: var(--feature); color: var(--feature-ink); }
-.match-note .facts { font-size: 13px; }
 .auth-card h1 { font-size: 27px; letter-spacing: -.037em; margin-bottom: 11px; }
 .auth .formgrid { grid-template-columns: 1fr; }
 .auth .form-actions { padding-top: 0; border-top: 0; }
@@ -460,7 +458,6 @@ dialog::backdrop { background: var(--scrim); }
   .grid { grid-template-columns: 1fr; }
   .auth-shell { grid-template-columns: 1fr; gap: 21px; max-width: 500px; }
   .auth-story,.auth-card { grid-column: 1; grid-row: auto; }
-  .auth-story .match-note { display: none; }
   .auth-brand { margin-bottom: 12px; }
   .auth-story h2 { max-width: 23ch; }
   dialog { width: 100%; max-width: none; max-height: 90dvh; margin: auto 0 0; border-radius: 28px 28px 0 0; }
@@ -1223,7 +1220,6 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .content-table .content-edit-cell { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; }
 }
 
-.studio-overview { align-items: stretch; }
 .agency-profile-card { background: var(--accent-box); color: var(--on-box); }
 .studio-identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .studio-avatar { display: grid; place-items: center; flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 25px; font-weight: 750; }
@@ -1237,16 +1233,6 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .studio-profile-facts .tag { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 5px 10px; background: var(--surface); color: var(--ink); font-size: 13px; }
 .studio-profile-facts .icon { width: 15px; height: 15px; }
 .studio-profile-facts .tag.studio-ready { background: var(--accent); color: var(--on-accent); }
-.studio-summary { display: flex; flex-direction: column; gap: 12px; background: var(--accent); color: var(--on-accent); }
-.studio-summary .facts { display: grid; gap: 6px; margin: 0; }
-.studio-summary .facts>div { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 7px 12px; border: 0; border-radius: 12px; background: color-mix(in srgb,var(--on-accent) 15%,transparent); }
-.studio-summary .facts dt { color: inherit; font-weight: 600; }
-.studio-summary .facts dd { font-size: 21px; font-weight: 700; text-align: right; }
-.studio-summary .facts>div:last-child dd { font-size: 12px; }
-.studio-summary .pill { background: var(--accent-box); color: var(--on-box); }
-.studio-summary .studio-leads { margin-top: auto; min-height: 46px; background: var(--accent-box); color: var(--on-box); border: 0; }
-.studio-summary .studio-leads .icon { width: 18px; height: 18px; }
-@media (hover:hover) { .studio-summary .studio-leads:hover { background: var(--surface); color: var(--ink); } }
 .portfolio-panel { margin-top: clamp(14px,2vw,28px); }
 .portfolio-panel>.row h2 { font-size: clamp(22px,2.1vw,28px); }
 .portfolio-panel .works { gap: 12px; margin-top: 14px; }
@@ -1261,7 +1247,6 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .portfolio-panel .work-result-icon { display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-box); color: var(--on-box); }
 .work-result-icon>.icon { width: 13px; height: 13px; }
 @media (min-width: 901px) {
- .studio-overview { grid-template-columns: minmax(0,1fr) minmax(0,min(37%,440px)); }
  .portfolio-panel .works { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (min-width: 721px) and (hover:hover) and (pointer:fine) {
@@ -1852,6 +1837,49 @@ const extraQuickClients=[
   }}
 ];
 const quickClientIds=['u1',...extraQuickClients.map(client=>client.id)];
+const extraQuickAgencies=[
+ {id:'seed-ramai',owner:'Arif Siregar',email:'kanal-ramai@example.test',clientId:'kilat',
+  campaign:{
+   title:'Layanan setrika kilat Cuci Kilat',scope:'Perkenalkan layanan setrika kilat, waktu pengerjaan, dan cara memesan lewat dua unggahan Instagram.',
+   start:-10,finish:null,metric:{type:'Interaksi',title:'Interaksi pengenalan layanan',target:190,actual:114},source:'Instagram Insights',
+   content:[
+    {title:'Dari keranjang sampai rapi',format:'Video pendek',channel:'Instagram',due:-5,status:'Terbit',target:100,actual:114},
+    {title:'Pilihan layanan dan waktu pengerjaan',format:'Karosel',channel:'Instagram',due:4,status:'Terjadwal',target:90}
+   ],
+   prep:'Sepakati rincian layanan laundry',review:'Periksa foto dan harga per layanan',report:'Kirim rekap interaksi'
+  }},
+ {id:'seed-reka',owner:'Salsa Nurfadilah',email:'ruang-reka@example.test',clientId:'laras',
+  campaign:{
+   title:'Foto katalog Laras Skincare',scope:'Siapkan satu sesi foto produk dan dua unggahan katalog untuk menampilkan tekstur serta ukuran kemasan.',
+   start:-106,finish:-82,metric:{type:'Disimpan',title:'Simpanan foto katalog',target:100,actual:116},source:'Instagram Insights',
+   content:[
+    {title:'Tekstur pelembap harian',format:'Karosel',channel:'Instagram',due:-99,status:'Terbit',target:55,actual:62},
+    {title:'Ukuran dan isi kemasan',format:'Foto',channel:'Instagram',due:-89,status:'Terbit',target:45,actual:54}
+   ],
+   prep:'Siapkan produk dan latar foto',review:'Pilih warna akhir foto katalog',report:'Serahkan foto siap unggah'
+  }},
+ {id:'seed-titik',owner:'Bima Prasetyo',email:'titik-temu@example.test',clientId:'benang',
+  campaign:{
+   title:'Promosi koleksi katun Benang Sore',scope:'Uji dua materi iklan Instagram untuk koleksi katun dan bandingkan jumlah klik selama periode promosi.',
+   start:-62,finish:-32,metric:{type:'Klik iklan',title:'Klik iklan koleksi katun',target:300,actual:344},source:'Pengelola Iklan Meta',
+   content:[
+    {title:'Kemeja katun untuk sehari-hari',format:'Video pendek',channel:'Instagram',due:-55,status:'Terbit',target:150,actual:182},
+    {title:'Warna koleksi katun',format:'Karosel',channel:'Instagram',due:-43,status:'Terbit',target:150,actual:162}
+   ],
+   prep:'Periksa produk dan stok promosi',review:'Periksa kedua materi iklan',report:'Bandingkan hasil dua materi iklan'
+  }},
+ {id:'seed-cari',owner:'Nadia Salsabila',email:'cari-terang@example.test',clientId:'kabut',
+  campaign:{
+   title:'Panduan menginap di Kabut Pagi',scope:'Buat halaman kamar dan artikel rute untuk membantu tamu menemukan penginapan lewat pencarian Google.',
+   start:-112,finish:-86,metric:{type:'Klik organik',title:'Klik dari pencarian Google',target:160,actual:193},source:'Google Search Console',
+   content:[
+    {title:'Kamar dan fasilitas Kabut Pagi',format:'Artikel',channel:'Website',due:-105,status:'Terbit',target:90,actual:112},
+    {title:'Rute dari pusat kota ke Kabut Pagi',format:'Artikel',channel:'Website',due:-96,status:'Terbit',target:70,actual:81}
+   ],
+   prep:'Kumpulkan informasi kamar dan rute',review:'Periksa halaman di hasil pencarian',report:'Rekap klik pencarian organik'
+  }}
+];
+const quickAgencyIds=['a1',...extraQuickAgencies.map(agency=>agency.id)];
 function nexaProfile(){return {name:'NexaSocial Agency',city:'Jakarta Selatan',about:'Pengelolaan media sosial dan iklan untuk bisnis yang ingin membangun interaksi dengan pelanggan.',specialties:['Media sosial','Iklan digital'],sectors:['Kuliner','Fashion','Kecantikan','Jasa','Pariwisata'],capacity:2,portfolio:'Kopi Sela — konsep kalender konten dan seri kampanye kedai kopi.',email:'nexa@example.test',wa:'',art:{style:0,kicker:'Nexa / Seri kopi',title:['Kopi','Sela.'],tag:'Kampanye media sosial'},works:structuredClone(sampleWorks.nexa),packages:[
  {name:'Social Media Starter',service:'Media sosial',price:4000000,duration:'1 bulan',items:'Strategi konten untuk satu akun\nKalender dan 12 konten\nLaporan performa bulanan'},
  {name:'Kelola Akun Kedai',service:'Media sosial',price:2900000,duration:'1 bulan',items:'Kalender unggahan\n8 konten Instagram\nRingkasan interaksi pelanggan'}]}}
@@ -1936,9 +1964,9 @@ function prepareDemoCampaigns(data,client,agency){
  projects.unshift(...missing);
 }
 
-function quickClientCampaign(client,agency,campaign,day){
+function quickClientCampaign(client,agency,campaign,day,id='demo-campaign-'+client.id){
  const date=offset=>plusDay(day,offset);
- const id='demo-campaign-'+client.id,metricId=id+'-metric';
+ const metricId=id+'-metric',lead=agency.owner.split(' ')[0];
  const done=campaign.finish!==null,finished=done?date(campaign.finish):null;
  const confirmed=date(campaign.start),updated=finished||day,due=finished||date(12);
  const content=campaign.content.map(({due:offset,target,actual=null,...post},i)=>({
@@ -1949,18 +1977,36 @@ function quickClientCampaign(client,agency,campaign,day){
  const published=content.filter(post=>post.status==='Terbit').length;
  const tasks=[
   {id:id+'-prep',title:campaign.prep,assignee:client.owner.split(' ')[0],status:'Selesai',due:date(campaign.start+1),updated:date(campaign.start+1),contentId:content[0].id},
-  {id:id+'-review',title:campaign.review,assignee:'Mira',status:done?'Selesai':'Dikerjakan',due:done?date(campaign.finish-3):date(2),updated,contentId:content.at(-1).id},
-  {id:id+'-report',title:campaign.report,assignee:'Raka',status:done?'Selesai':'Belum mulai',due,updated,contentId:''}
+  {id:id+'-review',title:campaign.review,assignee:agency.id==='a1'?'Mira':lead,status:done?'Selesai':'Dikerjakan',due:done?date(campaign.finish-3):date(2),updated,contentId:content.at(-1).id},
+  {id:id+'-report',title:campaign.report,assignee:lead,status:done?'Selesai':'Belum mulai',due,updated,contentId:''}
  ];
  return {
   id,clientId:client.id,clientName:client.name,agencyId:agency.id,agencyName:agency.profile.name,requestedBy:client.id,
   title:campaign.title,scope:campaign.scope,status:done?'done':'active',created:date(campaign.start-2),confirmed,
   ...(done?{finished}:{}),detailsUpdated:updated,
   kpis:[
-   {...campaign.metric,id:metricId,due,updated,source:'Insight media sosial'},
+   {...campaign.metric,id:metricId,due,updated,source:campaign.source||'Insight media sosial'},
    {id:id+'-publishing',title:'Publikasi konten kampanye',type:'Konten terbit',target:content.length,actual:published,due,updated,source:'Kalender konten'}
   ],content,tasks
  };
+}
+function prepareQuickAgencies(data){
+ const day=dayAt(data.offset),until=addMonths(day,1),plan=planById('monthly');
+ for(const {id,owner,email,clientId,campaign} of extraQuickAgencies){
+  if(data.accounts.some(account=>account.id===id))continue;
+  const {id:catalogueId,...profile}=structuredClone(sampleAgencies.find(agency=>agency.id===id));
+  const accessId='demo-monthly-'+catalogueId;
+  profile.email=email;
+  const agency={id,type:'agency',name:profile.name,owner,email,demo:true,profile,verification:demoVerification(),
+   access:{id:accessId,planId:plan.id,start:day,until},
+   history:[{id:accessId,planId:plan.id,amount:plan.price,date:day,method:paymentMethods[0],status:'paid',start:day,until}]};
+  data.accounts.push(agency);
+  const client=data.accounts.find(account=>account.id===clientId&&account.type==='umkm'&&account.demo);
+  if(client){
+   const projectId='demo-campaign-'+id+'-'+clientId,projects=data.projects??=[];
+   if(!projects.some(project=>project.id===projectId))projects.unshift(quickClientCampaign(client,agency,campaign,day,projectId));
+  }
+ }
 }
 function prepareQuickClients(data,agency){
  const day=dayAt(data.offset);
@@ -2005,7 +2051,7 @@ function seedDB(){
 }
 function prepareDemoPreset(data){
  const version=data.demoPreset??0;
- if(version>=5)return false;
+ if(version>=6)return false;
  const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
  const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
  if(client&&agency&&version<1){
@@ -2025,9 +2071,12 @@ function prepareDemoPreset(data){
  if(client&&agency?.profile&&version<2)prepareDemoCampaigns(data,client,agency);
  if(version<3)prepareQuickClients(data,agency);
  if(version<4)data.accounts=data.accounts.filter(account=>!(account.id==='ops1'&&account.demo&&account.type==='ops'));
- data.accounts.forEach(account=>{if(account.type==='agency'&&account.profile?.packages)ensureOfferIds(account.profile.packages)});
- if(agency?.profile)seedOfferInterests(data,agency);
- data.demoPreset=5;
+ if(version<5){
+  data.accounts.forEach(account=>{if(account.type==='agency'&&account.profile?.packages)ensureOfferIds(account.profile.packages)});
+  if(agency?.profile)seedOfferInterests(data,agency);
+ }
+ prepareQuickAgencies(data);
+ data.demoPreset=6;
  return true;
 }
 function seedOfferInterests(data,agency){
@@ -2086,8 +2135,10 @@ function accountStatus(a){
 function agencyView(a){return {...a.profile,id:a.id,ownerId:a.id,demo:a.demo,verified:verified(a),live:active(a)}}
 function clientView(a){return {...a.brief,id:a.id,name:a.name,ownerId:a.id,demo:a.demo,live:verified(a),offerInterests:a.offerInterests}}
 function agencies(){
- const own=db.accounts.filter(a=>a.type==='agency'&&a.profile?.packages.length&&canEditAgency(a)).map(agencyView);
- return [...own,...sampleAgencies.map(s=>({...s,ownerId:null,demo:true,verified:true,live:true}))];
+ const registered=db.accounts.filter(a=>a.type==='agency');
+ const own=registered.filter(a=>a.profile?.packages.length&&canEditAgency(a)).map(agencyView);
+ const catalogue=sampleAgencies.filter(sample=>!registered.some(account=>account.id===sample.id));
+ return [...own,...catalogue.map(s=>({...s,ownerId:null,demo:true,verified:true,live:true}))];
 }
 const agencyById=id=>agencies().find(a=>a.id===id);
 function myAgency(){const a=me();return a?.type==='agency'?agencyView(a):null}
@@ -2348,9 +2399,6 @@ function renderPosters(){
  });
 }
 // ---------- Sisi usaha kecil ----------
-function matchNote(topic,label,rows){
- return `<div class="match-note"><p class="match-note-label">${esc(label)}</p><h3>${esc(topic)}</h3>${facts(rows)}</div>`;
-}
 function home(){
  const a=me(),firstName=(a.owner||a.name).trim().split(/\s+/)[0];
  const projects=ownProjects(a).filter(project=>project.status==='active');
@@ -2501,22 +2549,12 @@ function studio(){
   ['Industri klien',a.sectors.length?tags(a.sectors):'Belum diisi'],
   ['Kesediaan',`<span class="tag${a.capacity>0?' studio-ready':''}">${a.capacity>0?icon('check'):''}${agencyAvailability(a)}</span>`]
  ];
- return hint+`<div class="layout studio-overview">
-  <section class="panel agency-profile-card" aria-labelledby="studio-agency-title">
+ return hint+`<section class="panel agency-profile-card" aria-labelledby="studio-agency-title">
    <div class="studio-identity"><span class="studio-avatar" aria-hidden="true">${esc(initial)}</span><div>
     <h2 id="studio-agency-title">${esc(a.name)}</h2><p>${esc(a.about||'Belum ada deskripsi agensi.')}</p>
    </div></div>
    <dl class="studio-profile-facts">${questions.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-  </section>
-  <aside class="summary studio-summary" aria-labelledby="studio-summary-title">
-   <h2 id="studio-summary-title">Ringkasan studio</h2>
-   <dl class="facts">
-    <div><dt>Penawaran layanan</dt><dd>${a.packages.length}</dd></div>
-    <div><dt>Peluang cocok</dt><dd>${eligibleLeads().length}</dd></div>
-   </dl>
-   <button type="button" class="secondary studio-leads" data-do="leads">Lihat peluang UMKM${icon('arrow-right')}</button>
-  </aside>
- </div>${portfolioPanel(a)}`;
+ </section>${portfolioPanel(a)}`;
 }
 function editProfile(){
  const a=me().profile;
@@ -2622,7 +2660,7 @@ function leads(){
    <div class="lead-interest-cell" role="cell"><small class="lead-cell-label" aria-hidden="true">Penawaran yang diminati</small>${interest?`<span class="lead-interest">${esc(interest.name)}</span>`:'<span class="hint">Belum memilih</span>'}</div>
    <div class="lead-money" role="cell"><small class="lead-cell-label" aria-hidden="true">Harga</small>${interest?`<strong>${money(interest.price)}</strong>`:'<span class="hint">—</span>'}</div>
    <div class="lead-money" role="cell"><small class="lead-cell-label" aria-hidden="true">Batas anggaran</small><strong>${money(client.budget)}</strong></div>
-   <div class="lead-action" role="cell"><button type="button" class="detail" data-do="client:${esc(client.id)}">Lihat kebutuhan${icon('arrow-up-right')}</button></div>
+   <div class="lead-action" role="cell"><button type="button" class="detail" data-do="client:${esc(client.id)}" aria-label="Lihat ${esc(client.name)}">Lihat${icon('arrow-up-right')}</button></div>
   </article>`;
  }).join('');
  return `<div class="leads-directory"><div class="leads-board" role="table" aria-label="Daftar peluang UMKM">
@@ -3761,10 +3799,10 @@ function resetDemo(){
 // ---------- Masuk, daftar, keluar ----------
 function authHeading(){return authTab==='login'?'Masuk ke MarkMatch':'Buat akun baru'}
 function quickAccess(){
- const ids=[...quickClientIds,'a1'];
+ const ids=[...quickClientIds,...quickAgencyIds];
  const options=ids.map(id=>db.accounts.find(account=>account.id===id&&account.demo)).filter(Boolean).map(account=>({
   value:account.id,label:displayName(account),
-  detail:account.type==='umkm'?['UMKM',...clientIndustries(account.brief||{})].join(', '):roleLabel[account.type]
+  detail:[roleLabel[account.type],...(account.type==='umkm'?clientIndustries(account.brief||{}):account.profile.specialties)].join(', ')
  }));
  const control=pickControl('Akses cepat','quickAccount','list','','Pilih akun',`data-options="${esc(JSON.stringify(options))}"`);
  return `<div class="demo">${field('Akses cepat','quickAccount-trigger',control)}</div>`;
@@ -3779,8 +3817,7 @@ function authBody(){
 }
 function authHTML(){
  const tabs=`<div class="seg" role="group" aria-label="Masuk atau daftar">${[['login','Masuk'],['signup','Daftar']].map(([k,l])=>`<button type="button" data-do="authTab:${k}" aria-pressed="${authTab===k}">${l}</button>`).join('')}</div>`;
- const sample=nexaProfile(),example=sample.packages[1];
- return `<div class="auth-shell"><section class="auth-card"><div class="auth-brand">${LOGO}<span>MarkMatch</span></div><h1 id="authTitle">${authHeading()}</h1>${tabs}<div id="authBody">${authBody()}</div></section><section class="auth-story" aria-labelledby="story-title"><h2 id="story-title">Cocokkan kebutuhan, bukan coba-coba.</h2><p>Temukan layanan pemasaran dan agensi terverifikasi yang sesuai dengan kebutuhan usahamu.</p>${matchNote(example.name,'Contoh penawaran '+sample.name,[['Layanan',example.service],['Harga jasa',money(example.price)],['Durasi',example.duration]])}</section></div>`;
+ return `<div class="auth-shell"><section class="auth-card"><div class="auth-brand">${LOGO}<span>MarkMatch</span></div><h1 id="authTitle">${authHeading()}</h1>${tabs}<div id="authBody">${authBody()}</div></section><section class="auth-story" aria-labelledby="story-title"><h2 id="story-title">Cocokkan kebutuhan, bukan coba-coba.</h2><p>Temukan layanan pemasaran dan agensi terverifikasi yang sesuai dengan kebutuhan usahamu.</p></section></div>`;
 }
 function renderAuth(){$('auth').innerHTML=authHTML();playMotion($('auth').querySelector('.auth-card'),'auth')}
 // Ganti Masuk/Daftar: penanda tab bergeser, formulir lama memudar, lalu formulir baru muncul
@@ -3819,7 +3856,7 @@ function logout(){
  sessionId=null;writeSession(null);render();window.scrollTo(0,0);notify('Kamu sudah keluar.');
 }
 function quickLogin(id){
- if(!quickClientIds.includes(id)&&id!=='a1')return;
+ if(!quickClientIds.includes(id)&&!quickAgencyIds.includes(id))return;
  db=loadDB();
  const acct=db.accounts.find(a=>a.id===id&&a.demo);
  if(acct)enter(acct);
