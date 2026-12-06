@@ -378,29 +378,79 @@ dialog::backdrop { background: var(--scrim); }
 .toast { position: fixed; z-index: 50; bottom: max(16px,calc(env(safe-area-inset-bottom) + 10px)); right: max(18px,calc(env(safe-area-inset-right) + 12px)); max-width: min(400px,calc(100% - 36px)); background: var(--on-box); color: var(--accent-box); padding: 13px 16px; border-radius: 15px; box-shadow: var(--shadow); }
 
 /* Sign in and registration */
-.auth { min-height: 100dvh; display: grid; place-items: center; padding: 58px 18px 24px; }
-.auth-shell { display: grid; grid-template-columns: minmax(0,1fr) minmax(280px,1fr); align-items: start; gap: clamp(22px,4vw,58px); width: min(100%,945px); padding: clamp(22px,4vw,43px); border-radius: 30px; background: var(--surface); }
-.auth-story { grid-column: 1; grid-row: 1; padding: 7px 0; }
-.auth-card { grid-column: 2; grid-row: 1; }
-.auth-brand { margin-bottom: 27px; }
-.auth-story h2 { font-size: clamp(27px,4vw,44px); font-weight: 675; letter-spacing: -.043em; max-width: 15ch; }
-.auth-story>p { margin-top: 10px; }
-.auth-card h1 { font-size: 27px; letter-spacing: -.037em; margin-bottom: 11px; }
-.auth .formgrid { grid-template-columns: 1fr; }
-.auth .form-actions { padding-top: 0; border-top: 0; }
-.auth .form-actions .primary { width: 100%; }
-.seg { display: flex; gap: 3px; margin-bottom: 15px; padding: 3px; background: var(--layer-high); border-radius: 999px; }
-.seg button { flex: 1; min-height: 38px; border-radius: 999px; font-weight: 650; }
-.seg button[aria-pressed="true"] { color: var(--accent); }
-.demo { display: grid; gap: 7px; margin-bottom: 16px; }
+.auth {
+ --auth-page-inset: clamp(20px,7.6vh,64px);
+ --auth-field-gap: 24px;
+ --auth-control-size: 56px;
+ min-block-size: 100dvh; display: grid; place-items: center;
+ padding: var(--auth-page-inset) clamp(16px,5.6vw,80px);
+}
+.auth-shell {
+ display: grid; grid-template-columns: minmax(0,6fr) minmax(0,7fr); align-items: center;
+ gap: clamp(32px,5.6vw,80px); width: min(100%,1280px);
+ min-block-size: min(712px,calc(100dvh - 2 * var(--auth-page-inset)));
+ padding: clamp(32px,5.2vw,64px) clamp(32px,5.6vw,80px);
+ border-radius: 36px; background: var(--surface);
+}
+.auth-story { grid-area: 1 / 1; }
+.auth-card { grid-area: 1 / 2; min-width: 0; }
+.auth-brand { width: fit-content; font-size: 26px; }
+.auth-brand .mark { width: 38px; height: 36px; }
+.auth-story h2 {
+ max-width: 16ch; margin-block-start: clamp(24px,3vw,40px);
+ font-size: clamp(32px,3.6vw,48px); line-height: 1.16; font-weight: 790; letter-spacing: -.04em;
+}
+.auth-story>p { max-width: 36ch; margin-block-start: 20px; font-size: clamp(16px,1.45vw,18px); }
+.auth-card h1 { font-size: clamp(28px,3vw,36px); font-weight: 790; letter-spacing: -.036em; }
+.auth .formgrid { grid-template-columns: minmax(0,1fr); gap: var(--auth-field-gap) 16px; }
+#signupForm .formgrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#signupForm .formgrid>.field { align-content: end; }
+.auth .form-actions { margin-block-start: 28px; padding-block-start: 0; border-top: 0; }
+.auth .form-actions .primary { width: 100%; min-block-size: var(--auth-control-size); font-size: 16px; }
+.auth .field { gap: 8px; }
+.auth .field label,.typepick legend { font-size: 14px; font-weight: 700; }
+.auth .field input:not([type=hidden]),.auth .pick-trigger {
+ min-block-size: var(--auth-control-size); padding-inline: 16px; border-radius: 18px; font-size: 16px;
+}
+.auth .field input:not([type=hidden]) { background: var(--layer); }
+.auth .password-control input:not([type=hidden]) { padding-inline-end: 54px; }
+.auth .password-control .input-action { inset-inline-end: 8px; width: 40px; height: 40px; }
+.seg {
+ display: flex; gap: 4px; margin-block: 24px 28px; padding: 4px;
+ background: var(--layer-high); border-radius: 999px;
+}
+.seg button { flex: 1; min-height: 52px; border-radius: 999px; font-size: 16px; font-weight: 700; }
+.seg button[aria-pressed="true"] { color: var(--on-accent); }
+.demo { margin-block-end: var(--auth-field-gap); }
 .demo .pick-trigger { border-color: transparent; background: var(--accent-box); color: var(--on-box); font-weight: 650; }
 .demo .pick-trigger[aria-expanded="true"] { border-color: var(--accent); }
 @media (hover:hover) { .demo .pick-trigger:hover { border-color: var(--accent); } }
-.typepick { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; min-width: 0; padding: 0; margin: 0; border: 0; }
-.typepick legend { padding: 0; margin-bottom: 7px; font-weight: 650; }
-.choice { display: flex; align-items: start; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
-.choice small { display: block; color: var(--muted); }
-.choice:has(input:checked) { background: var(--accent-box); color: var(--on-box); }
+.typepick { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; min-width: 0; padding: 0; margin: 0; border: 0; }
+.typepick legend { padding: 0; margin-block-end: 8px; }
+.choice {
+ display: flex; align-items: center; gap: 10px; min-block-size: var(--auth-control-size); padding: 8px 16px;
+ border: 1px solid var(--line); border-radius: 18px; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.choice:has(input:checked) { border-color: var(--accent); background: var(--accent-box); color: var(--on-box); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice input:focus-visible { outline: none; }
+@media (max-width:840px) {
+ .auth { --auth-field-gap: 18px; --auth-control-size: 50px; }
+ .auth-shell { grid-template-columns: minmax(0,1fr); min-block-size: 0; max-width: 520px; padding: clamp(18px,4vw,32px); gap: 20px; border-radius: 28px; }
+ .auth-story { grid-area: 1 / 1; }
+ .auth-card { grid-area: 2 / 1; }
+ .auth-brand { font-size: 22px; }
+ .auth-brand .mark { width: 32px; height: 31px; }
+ .auth-story h2,.auth-story>p { display: none; }
+ .seg { margin-block: 16px 20px; }
+ .seg button { min-height: 44px; }
+ .auth .form-actions { margin-block-start: 22px; }
+}
+@media (max-width:520px) {
+ #signupForm .formgrid { grid-template-columns: minmax(0,1fr); }
+ .typepick { gap: 10px; }
+ .typepick .choice { padding-inline: 10px; }
+}
 
 @media(max-width:1050px) { .grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:900px) {
@@ -456,10 +506,6 @@ dialog::backdrop { background: var(--scrim); }
   .filters { flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
   .chip { flex: none; white-space: nowrap; }
   .grid { grid-template-columns: 1fr; }
-  .auth-shell { grid-template-columns: 1fr; gap: 21px; max-width: 500px; }
-  .auth-story,.auth-card { grid-column: 1; grid-row: auto; }
-  .auth-brand { margin-bottom: 12px; }
-  .auth-story h2 { max-width: 23ch; }
   dialog { width: 100%; max-width: none; max-height: 90dvh; margin: auto 0 0; border-radius: 28px 28px 0 0; }
   .modal-head { touch-action: none; padding-top: 24px; }
   /* Garis pegangan: tanda bahwa lembar bisa digeser ke bawah untuk ditutup */
@@ -634,11 +680,11 @@ body,.top,.main,.panel,.summary,.lead,.empty,.auth-shell,.auth-card,.card {
 /* The sign-in tab thumb slides to the chosen tab. */
 .seg { position: relative; isolation: isolate; }
 .seg::before {
-  content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 4.5px);
-  border-radius: 999px; background: var(--surface);
+  content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px);
+  border-radius: 999px; background: var(--accent);
   transition: translate var(--motion-spatial-fast) var(--motion-spatial);
 }
-.seg:has(button:last-child[aria-pressed="true"])::before { translate: calc(100% + 3px); }
+.seg:has(button:last-child[aria-pressed="true"])::before { translate: calc(100% + 4px); }
 /* Default entrance for browsers without discrete display/top-layer transitions. */
 dialog[open] {
   animation:
@@ -2221,7 +2267,7 @@ function empty(title,desc,action=''){return `<div class="empty"><h3>${esc(title)
 function field(label,name,control,wide=false){return `<div class="field${wide?' wide':''}"><label for="${name}">${esc(label)}</label>${control}</div>`}
 function input(label,name,value,type='text',attrs='required maxlength="120"',wide=false){return field(label,name,`<input id="${name}" name="${name}" type="${type}" value="${esc(value)}" ${attrs}>`,wide)}
 function passwordField(label,attrs){
- return field(label,'password',`<div class="password-control"><input id="password" name="password" type="password" ${attrs}><button type="button" class="input-action" data-password-toggle aria-label="Tampilkan kata sandi" aria-controls="password">${icon('eye')}</button></div>`,true);
+ return field(label,'password',`<div class="password-control"><input id="password" name="password" type="password" ${attrs}><button type="button" class="input-action" data-password-toggle aria-label="Tampilkan kata sandi" aria-controls="password">${icon('eye')}</button></div>`);
 }
 function choose(label,name,values,value,wide=false){return pickField(label,name,values.map(v=>({value:v,label:serviceLabel(v)})),value,wide)}
 // Kolom uang menampilkan titik ribuan saat diketik, misalnya 3.000.000
@@ -3812,12 +3858,29 @@ function authBody(){
   const loginForm=form('loginForm',input('Email','email','','email','maxlength="120" autocomplete="off"',true)+passwordField('Kata sandi','maxlength="64" autocomplete="off"'),'Masuk');
   return quickAccess()+loginForm;
  }
- const picker=`<fieldset class="typepick wide"><legend>Jenis akun</legend>${[['umkm','UMKM','Cari agensi yang cocok'],['agency','Agensi','Temukan UMKM yang cocok']].map(([v,t,d],i)=>`<label class="choice"><input type="radio" name="type" value="${v}"${i===0?' checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</fieldset>`;
- return form('signupForm',picker+input('Nama usaha','name','','text','maxlength="80" autocomplete="off"',true)+input('Nama penanggung jawab','owner','','text','maxlength="80" autocomplete="off"',true)+input('Email','email','','email','maxlength="120" autocomplete="off"',true)+passwordField('Kata sandi','maxlength="64" autocomplete="off"'),'Buat akun');
+ const picker=`<fieldset class="typepick wide"><legend>Jenis akun</legend>${Object.entries(roleLabel).map(([type,label])=>
+  `<label class="choice"><input type="radio" name="type" value="${type}"${type==='umkm'?' checked':''}><span>${label}</span></label>`
+ ).join('')}</fieldset>`;
+ const fields=input('Nama usaha','name','','text','maxlength="80" autocomplete="off"')+
+  input('Nama penanggung jawab','owner','','text','maxlength="80" autocomplete="off"')+
+  input('Email','email','','email','maxlength="120" autocomplete="off"')+
+  passwordField('Kata sandi','maxlength="64" autocomplete="off"');
+ return form('signupForm',picker+fields,'Buat akun');
 }
 function authHTML(){
- const tabs=`<div class="seg" role="group" aria-label="Masuk atau daftar">${[['login','Masuk'],['signup','Daftar']].map(([k,l])=>`<button type="button" data-do="authTab:${k}" aria-pressed="${authTab===k}">${l}</button>`).join('')}</div>`;
- return `<div class="auth-shell"><section class="auth-card"><div class="auth-brand">${LOGO}<span>MarkMatch</span></div><h1 id="authTitle">${authHeading()}</h1>${tabs}<div id="authBody">${authBody()}</div></section><section class="auth-story" aria-labelledby="story-title"><h2 id="story-title">Cocokkan kebutuhan, bukan coba-coba.</h2><p>Temukan layanan pemasaran dan agensi terverifikasi yang sesuai dengan kebutuhan usahamu.</p></section></div>`;
+ const tabs=`<div class="seg" role="group" aria-label="Masuk atau daftar">${[['signup','Daftar'],['login','Masuk']].map(([key,label])=>
+  `<button type="button" data-do="authTab:${key}" aria-pressed="${authTab===key}">${label}</button>`
+ ).join('')}</div>`;
+ return `<div class="auth-shell">
+  <section class="auth-card" aria-labelledby="authTitle">
+   <h1 id="authTitle">${authHeading()}</h1>${tabs}<div id="authBody">${authBody()}</div>
+  </section>
+  <aside class="auth-story">
+   <div class="auth-brand">${LOGO}<span>MarkMatch</span></div>
+   <h2>Temukan agensi untuk usahamu</h2>
+   <p>Pilih layanan pemasaran berdasarkan kebutuhan dan anggaran usahamu.</p>
+  </aside>
+ </div>`;
 }
 function renderAuth(){$('auth').innerHTML=authHTML();playMotion($('auth').querySelector('.auth-card'),'auth')}
 // Ganti Masuk/Daftar: penanda tab bergeser, formulir lama memudar, lalu formulir baru muncul
