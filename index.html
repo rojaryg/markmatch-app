@@ -1760,6 +1760,86 @@ function nexaProfile(){return {name:'NexaSocial Agency',city:'Jakarta Selatan',a
  {name:'Social Media Starter',service:'Media sosial',price:4000000,duration:'1 bulan',items:'Strategi konten untuk satu akun\nKalender dan 12 konten\nLaporan performa bulanan'},
  {name:'Kelola Akun Kedai',service:'Media sosial',price:2900000,duration:'1 bulan',items:'Kalender unggahan\n8 konten Instagram\nRingkasan interaksi pelanggan'}]}}
 
+function demoCampaigns(day,client,agency){
+ const date=offset=>plusDay(day,offset);
+ const pair={clientId:client.id,agencyId:agency.id,clientName:client.name,agencyName:agency.profile.name,requestedBy:client.id};
+ const finished=date(-24);
+ const kpi=(id,title,type,target,actual,due,source,note,updated=day)=>({id,title,type,target,actual,due:date(due),source,note,updated});
+ const post=(id,title,format,pillar,status,due,metric,target,actual,note)=>{
+  const [type,projectKpi]=metric;
+  return {id,title,format,pillar,status,due:date(due),channel:'Instagram',
+   kpi:projectKpi?'project:'+projectKpi:'metric:'+type,tracking:{type,target,actual},note,
+   updated:status==='Terbit'?date(due+1):day};
+ };
+ const task=(id,title,assignee,status,due,contentId,note)=>({id,title,assignee,status,due:date(due),contentId,note,
+  updated:status==='Selesai'?date(due):day});
+
+ const archived={
+  ...pair,id:'demo-dinda-introductions',title:'Kenalan dengan Kopi Dinda',status:'done',created:date(-47),confirmed:date(-45),finished,detailsUpdated:finished,
+  scope:'Perkenalkan kedai dan menu andalan ke warga sekitar lewat empat unggahan Instagram. Perbarui informasi lokasi, jam buka, dan cara pesan.',
+  kpis:[
+   kpi('intro-reach','Jangkauan pengenalan kedai','Jangkauan',10000,12640,-24,'Instagram Insights','Jangkauan unik akun selama kampanye.',finished),
+   kpi('intro-profile','Kunjungan ke profil kedai','Kunjungan profil',300,412,-24,'Instagram Insights','Profil menampilkan info lokasi, menu, dan cara pesan.',finished),
+   kpi('intro-posts','Publikasi seri pengenalan','Konten terbit',4,4,-24,'Rekap kalender konten','Keempat unggahan dipublikasikan sesuai jadwal.',finished)
+  ],content:[
+   post('intro-store','Dari mana Kopi Dinda bermula','Video pendek','Di balik layar','Terbit',-41,['Jangkauan','intro-reach'],3000,3820,'Reels 20 detik tentang cerita kedai dan proses seduh.'),
+   post('intro-menu','Tiga pilihan kopi untuk kunjungan pertama','Karosel','Informasi','Terbit',-37,['Disimpan'],45,61,'Karosel menu dengan foto dan kisaran harga per minuman.'),
+   post('intro-location','Cara mampir ke Kopi Dinda','Video pendek','Informasi','Terbit',-32,['Kunjungan profil','intro-profile'],80,118,'Tunjukkan patokan jalan menuju kedai dan sematkan petunjuk lokasi.'),
+   post('intro-regular','Kenapa Naya selalu pesan kopi susu','Foto','Testimoni','Terbit',-28,['Interaksi'],90,106,'Kutipan pelanggan tetap dan foto pesanannya.')
+  ],tasks:[
+   task('intro-audit','Rapikan bio dan jam buka','Raka','Selesai',-43,'intro-location','Jam buka dan tautan lokasi sudah diperiksa bersama Dinda.'),
+   task('intro-shoot','Ambil foto menu dan video kedai','Mira','Selesai',-42,'intro-store','Foto dan video sudah dipilih untuk empat unggahan.'),
+   task('intro-close','Kirim rekap kampanye ke pemilik kedai','Raka','Selesai',-24,'','Rekap mencatat 12.640 akun dijangkau dan 412 kunjungan profil.')
+  ]
+ };
+ const current={
+  ...pair,id:'demo-dinda-weekend',title:'Menu akhir pekan Kopi Dinda',status:'active',created:date(-16),confirmed:date(-14),detailsUpdated:day,
+  scope:'Kenalkan paket kopi dan roti untuk akhir pekan. Agensi menyiapkan delapan unggahan Instagram, menjaga jadwal terbit, dan memantau kunjungan serta klik tautan pesanan.',
+  kpis:[
+   kpi('weekend-reach','Jangkauan promosi akhir pekan','Jangkauan',16000,12400,14,'Instagram Insights','Performa akun selama kampanye dihitung berdasarkan akun unik.'),
+   kpi('weekend-orders','Klik tautan pemesanan','Klik tautan',180,112,14,'Instagram Insights','Klik pada tautan Instagram yang menuju halaman pesan.'),
+   kpi('weekend-posts','Publikasi rencana konten','Konten terbit',8,4,14,'Rekap kalender konten','Empat dari delapan unggahan sudah diterbitkan.'),
+   kpi('weekend-interaction','Tingkat interaksi kampanye','Tingkat interaksi',4,4.6,14,'Instagram Insights','Akun yang berinteraksi dibagi akun yang dijangkau sejak kampanye dimulai.')
+  ],content:[
+   post('weekend-teaser','Intip menu akhir pekan','Video pendek','Promosi','Terbit',-12,['Jangkauan','weekend-reach'],3500,4860,'Reels 15 detik menampilkan kopi susu dan roti panggang.'),
+   post('weekend-menu','Pilih pasangan kopi dan rotimu','Karosel','Edukasi','Terbit',-9,['Disimpan'],60,83,'Setiap halaman memuat satu paduan rasa dan harga paket.'),
+   post('weekend-how-to','Cara pesan sebelum mampir','Cerita','Informasi','Terbit',-6,['Klik tautan','weekend-orders'],40,52,'Tiga cerita Instagram dengan tautan pemesanan di bagian akhir.'),
+   post('weekend-kitchen','Roti pertama dari dapur pagi ini','Video pendek','Di balik layar','Terbit',-3,['Tayangan video'],3000,2740,'Video proses panggang dengan cuplikan roti keluar dari oven.'),
+   post('weekend-promo','Paket Sabtu dan Minggu','Foto','Promosi','Terjadwal',1,['Klik tautan','weekend-orders'],50,null,'Materi final sudah disetujui. Gunakan tautan pesanan dari bio.'),
+   post('weekend-review','Pilihan pelanggan di akhir pekan','Karosel','Testimoni','Siap ditinjau',4,['Interaksi'],110,null,'Dinda meninjau kutipan pelanggan sebelum konten diterbitkan.'),
+   post('weekend-staff','Pilihan barista minggu ini','Video pendek','Edukasi','Dikerjakan',8,['Tayangan video'],2800,null,'Potongan video sudah dipilih. Narasi dan teks layar sedang dikerjakan.'),
+   post('weekend-wrap','Menu yang paling sering dipesan','Foto','Komunitas','Direncanakan',12,['Interaksi'],90,null,'Pilih menu berdasarkan rangkuman pesanan dua akhir pekan.')
+  ],tasks:[
+   task('weekend-brief','Sepakati pesan promosi dan harga paket','Raka','Selesai',-13,'weekend-teaser','Dinda sudah menyetujui pesan utama kampanye dan harga paket.'),
+   task('weekend-assets','Ambil foto menu dan cuplikan dapur','Mira','Selesai',-10,'weekend-kitchen','Foto menu dan cuplikan proses panggang siap dipakai.'),
+   task('weekend-links','Cek tautan pemesanan dari Instagram','Raka','Selesai',-7,'weekend-how-to','Tautan sudah diuji dari cerita Instagram dan bio.'),
+   task('weekend-approve','Tinjau kutipan pelanggan','Dinda','Dikerjakan',2,'weekend-review','Konfirmasi pilihan kutipan sebelum penguncian desain.'),
+   task('weekend-edit','Sunting Reels pilihan barista','Mira','Dikerjakan',6,'weekend-staff','Tambahkan teks layar untuk penonton tanpa suara.'),
+   task('weekend-report','Siapkan rekap mingguan kampanye','Raka','Belum mulai',10,'','Cantumkan jangkauan, klik pemesanan, dan konten dengan interaksi tertinggi.')
+  ]
+ };
+ return [archived,current];
+}
+
+function prepareDemoCampaigns(data,client,agency){
+ const [archived,current]=demoCampaigns(dayAt(data.offset),client,agency);
+ const works=[
+  workOf(archived.title,client.name,'Kuliner','Media sosial',Number(archived.finished.slice(0,4)),
+   'Seri Instagram yang memperkenalkan kedai, menu andalan, dan petunjuk lokasi kepada pelanggan sekitar.',
+   '12.640 akun dijangkau\n412 kunjungan profil\n4 unggahan terbit sesuai jadwal'),
+  workOf('Kampanye kelas perdana','Studio Langkah','Jasa','Iklan digital',2025,
+   'Kampanye Instagram untuk mengisi kelas kebugaran pemula dengan tiga versi video dan formulir minat.',
+   '76 pendaftaran kelas perdana\nBiaya per prospek turun dari Rp27.000 ke Rp18.000')
+ ];
+ const portfolio=agency.profile.works;
+ portfolio.unshift(...works.filter(work=>!portfolio.some(item=>item.title===work.title&&item.client===work.client)));
+
+ const projects=data.projects??=[];
+ const missing=[archived,current].filter(candidate=>!projects.some(project=>project.id===candidate.id||
+  (candidate.status==='active'&&project.clientId===client.id&&project.agencyId===agency.id&&['active','pending'].includes(project.status))));
+ projects.unshift(...missing);
+}
+
 // ---------- Waktu (tanggal demo bisa dimajukan) ----------
 function dayAt(offset){return new Date(Date.now()+7*3600000+offset*dateUnit).toISOString().slice(0,10)}
 function plusDay(day,n){return new Date(Date.parse(day+'T00:00:00Z')+n*dateUnit).toISOString().slice(0,10)}
@@ -1783,10 +1863,10 @@ function seedDB(){
  return fresh;
 }
 function prepareDemoPreset(data){
- if(data.demoPreset===1)return false;
+ if(data.demoPreset===2)return false;
  const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
  const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
- if(client&&agency){
+ if(client&&agency&&data.demoPreset!==1){
   const day=dayAt(data.offset),plan=planById('single'),id='demo-single-nexa';
   client.brief??={goal:'Menambah pesanan',obstacle:'Akun jarang terurus',channel:'Instagram',sector:'Kuliner',budget:3000000,email:'dinda@example.test',wa:''};
   if(!client.rights.some(right=>right.agencyId===agency.id)){
@@ -1800,7 +1880,8 @@ function prepareDemoPreset(data){
    if(invoice)Object.assign(invoice,{date:day,start:day,until});
   }
  }
- data.demoPreset=1;
+ if(client&&agency?.profile)prepareDemoCampaigns(data,client,agency);
+ data.demoPreset=2;
  return true;
 }
 // Data lama belum punya daftar karya. Akun agensi contoh langsung diberi karya contoh.
@@ -1817,7 +1898,7 @@ let cachedDB=null;
 function loadDB(){
  const raw=read(dbKey,null);
  if(raw&&Array.isArray(raw.accounts)){
-  const preset=prepareDemoPreset(raw),works=addWorks(raw);
+  const works=addWorks(raw),preset=prepareDemoPreset(raw);
   if(preset||works)write(dbKey,raw);
   return cachedDB=raw;
  }
