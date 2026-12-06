@@ -850,10 +850,13 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 }
 /* Dialog edit profil */
 @media (min-width: 721px) {
- #dialog:has(.profile-editor) { width: min(800px,calc(100vw - 36px)); scroll-padding-block: 73px 84px; }
+ #dialog:has(.profile-editor) { width: min(800px,calc(100vw - 36px)); scroll-padding-block-end: 84px; }
  #dialog:has(.profile-editor) .modal-head h2 { font-size: clamp(24px,2.4vw,30px); }
  #profileForm:has(.profile-editor)>.form-actions {
-  position: sticky; z-index: 1; bottom: 0; margin: 15px -23px -22px; padding: 10px 23px 18px; background: var(--surface);
+  position: sticky; z-index: 1; bottom: 0;
+  margin: var(--space-section) calc(-1 * var(--dialog-inset)) calc(-1 * var(--dialog-inset));
+  padding: var(--space-related) var(--dialog-inset) 18px;
+  background: var(--surface);
  }
  #profileForm:has(.profile-editor)>.form-actions button { min-height: 44px; }
 }
@@ -1380,6 +1383,67 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  .settings-content { padding: 0; border: 0; }
  .settings-content>.settings-back { display: inline-flex; margin: 0 0 9px -7px; min-height: 44px; }
  .settings-row { flex-wrap: wrap; }
+}
+
+@media (min-width: 721px) {
+ :root {
+  --space-control: 8px;
+  --space-related: 12px;
+  --space-group: 16px;
+  --space-section: 24px;
+ }
+
+ .page-head { gap: var(--space-group); margin-block-end: var(--space-section); }
+ .layout,.stack,.grid,.package-cards,.portfolio-panel .works,
+ .workspace-summary,.workspace-kpi-grid { gap: var(--space-group); }
+ .portfolio-panel { margin-block-start: var(--space-section); }
+ .portfolio-panel .works { margin-block-start: var(--space-group); }
+ .leads-rows,.workspace-counts,.workspace-kpi-data,.workspace-calendar-tools,.workspace-day-detail {
+  gap: var(--space-related);
+ }
+ #view > .notice { margin-block-end: var(--space-section); }
+
+ .actions,.modal-actions,.contact-links,.form-actions { gap: var(--space-related); }
+ .panel .actions:not(:empty),.summary .actions:not(:empty),
+ .lead .actions:not(:empty),.empty .actions:not(:empty) { margin-block-start: var(--space-group); }
+ .field { gap: var(--space-control); }
+ .formgrid,.profile-editor { gap: var(--space-group); }
+ .form-actions { margin-block-start: var(--space-section); padding-block-start: var(--space-group); }
+
+ #dialog { --dialog-inset: var(--space-section); scroll-padding-block-start: 86px; }
+ #dialog .modal-body { padding: 0 var(--dialog-inset) var(--dialog-inset); }
+ #dialog .modal-head {
+  gap: var(--space-group);
+  padding: 20px var(--dialog-inset) var(--space-related);
+  margin: 0 calc(-1 * var(--dialog-inset)) var(--space-group);
+ }
+ #modalContent {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--space-group);
+ }
+ /* Gaps between dialog sections belong to the container. */
+ #modalContent > :where(.actions,.modal-actions,.contact-links,.facts,.info,.form-note,.fold,.offer-pick,.ledger,.audit-title) {
+  margin-block: 0;
+ }
+ #modalContent > .actions:empty { display: none; }
+ #modalContent > .offer { display: grid; gap: var(--space-related); padding-block-end: var(--space-group); }
+ #modalContent > .offer > :is(.pkg,.why) { margin-block: 0; }
+ #modalContent > .offer .pkg > p { margin-block-start: var(--space-control); }
+ #modalContent .fold-body { padding-block: var(--space-control) var(--space-related); }
+
+ .client-needs { gap: var(--space-group); }
+ .client-needs-facts,.client-needs-offers { gap: var(--space-related); }
+ .client-needs-offers { margin-block-start: 0; }
+
+ .picker-dialog .modal-head { margin-block-end: var(--space-related); }
+ #pickerBody { display: grid; gap: var(--space-related); }
+ #pickerBody > :is(.picker-search,.calendar-head) { margin-block: 0; }
+ .picker-list { gap: var(--space-control); }
+
+ .settings-detail { display: grid; gap: var(--space-group); }
+ .settings-detail > :is(h2,.actions,.settings-list,.info) { margin-block: 0; }
+ .settings-row { gap: var(--space-related) var(--space-group); padding-block: var(--space-group); }
 }
 </style>
 </head>
