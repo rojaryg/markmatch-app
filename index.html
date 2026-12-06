@@ -2290,6 +2290,187 @@ const newQuickAgencies=[
   }}
 ];
 const quickAgencyIds=['a1',...[...extraQuickAgencies,...newQuickAgencies].map(agency=>agency.id)];
+const demoWorkVariations=[
+ {agencyId:'a1',clientId:'u1',
+  offer:{name:'Promosi Menu Musiman',service:'Media sosial',price:2700000,duration:'3 minggu',items:'Empat materi promosi menu\nPanduan tautan pesan\nRekap kunjungan profil dan klik pesanan'},
+  campaign:{title:'Paket sarapan pagi Kopi Dinda',scope:'Kenalkan paket kopi dan roti sebelum pukul sembilan untuk pelanggan yang berangkat kerja.',start:-91,finish:-72,
+   metric:{type:'Klik tautan',title:'Klik pesanan paket sarapan',target:150,actual:138},additionalKpi:{type:'Disimpan',title:'Simpanan menu sarapan',target:45,actual:57},source:'Instagram Insights',result:'138 klik pesanan dan 57 simpanan menu',
+   content:[
+    {title:'Pesan kopi sebelum sampai kedai',format:'Video pendek',channel:'Instagram',pillar:'Promosi',due:-85,status:'Terbit',target:85,actual:81},
+    {title:'Jadwal paket sarapan sebelum jam sembilan',format:'Cerita',channel:'Instagram',pillar:'Informasi',due:-80,status:'Terbit',target:65,actual:57},
+    {title:'Isi paket kopi dan roti untuk sarapan',format:'Karosel',channel:'Instagram',pillar:'Promosi',due:-76,status:'Terbit',metric:'secondary',target:45,actual:57}
+   ],prep:'Tetapkan jam dan harga paket sarapan',review:'Uji tautan dari cerita Instagram',report:'Bandingkan klik pesanan dan simpanan menu'}},
+ {agencyId:'seed-ramai',clientId:'kilat',
+  offer:{name:'Konten Layanan Langganan',service:'Media sosial',price:2100000,duration:'2 minggu',items:'Empat konten penjelasan paket\nTemplat jawaban pertanyaan pelanggan\nRekap interaksi'},
+  campaign:{title:'Perkenalan paket laundry bulanan',scope:'Jawab pertanyaan pelanggan tentang kuota cucian, jadwal penjemputan, dan cara membeli paket.',start:-78,finish:-61,
+   metric:{type:'Interaksi',title:'Interaksi penjelasan paket laundry',target:180,actual:180},additionalKpi:{type:'Kunjungan profil',title:'Kunjungan profil selama perkenalan paket',target:90,actual:106},source:'Instagram Insights',result:'180 interaksi dan 106 kunjungan profil',
+   content:[
+    {title:'Berapa kilogram dalam paket bulanan?',format:'Karosel',channel:'Instagram',pillar:'Edukasi',due:-73,status:'Terbit',target:100,actual:102},
+    {title:'Jadwal jemput untuk pelanggan paket',format:'Video pendek',channel:'Instagram',pillar:'Informasi',due:-68,status:'Terbit',target:80,actual:78},
+    {title:'Cara membeli paket laundry dari profil',format:'Cerita',channel:'Instagram',pillar:'Promosi',due:-64,status:'Terbit',metric:'secondary',target:90,actual:106}
+   ],prep:'Konfirmasi kuota dan harga paket',review:'Pastikan jadwal jemput tersedia',report:'Rekap respons pelanggan terhadap paket'}},
+ {agencyId:'seed-reka',clientId:'laras',
+  offer:{name:'Video Tekstur Produk',service:'Produksi konten',price:2850000,duration:'2 minggu',items:'Satu sesi rekam tekstur produk\nTiga video vertikal dan satu foto detail\nBerkas potongan pendek untuk cerita'},
+  campaign:{title:'Video pemakaian pelembap Laras',scope:'Tunjukkan tekstur, takaran, dan cara meratakan pelembap dengan satu gaya pencahayaan.',start:-9,finish:null,
+   metric:{type:'Tayangan video',title:'Tayangan demonstrasi pelembap',target:6800,actual:2420},additionalKpi:{type:'Disimpan',title:'Simpanan panduan takaran',target:65,actual:null},source:'Instagram Insights',
+   content:[
+    {title:'Tekstur pelembap di punggung tangan',format:'Video pendek',channel:'Instagram',pillar:'Edukasi',due:-4,status:'Terbit',target:3000,actual:2420},
+    {title:'Cara meratakan pelembap tanpa menyisakan lapisan',format:'Video pendek',channel:'Instagram',pillar:'Edukasi',due:3,status:'Perlu revisi',target:3800,note:'Ambil ulang bagian akhir dengan cahaya yang sama seperti pembuka.'},
+    {title:'Takaran pelembap untuk wajah dan leher',format:'Karosel',channel:'Instagram',pillar:'Informasi',due:7,status:'Dikerjakan',metric:'secondary',target:65}
+   ],prep:'Siapkan sampel dan referensi pencahayaan',review:'Periksa potongan video setelah pengambilan ulang',report:'Rekap tayangan dan simpanan panduan'}},
+ {agencyId:'seed-titik',clientId:'benang',
+  offer:{name:'Iklan Kunjungan Katalog',service:'Iklan digital',price:3400000,duration:'3 minggu',items:'Dua versi iklan katalog\nUji halaman tujuan dan tag pelacakan\nLaporan klik dan biaya per klik'},
+  campaign:{title:'Iklan katalog kemeja linen Benang Sore',scope:'Bandingkan dua materi yang mengarahkan pembeli ke pilihan ukuran kemeja linen.',start:-14,finish:null,
+   metric:{type:'Klik iklan',title:'Klik iklan katalog linen',target:360,actual:172},additionalKpi:{type:'Biaya per klik (CPC)',title:'Batas biaya per klik katalog',target:2200,actual:1960},source:'Pengelola Iklan Meta',
+   content:[
+    {title:'Padu padan kemeja linen untuk kerja',format:'Video pendek',channel:'Instagram',pillar:'Promosi',due:-8,status:'Terbit',target:160,actual:172},
+    {title:'Pilihan ukuran dan warna kemeja linen',format:'Karosel',channel:'Instagram',pillar:'Informasi',due:2,status:'Terjadwal',target:200},
+    {title:'Versi singkat detail potongan kemeja',format:'Cerita',channel:'Instagram',pillar:'Promosi',due:6,status:'Siap ditinjau',metric:'secondary',target:2200}
+   ],prep:'Periksa stok dan URL katalog',review:'Tinjau materi cerita sebelum iklan jalan',report:'Bandingkan klik dengan biaya per klik'}},
+ {agencyId:'seed-cari',clientId:'kabut',
+  offer:{name:'Audit Halaman Pemesanan',service:'SEO & website',price:2900000,duration:'3 minggu',items:'Audit halaman kamar dan reservasi\nPerbaikan dua halaman prioritas\nPantauan klik pencarian dan konversi'},
+  campaign:{title:'Panduan reservasi langsung Kabut Pagi',scope:'Perjelas kebijakan check-in, pilihan kapasitas kamar, dan tombol reservasi dari halaman pencarian.',start:-5,finish:null,
+   metric:{type:'Klik organik',title:'Klik pencarian ke halaman reservasi',target:130,actual:null},additionalKpi:{type:'Konversi',title:'Pengiriman permintaan reservasi',target:18,actual:null},source:'Google Search Console dan rekap reservasi',
+   content:[
+    {title:'Kapasitas kamar dan aturan check-in',format:'Artikel',channel:'Website',pillar:'Informasi',due:3,status:'Siap ditinjau',target:130},
+    {title:'Cara mengirim permintaan reservasi langsung',format:'Artikel',channel:'Website',pillar:'Edukasi',due:7,status:'Direncanakan',metric:'secondary',target:18}
+   ],prep:'Minta kebijakan kamar dan jam kedatangan',review:'Periksa formulir reservasi di halaman kamar',report:'Catat klik organik dan permintaan yang masuk'}},
+ {agencyId:'sela-cerita',clientId:'roti-pagi',
+  offer:{name:'Cerita Dapur Akhir Pekan',service:'Media sosial',price:2300000,duration:'2 minggu',items:'Satu sesi rekam di dapur\nTiga Reels dan dua cerita\nRingkasan respons pelanggan'},
+  campaign:{title:'Cerita isi kotak roti akhir pekan',scope:'Kenalkan tiga varian roti dan cara memesan satu kotak untuk keluarga.',start:-12,finish:null,
+   metric:{type:'Interaksi',title:'Interaksi seri kotak roti',target:270,actual:121},additionalKpi:{type:'Klik tautan',title:'Klik pemesanan kotak roti',target:80,actual:31},source:'Instagram Insights',
+   content:[
+    {title:'Tiga roti favorit dalam satu kotak',format:'Video pendek',channel:'Instagram',pillar:'Promosi',due:-7,status:'Terbit',target:130,actual:121},
+    {title:'Tautan pesan kotak roti untuk Sabtu',format:'Cerita',channel:'Instagram',pillar:'Informasi',due:-3,status:'Terbit',metric:'secondary',target:45,actual:31},
+    {title:'Cara menghangatkan roti di rumah',format:'Karosel',channel:'Instagram',pillar:'Edukasi',due:4,status:'Terjadwal',target:140},
+    {title:'Tautan pesanan untuk pengambilan Minggu',format:'Cerita',channel:'Instagram',pillar:'Promosi',due:8,status:'Direncanakan',metric:'secondary',target:35}
+   ],prep:'Pilih isi kotak dan jadwal pengambilan',review:'Periksa penulisan jadwal pengambilan Minggu',report:'Lacak respons dan klik pemesanan kotak'}},
+ {agencyId:'halaman-rintis',clientId:'rumah-tumbuh',
+  offer:{name:'Optimasi Jadwal Kelas',service:'SEO & website',price:2550000,duration:'2 minggu',items:'Perbaikan halaman jadwal kelas\nPenyusunan dua pertanyaan umum\nPantauan klik organik dan prospek'},
+  campaign:{title:'Halaman kelas percobaan Rumah Tumbuh',scope:'Bantu orang tua memilih jadwal kelas percobaan dan mengirim formulir dengan data yang dibutuhkan.',start:-13,finish:null,
+   metric:{type:'Klik organik',title:'Klik pencarian kelas percobaan',target:145,actual:72},additionalKpi:{type:'Prospek berkualitas',title:'Orang tua berminat sesuai usia peserta',target:16,actual:6},source:'Google Search Console dan rekap pendaftaran',
+   content:[
+    {title:'Pilihan jadwal untuk kelas percobaan',format:'Artikel',channel:'Website',pillar:'Informasi',due:-7,status:'Terbit',target:90,actual:72},
+    {title:'Formulir minat kelas usia empat sampai enam tahun',format:'Artikel',channel:'Website',pillar:'Informasi',due:-4,status:'Terbit',metric:'secondary',target:16,actual:6},
+    {title:'Pertanyaan umum sebelum kelas percobaan',format:'Artikel',channel:'Website',pillar:'Edukasi',due:4,status:'Siap ditinjau',target:55}
+   ],prep:'Validasi jadwal dan usia peserta',review:'Periksa pertanyaan umum kelas',report:'Pisahkan klik pencarian dan prospek yang sesuai'}},
+ {agencyId:'pendar-produk',clientId:'tanah-temu',
+  offer:{name:'Paket Foto Tekstur Glasir',service:'Produksi konten',price:2600000,duration:'2 minggu',items:'Delapan foto detail permukaan\nDua foto perbandingan ukuran\nRekap hasil konten katalog'},
+  campaign:{title:'Detail glasir seri teko Tanah Temu',scope:'Bandingkan tekstur dan ukuran teko dengan latar yang sama agar foto mudah dibandingkan.',start:-107,finish:-89,
+   metric:{type:'Disimpan',title:'Simpanan katalog teko',target:105,actual:123},additionalKpi:{type:'Klik tautan',title:'Klik ke halaman teko',target:50,actual:46},source:'Instagram Insights',result:'123 simpanan katalog dan 46 klik produk',
+   content:[
+    {title:'Perbandingan permukaan glasir mengilap dan doff',format:'Karosel',channel:'Instagram',pillar:'Edukasi',due:-103,status:'Terbit',target:60,actual:74},
+    {title:'Pegangan teko dan ukuran tutup',format:'Foto',channel:'Instagram',pillar:'Informasi',due:-98,status:'Terbit',target:45,actual:49},
+    {title:'Tautan pilihan warna teko',format:'Cerita',channel:'Instagram',pillar:'Promosi',due:-94,status:'Terbit',metric:'secondary',target:50,actual:46}
+   ],prep:'Siapkan produk dan contoh warna glasir',review:'Periksa skala foto dan keterangan ukuran',report:'Catat simpanan katalog dan klik produk'}},
+ {agencyId:'arus-konversi',clientId:'ruang-bugar',
+  offer:{name:'Uji Iklan Kelas Percobaan',service:'Iklan digital',price:3200000,duration:'2 minggu',items:'Dua variasi materi iklan\nPelacakan formulir percobaan\nLaporan reservasi dan biaya konversi'},
+  campaign:{title:'Iklan kelas percobaan Ruang Bugar',scope:'Uji materi kelas pemula untuk sore hari kerja dan Sabtu pagi dengan konversi reservasi sebagai ukuran utama.',start:-11,finish:null,
+   metric:{type:'Konversi iklan',title:'Reservasi kelas percobaan dari iklan',target:32,actual:13},additionalKpi:{type:'Biaya per konversi (CPA)',title:'Biaya tiap reservasi kelas',target:45000,actual:52000},source:'Pengelola Iklan Meta',
+   content:[
+    {title:'Kelas tanpa alat untuk peserta pemula',format:'Video pendek',channel:'Instagram',pillar:'Promosi',due:-6,status:'Terbit',target:14,actual:13},
+    {title:'Materi jadwal Sabtu pagi',format:'Karosel',channel:'Facebook',pillar:'Promosi',due:-2,status:'Terbit',metric:'secondary',target:45000,actual:52000},
+    {title:'Kelas percobaan sore hari kerja',format:'Video pendek',channel:'Instagram',pillar:'Promosi',due:5,status:'Perlu revisi',target:18,note:'Ganti jadwal di layar akhir dan perjelas lokasi kelas.'}
+   ],prep:'Pastikan pilihan jadwal dan kapasitas',review:'Evaluasi biaya reservasi sebelum menambah anggaran',report:'Bandingkan reservasi per materi iklan'}},
+ {agencyId:'musim-media',clientId:'kebun-karsa',
+  offer:{name:'Seri Kenal Sayur Musiman',service:'Media sosial',price:2050000,duration:'2 minggu',items:'Tiga karosel dan dua video singkat\nJadwal publikasi menjelang panen\nRekap simpanan dan pertanyaan pelanggan'},
+  campaign:{title:'Seri sayur kebun sepanjang musim hujan',scope:'Perkenalkan sayur yang tersedia saat musim hujan dan cara mengolahnya tanpa banyak persiapan.',start:-53,finish:-35,
+   metric:{type:'Disimpan',title:'Simpanan tips sayur musim hujan',target:110,actual:141},additionalKpi:{type:'Komentar',title:'Pertanyaan dan komentar pembeli',target:30,actual:38},source:'Instagram Insights',result:'141 simpanan tips dan 38 komentar',
+   content:[
+    {title:'Tiga sayur daun untuk tumis cepat',format:'Karosel',channel:'Instagram',pillar:'Edukasi',due:-49,status:'Terbit',target:60,actual:80},
+    {title:'Cara mencuci sayuran setelah panen hujan',format:'Video pendek',channel:'Instagram',pillar:'Edukasi',due:-44,status:'Terbit',target:50,actual:61},
+    {title:'Tanya jawab kondisi panen pekan ini',format:'Siaran langsung',channel:'Instagram',pillar:'Komunitas',due:-39,status:'Terbit',metric:'secondary',target:30,actual:38}
+   ],prep:'Pilih sayur yang tersedia minggu ini',review:'Periksa saran pencucian dengan tim kebun',report:'Rangkum pertanyaan yang paling sering muncul'}},
+ {agencyId:'arah-lokal',clientId:'bengkel-laju',
+  offer:{name:'Profil Peta dan Jam Bengkel',service:'SEO & website',price:2200000,duration:'2 minggu',items:'Audit jam buka dan alamat\nPerapian dua halaman layanan\nPemantauan klik profil dan halaman'},
+  campaign:{title:'Halaman bengkel untuk persiapan perjalanan jauh',scope:'Jelaskan layanan yang perlu dipilih sebelum perjalanan serta jam servis dan cara reservasi.',start:-114,finish:-94,
+   metric:{type:'Klik organik',title:'Klik pencarian servis sebelum perjalanan',target:170,actual:201},additionalKpi:{type:'Konversi',title:'Formulir jadwal servis yang terkirim',target:24,actual:25},source:'Google Search Console dan rekap reservasi',result:'201 klik pencarian dan 25 formulir servis',
+   content:[
+    {title:'Pemeriksaan motor sebelum perjalanan jauh',format:'Artikel',channel:'Website',pillar:'Edukasi',due:-109,status:'Terbit',target:100,actual:120},
+    {title:'Jam dan layanan bengkel pekan keberangkatan',format:'Artikel',channel:'Website',pillar:'Informasi',due:-103,status:'Terbit',target:70,actual:81},
+    {title:'Formulir untuk memilih jadwal servis',format:'Artikel',channel:'Website',pillar:'Informasi',due:-98,status:'Terbit',metric:'secondary',target:24,actual:25}
+   ],prep:'Periksa daftar servis jelang perjalanan',review:'Tes konfirmasi jadwal dari formulir',report:'Cocokkan total formulir dengan catatan bengkel'}},
+ {agencyId:'rak-digital',clientId:'saku-gawai',
+  offer:{name:'Optimasi Varian Aksesori',service:'Marketplace',price:2600000,duration:'3 minggu',items:'Perapian sepuluh variasi produk\nPanduan kompatibilitas pada etalase\nLaporan keranjang dan checkout'},
+  campaign:{title:'Etalase paket kabel dan adaptor Saku Gawai',scope:'Perjelas bundel pengisi daya, perangkat yang didukung, dan perbedaan paket perjalanan dan meja kerja.',start:-15,finish:null,
+   metric:{type:'Tambah ke keranjang',title:'Tambah ke keranjang paket pengisi daya',target:185,actual:84},additionalKpi:{type:'Mulai checkout',title:'Mulai checkout paket pengisi daya',target:75,actual:36},source:'Dasbor marketplace',
+   content:[
+    {title:'Paket pengisi daya untuk dibawa bepergian',format:'Infografis',channel:'Marketplace',pillar:'Informasi',due:-8,status:'Terbit',target:95,actual:84},
+    {title:'Tabel perangkat yang cocok dengan adaptor',format:'Foto',channel:'Marketplace',pillar:'Edukasi',due:-4,status:'Terbit',metric:'secondary',target:75,actual:36},
+    {title:'Bundel kabel dan adaptor untuk meja kerja',format:'Karosel',channel:'Marketplace',pillar:'Promosi',due:6,status:'Siap ditinjau',target:90}
+   ],prep:'Cek stok dan perangkat yang didukung',review:'Periksa variasi produk sebelum publikasi',report:'Bandingkan jumlah keranjang dan checkout'}},
+ {agencyId:'sudut-rupa',clientId:'kayu-antara',
+  offer:{name:'Lembar Spesifikasi Koleksi',service:'Branding & desain',price:2800000,duration:'2 minggu',items:'Sistem ukuran dan penamaan varian\nTiga templat lembar produk\nBerkas master untuk katalog berikutnya'},
+  campaign:{title:'Tata letak katalog kursi Kayu Antara',scope:'Buat templat spesifikasi kursi yang menonjolkan tinggi dudukan, pilihan kayu, dan warna akhir.',start:-7,finish:null,
+   metric:{type:'Disimpan',title:'Simpanan panduan spesifikasi kursi',target:80,actual:null},additionalKpi:{type:'Klik tautan',title:'Klik ke katalog kursi lengkap',target:50,actual:null},source:'Instagram Insights',
+   content:[
+    {title:'Membaca ukuran kursi dari katalog',format:'Infografis',channel:'Instagram',pillar:'Edukasi',due:2,status:'Dikerjakan',target:80},
+    {title:'Pilihan warna kayu serta tautan katalog',format:'Cerita',channel:'Instagram',pillar:'Informasi',due:7,status:'Direncanakan',metric:'secondary',target:50}
+   ],prep:'Kumpulkan ukuran dan foto semua varian',review:'Cocokkan satuan dengan spesifikasi produksi',report:'Rekap penggunaan katalog setelah terbit'}},
+ {agencyId:'lintas-kreator',clientId:'jelajah-pesisir',
+  offer:{name:'Kolaborasi Panduan Wisata Sehari',service:'Influencer marketing',price:3500000,duration:'3 minggu',items:'Dua kreator untuk rute pendek\nBrief perjalanan dan hak pakai konten\nRekap tayangan serta kunjungan profil'},
+  campaign:{title:'Trip matahari terbit di pesisir Banten',scope:'Ajak kreator memotret persiapan dan rute trip, dengan informasi titik kumpul yang bisa dirujuk penonton.',start:-14,finish:null,
+   metric:{type:'Tayangan video',title:'Tayangan liputan matahari terbit',target:16000,actual:7800},additionalKpi:{type:'Kunjungan profil',title:'Kunjungan profil setelah liputan',target:250,actual:141},source:'Statistik TikTok dan Instagram Insights',
+   content:[
+    {title:'Perjalanan dari titik kumpul sebelum fajar',format:'Video pendek',channel:'TikTok',pillar:'Di balik layar',due:-8,status:'Terbit',target:8000,actual:7800},
+    {title:'Titik kumpul dan jam tiba untuk trip pagi',format:'Cerita',channel:'Instagram',pillar:'Informasi',due:-3,status:'Terbit',metric:'secondary',target:250,actual:141},
+    {title:'Rute singkat menuju titik lihat matahari terbit',format:'Video pendek',channel:'Instagram',pillar:'Edukasi',due:5,status:'Terjadwal',target:8000}
+   ],prep:'Sepakati izin dokumentasi dan jam kumpul',review:'Periksa peta serta patokan menuju titik pandang',report:'Rekap tayangan liputan dan kunjungan profil'}},
+ {agencyId:'aksara-kemasan',clientId:'senja-tenun',
+  offer:{name:'Panduan Label dan Ukuran',service:'Branding & desain',price:2650000,duration:'2 minggu',items:'Sistem penamaan motif dan ukuran\nTemplat label produk\nBerkas siap cetak serta contoh penerapan'},
+  campaign:{title:'Label ukuran untuk koleksi tas tenun',scope:'Rancang label ukuran dan kartu motif koleksi tas untuk mempermudah pelanggan memilih model.',start:-54,finish:-34,
+   metric:{type:'Disimpan',title:'Simpanan panduan ukuran tas',target:100,actual:118},additionalKpi:{type:'Dibagikan',title:'Panduan ukuran yang dibagikan',target:40,actual:35},source:'Instagram Insights',result:'118 simpanan dan 35 kali dibagikan',
+   content:[
+    {title:'Cara membaca ukuran tas tenun',format:'Infografis',channel:'Instagram',pillar:'Edukasi',due:-49,status:'Terbit',target:55,actual:64},
+    {title:'Motif dan warna untuk tiap pilihan tas',format:'Karosel',channel:'Instagram',pillar:'Informasi',due:-43,status:'Terbit',target:45,actual:54},
+    {title:'Panduan memilih ukuran sebagai hadiah',format:'Foto',channel:'Instagram',pillar:'Edukasi',due:-38,status:'Terbit',metric:'secondary',target:40,actual:35}
+   ],prep:'Ukur tiga model tas dan cocokkan kode produk',review:'Periksa keterbacaan label ukuran',report:'Rekap simpanan dan pembagian panduan'}},
+ {agencyId:'lensa-laras',clientId:'salon-rona',
+  offer:{name:'Video Proses Layanan Salon',service:'Produksi konten',price:2600000,duration:'2 minggu',items:'Naskah tiga demonstrasi layanan\nSatu sesi rekam salon\nPenyuntingan dan takarir video'},
+  campaign:{title:'Seri cara merawat poni setelah potong',scope:'Buat video singkat untuk membantu pelanggan menata poni setelah sesi di salon.',start:-13,finish:null,
+   metric:{type:'Tayangan video',title:'Tayangan tutorial menata poni',target:9300,actual:2910},additionalKpi:{type:'Disimpan',title:'Simpanan langkah menata poni',target:95,actual:49},source:'Instagram Insights',
+   content:[
+    {title:'Cara mengeringkan poni tanpa membuatnya mengembang',format:'Video pendek',channel:'Instagram',pillar:'Edukasi',due:-8,status:'Terbit',target:4400,actual:2910},
+    {title:'Daftar alat rumahan untuk menata poni',format:'Karosel',channel:'Instagram',pillar:'Informasi',due:-4,status:'Terbit',metric:'secondary',target:95,actual:49},
+    {title:'Menata poni dengan pengering rambut',format:'Video pendek',channel:'Instagram',pillar:'Edukasi',due:4,status:'Dikerjakan',target:4900}
+   ],prep:'Periksa izin model dan daftar alat',review:'Periksa urutan langkah pada video terakhir',report:'Bandingkan tayangan tutorial dan simpanan panduan'}},
+ {agencyId:'kabar-pelanggan',clientId:'dapur-rimbun',
+  offer:{name:'Buletin Menu dan Pesan Ulang',service:'Email & WhatsApp',price:2600000,duration:'1 bulan',items:'Dua buletin menu dan dua pesan tindak lanjut\nSegmentasi pelanggan yang setuju menerima kabar\nLaporan percakapan dan pesanan'},
+  campaign:{title:'Buletin paket makan siang Dapur Rimbun',scope:'Kirim menu rotasi ke pelanggan kantor yang memilih menerima informasi lewat email dan WhatsApp.',start:-16,finish:null,
+   metric:{type:'Penjualan',title:'Pesanan dari buletin paket makan siang',target:48,actual:24},additionalKpi:{type:'Percakapan WhatsApp baru',title:'Percakapan baru tentang paket kantor',target:30,actual:17},source:'Rekap pesanan dan WhatsApp Business',
+   content:[
+    {title:'Buletin pilihan lauk untuk pekan pertama',format:'Email',channel:'Email',pillar:'Promosi',due:-10,status:'Terbit',target:26,actual:24},
+    {title:'Pesan tanya jawab paket untuk tim kecil',format:'Foto',channel:'WhatsApp',pillar:'Informasi',due:-6,status:'Terbit',metric:'secondary',target:30,actual:17},
+    {title:'Buletin pilihan menu untuk pekan kedua',format:'Email',channel:'Email',pillar:'Promosi',due:5,status:'Terjadwal',target:22}
+   ],prep:'Periksa kontak dan pilihan kanal pelanggan',review:'Cocokkan menu dan harga paket dengan tim dapur',report:'Pisahkan percakapan awal dari pesanan yang masuk'}},
+ {agencyId:'bidik-kelas',clientId:'pijar-kelas',
+  offer:{name:'Iklan Sesi Perkenalan Kursus',service:'Iklan digital',price:3100000,duration:'2 minggu',items:'Dua variasi iklan sesi pengenalan\nPengujian formulir minat\nRingkasan klik dan biaya prospek'},
+  campaign:{title:'Iklan sesi pengenalan bahasa Inggris untuk kerja',scope:'Uji materi untuk calon peserta yang perlu latihan rapat dan presentasi dalam bahasa Inggris.',start:-47,finish:-28,
+   metric:{type:'Prospek',title:'Prospek sesi pengenalan bahasa Inggris',target:45,actual:43},additionalKpi:{type:'Biaya per prospek (CPL)',title:'Biaya prospek sesi pengenalan',target:55000,actual:49500},source:'Pengelola Iklan Meta dan rekap formulir',result:'43 prospek dengan biaya Rp49.500 per prospek',
+   content:[
+    {title:'Contoh latihan berbicara saat rapat',format:'Video pendek',channel:'Instagram',pillar:'Edukasi',due:-42,status:'Terbit',target:25,actual:24},
+    {title:'Latihan pembuka presentasi dalam bahasa Inggris',format:'Karosel',channel:'Facebook',pillar:'Edukasi',due:-37,status:'Terbit',target:20,actual:19},
+    {title:'Materi kunjungan ulang jadwal sesi pengenalan',format:'Cerita',channel:'Instagram',pillar:'Promosi',due:-33,status:'Terbit',metric:'secondary',target:55000,actual:49500}
+   ],prep:'Validasi formulir dan jadwal sesi',review:'Periksa contoh dialog bersama pengajar',report:'Hitung jumlah prospek dan biaya per prospek'}},
+ {agencyId:'teman-rekam',clientId:'rawat-sepatu',
+  offer:{name:'Kolaborasi Video Perawatan Sepatu',service:'Influencer marketing',price:2950000,duration:'2 minggu',items:'Kurasi dua kreator fesyen lokal\nBrief demonstrasi dan izin penggunaan\nLaporan tayangan dan bagikan'},
+  campaign:{title:'Uji perawatan sneaker putih Tera',scope:'Minta kreator memperagakan perawatan singkat untuk membedakan pembersihan ringan dan cuci mendalam.',start:-8,finish:null,
+   metric:{type:'Tayangan video',title:'Tayangan uji sneaker putih',target:12500,actual:5650},additionalKpi:{type:'Dibagikan',title:'Video uji yang dibagikan',target:80,actual:null},source:'Statistik TikTok dan Instagram Insights',
+   content:[
+    {title:'Bersihkan bagian kanvas sneaker putih',format:'Video pendek',channel:'TikTok',pillar:'Edukasi',due:-4,status:'Terbit',target:6500,actual:5650},
+    {title:'Kapan sol perlu pembersihan mendalam?',format:'Video pendek',channel:'Instagram',pillar:'Edukasi',due:3,status:'Siap ditinjau',target:6000},
+    {title:'Ringkasan langkah perawatan dari kreator',format:'Karosel',channel:'Instagram',pillar:'Informasi',due:8,status:'Direncanakan',metric:'secondary',target:80}
+   ],prep:'Sepakati produk dan izin penggunaan konten',review:'Validasi saran pembersihan dengan teknisi',report:'Rekap tayangan dan jumlah bagikan'}},
+ {agencyId:'etalase-rintik',clientId:'rempah-sela',
+  offer:{name:'Optimasi Paket Bumbu Akhir Pekan',service:'Marketplace',price:2450000,duration:'2 minggu',items:'Penataan tiga variasi bundel\nFoto takaran dan isi paket\nLaporan pesanan serta nilai penjualan'},
+  campaign:{title:'Etalase paket bumbu untuk bekal mingguan',scope:'Tampilkan isi tiap paket, jumlah porsi, dan pilihan bumbu untuk persiapan bekal kerja.',start:-88,finish:-67,
+   metric:{type:'Penjualan',title:'Pesanan paket bumbu bekal',target:85,actual:97},additionalKpi:{type:'Pendapatan',title:'Pendapatan paket bumbu bekal',target:6500000,actual:7418000},source:'Dasbor marketplace',result:'97 pesanan dengan pendapatan Rp7.418.000',
+   content:[
+    {title:'Paket bumbu untuk bekal tiga hari',format:'Infografis',channel:'Marketplace',pillar:'Informasi',due:-83,status:'Terbit',target:45,actual:49},
+    {title:'Paket kerja lima hari dengan dua varian pedas',format:'Foto',channel:'Marketplace',pillar:'Promosi',due:-77,status:'Terbit',target:40,actual:48},
+    {title:'Panduan memilih paket berdasarkan jumlah porsi',format:'Karosel',channel:'Marketplace',pillar:'Edukasi',due:-71,status:'Terbit',metric:'secondary',target:6500000,actual:7418000}
+   ],prep:'Cocokkan harga antar paket dan varian',review:'Cek takaran dan ketersediaan stok',report:'Rekap pesanan dan pendapatan per bundel'}}
+];
 function nexaProfile(){return {name:'NexaSocial Agency',city:'Jakarta Selatan',about:'Pengelolaan media sosial dan iklan untuk bisnis yang ingin membangun interaksi dengan pelanggan.',specialties:['Media sosial','Iklan digital'],sectors:['Kuliner','Fashion','Kecantikan','Jasa','Pariwisata'],capacity:2,portfolio:'Kopi Sela — konsep kalender konten dan seri kampanye kedai kopi.',email:'nexa@example.test',wa:'',art:{style:0,kicker:'Nexa / Seri kopi',title:['Kopi','Sela.'],tag:'Kampanye media sosial'},works:structuredClone(sampleWorks.nexa),packages:[
  {name:'Social Media Starter',service:'Media sosial',price:4000000,duration:'1 bulan',items:'Strategi konten untuk satu akun\nKalender dan 12 konten\nLaporan performa bulanan'},
  {name:'Kelola Akun Kedai',service:'Media sosial',price:2900000,duration:'1 bulan',items:'Kalender unggahan\n8 konten Instagram\nRingkasan interaksi pelanggan'}]}}
@@ -2376,14 +2557,20 @@ function prepareDemoCampaigns(data,client,agency){
 
 function quickClientCampaign(client,agency,campaign,day,id='demo-campaign-'+client.id){
  const date=offset=>plusDay(day,offset);
- const metricId=id+'-metric',lead=agency.owner.split(' ')[0];
+ const lead=agency.owner.split(' ')[0];
  const done=campaign.finish!==null,finished=done?date(campaign.finish):null;
  const confirmed=date(campaign.start),updated=finished||day,due=finished||date(12);
- const content=campaign.content.map(({due:offset,target,actual=null,...post},i)=>({
-  ...post,id:id+'-post-'+(i+1),due:date(offset),kpi:'project:'+metricId,
-  tracking:{type:campaign.metric.type,target,actual},
-  updated:post.status==='Terbit'?date(offset+1):updated
- }));
+ const source=campaign.source||'Insight media sosial';
+ const primary={...campaign.metric,id:id+'-metric',due,updated,source};
+ const additional=campaign.additionalKpi?{...campaign.additionalKpi,id:id+'-additional',due,updated,source:campaign.additionalKpi.source||source}:null;
+ const content=campaign.content.map(({due:offset,target,actual=null,metric,...post},i)=>{
+  const tracked=metric==='secondary'&&additional?additional:primary;
+  return {
+   ...post,id:id+'-post-'+(i+1),due:date(offset),kpi:'project:'+tracked.id,
+   tracking:{type:tracked.type,target,actual},
+   updated:post.status==='Terbit'?date(offset+1):updated
+  };
+ });
  const published=content.filter(post=>post.status==='Terbit').length;
  const tasks=[
   {id:id+'-prep',title:campaign.prep,assignee:client.owner.split(' ')[0],status:'Selesai',due:date(campaign.start+1),updated:date(campaign.start+1),contentId:content[0].id},
@@ -2395,7 +2582,7 @@ function quickClientCampaign(client,agency,campaign,day,id='demo-campaign-'+clie
   title:campaign.title,scope:campaign.scope,status:done?'done':'active',created:date(campaign.start-2),confirmed,
   ...(done?{finished}:{}),detailsUpdated:updated,
   kpis:[
-   {...campaign.metric,id:metricId,due,updated,source:campaign.source||'Insight media sosial'},
+   primary,...(additional?[additional]:[]),
    {id:id+'-publishing',title:'Publikasi konten kampanye',type:'Konten terbit',target:content.length,actual:published,due,updated,source:'Kalender konten'}
   ],content,tasks
  };
@@ -2421,12 +2608,7 @@ function prepareQuickAgencies(data,seeds){
    const existing=projects.find(row=>row.id===projectId);
    const project=existing??quickClientCampaign(client,agency,campaign,day,projectId);
    if(!existing)projects.unshift(project);
-   if(seedProfile&&project.finished){
-    const sector=client.brief?.sectors?.[0]??client.brief?.sector??profile.sectors[0];
-    const published=project.content.filter(item=>item.status==='Terbit').length;
-    const results=[campaign.result,published+' konten terbit'].join('\n');
-    profile.works.push(workOf(project.title,client.name,sector,profile.packages[0].service,Number(project.finished.slice(0,4)),project.scope,results));
-   }
+   if(seedProfile)addCampaignWork(profile,client,project,profile.packages[0].service,campaign.result);
   }
  }
 }
@@ -2446,6 +2628,34 @@ function prepareQuickClients(data,clients){
    if(!projects.some(row=>row.id===project.id))projects.unshift(project);
    (data.contacts??=[]).push({clientId:id,agencyId:agency.id,agencyName:agency.profile.name,rightId:accessId,at:start+'T03:00:00.000Z'});
   }
+ }
+}
+
+function addCampaignWork(profile,client,project,service,result){
+ if(!project.finished||!result)return;
+ const works=profile.works??=[];
+ if(works.some(work=>work.title===project.title&&work.client===client.name))return;
+ const sector=client.brief?.sectors?.[0]??client.brief?.sector??profile.sectors[0];
+ const published=project.content.filter(item=>item.status==='Terbit').length;
+ const results=[result,published+' konten terbit'].join('\n');
+ works.push(workOf(project.title,client.name,sector,service,Number(project.finished.slice(0,4)),project.scope,results));
+}
+function prepareDemoWorkVariations(data){
+ const day=dayAt(data.offset),projects=data.projects??=[];
+ for(const {agencyId,clientId,offer,campaign} of demoWorkVariations){
+  const agency=data.accounts.find(account=>account.id===agencyId&&account.type==='agency'&&account.demo);
+  if(!agency?.profile)continue;
+  const profile=agency.profile,offerId='demo-variation-offer-'+agencyId;
+  if(profile.specialties.includes(offer.service)&&!profile.packages.some(item=>item.id===offerId||item.name===offer.name)){
+   profile.packages.push({...offer,id:offerId});
+  }
+  const client=data.accounts.find(account=>account.id===clientId&&account.type==='umkm'&&account.demo);
+  const id='demo-variation-'+agencyId+'-'+clientId;
+  if(!client||projects.some(project=>project.id===id))continue;
+  if(campaign.finish===null&&projects.some(project=>project.agencyId===agencyId&&project.clientId===clientId&&['pending','active'].includes(project.status)))continue;
+  const project=quickClientCampaign(client,agency,campaign,day,id);
+  projects.unshift(project);
+  addCampaignWork(profile,client,project,offer.service,campaign.result);
  }
 }
 
@@ -2474,7 +2684,7 @@ function seedDB(){
 }
 function prepareDemoPreset(data){
  const version=data.demoPreset??0;
- if(version>=9)return false;
+ if(version>=10)return false;
  const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
  const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
  if(client&&agency&&version<1){
@@ -2500,8 +2710,9 @@ function prepareDemoPreset(data){
  if(version<6)prepareQuickAgencies(data,extraQuickAgencies);
  if(version>=5&&version<7)removeSeededInterests(data);
  if(version<8)prepareQuickClients(data,newQuickClients);
- prepareQuickAgencies(data,newQuickAgencies);
- data.demoPreset=9;
+ if(version<9)prepareQuickAgencies(data,newQuickAgencies);
+ prepareDemoWorkVariations(data);
+ data.demoPreset=10;
  return true;
 }
 function removeSeededInterests(data){
