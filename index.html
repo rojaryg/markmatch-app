@@ -1349,20 +1349,11 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 }
 
 /* Pengaturan akun */
-.settings-layout { display: flex; align-items: flex-start; gap: clamp(16px,3vw,32px); max-width: 1050px; }
-.settings-menu { flex: 0 0 min(210px,32%); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px; border-radius: 17px; background: var(--layer); }
-.settings-link { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 11px; border-radius: 12px; text-align: left; }
-.settings-link .icon { width: 18px; height: 18px; }
-.settings-link .icon:last-child { display: none; }
-.settings-link span { min-width: 0; overflow-wrap: anywhere; }
-.settings-link[aria-current="page"] { background: var(--accent-box); color: var(--on-box); font-weight: 650; }
-@media (hover:hover) { .settings-link:not([aria-current]):hover { background: var(--layer-high); } }
-.settings-content { flex: 1 1 0; min-width: 0; padding: clamp(15px,2.5vw,25px); border: 1px solid var(--line); border-radius: 20px; }
-.settings-detail>h2 { margin-bottom: 15px; }
-.settings-content p { overflow-wrap: anywhere; }
-.settings-detail>.actions,.settings-content .info { margin-top: 12px; }
-.settings-back { display: none; }
-.settings-list { border-top: 1px solid var(--line); margin-top: 14px; }
+.settings-layout { max-width: 850px; }
+.settings-content { display: grid; gap: 14px; min-width: 0; padding: clamp(15px,2.5vw,25px); border: 1px solid var(--line); border-radius: 20px; overflow-wrap: anywhere; }
+.settings-content>h2 { scroll-margin-block-start: 86px; }
+.settings-content > :is(.facts,.info) { margin-block: 0; }
+.settings-list { border-top: 1px solid var(--line); }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 17px; padding: 14px 0; }
 .settings-row+.settings-row { border-top: 1px solid var(--line); }
 .settings-row>div { min-width: 0; overflow-wrap: anywhere; }
@@ -1371,12 +1362,6 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .settings-payment { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .settings-access { align-items: flex-start; }
 @media (max-width: 720px) {
- .settings-layout { display: block; }
- .settings-menu { padding: 6px; }
- .settings-link .icon:last-child { display: inline-block; margin-left: auto; }
- .settings-layout[data-section="menu"] .settings-content,.settings-layout:not([data-section="menu"]) .settings-menu { display: none; }
- .settings-content { padding: 0; border: 0; }
- .settings-content>.settings-back { display: inline-flex; margin: 0 0 9px -7px; min-height: 44px; }
  .settings-row { flex-wrap: wrap; }
 }
 
@@ -1453,8 +1438,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
  #pickerBody > :is(.picker-search,.calendar-head) { margin-block: 0; }
  .picker-list { gap: var(--space-control); }
 
- .settings-detail { display: grid; gap: var(--space-group); }
- .settings-detail > :is(h2,.actions,.settings-list,.info) { margin-block: 0; }
+ .settings-content { gap: var(--space-group); }
  .settings-row { gap: var(--space-related) var(--space-group); padding-block: var(--space-group); }
 }
 </style>
@@ -1733,7 +1717,7 @@ const serviceAdvice = {
  'Branding & desain':'Identitas visual yang konsisten membuat usahamu mudah dikenali dan dipercaya di semua kanal.'
 };
 const noChannel = 'Belum ada kanal aktif';
-const channels = ['Instagram','TikTok','Facebook','YouTube','WhatsApp','Marketplace','Website','Google Maps',noChannel];
+const diagnosisChannels=['Instagram','TikTok','Facebook','YouTube','WhatsApp','Marketplace','Website','Google Maps'];
 const roleLabel = {umkm:'UMKM',agency:'Agensi',ops:'Tim operasional'};
 const paymentMethods = ['Kode QR','Transfer bank','Dompet digital'];
 const launchOptions = new URLSearchParams(location.search);
@@ -2036,21 +2020,28 @@ function nextClientStep(a){
  if(!a.brief||(!active(a)&&unusedMatch(a)))return {label:'Isi diagnosis',page:'diagnosis'};
  return {label:'Lihat agensi yang sesuai',page:'matches'};
 }
+const clientIndustries=b=>b.sectors??(b.sector?[b.sector]:[]);
+const clientChannels=b=>b.channels??(b.channel&&b.channel!==noChannel?[b.channel]:[]);
+const sharedIndustries=(a,b)=>clientIndustries(b).filter(industry=>a.sectors.includes(industry));
 function matchReason(a,b,p=matchedPackages(a,b)[0]){
- return p?`${serviceLabel(p.service)} untuk industri ${b.sector.toLowerCase()}. Harga ${money(p.price)} dengan batas anggaran ${money(b.budget)}. Agensi menerima klien baru.`:'';
+ if(!p)return '';
+ const industries=sharedIndustries(a,b);
+ const scope=industries.length===sectors.length?'semua industri':'industri '+industries.join(', ').toLowerCase();
+ return `${serviceLabel(p.service)} untuk ${scope}. Harga ${money(p.price)} dengan batas anggaran ${money(b.budget)}. Agensi menerima klien baru.`;
 }
 function agencyAvailability(a){return a.capacity>0?'Menerima klien baru':'Tidak menerima klien baru'}
 
 function recommendation(b){
  const fromObstacle=obstacleService[b.obstacle],identified=!!fromObstacle;
  const service=fromObstacle||goalService[b.goal]||services[0];
- const channelText=!b.channel||b.channel===noChannel?'Mulai dengan menentukan satu kanal utama.':`Gunakan ${b.channel} sebagai kanal awal untuk dibahas dengan agensi.`;
+ const active=clientChannels(b);
+ const channelText=active.length?`Gunakan ${active.join(', ')} untuk membahas rencana awal dengan agensi.`:'Mulai dengan menentukan satu kanal utama.';
  const advice=serviceAdvice[service]+' '+channelText;
  return {service,advice,reason:`${identified?'Kendala utama':'Tujuan utama'}: ${identified?b.obstacle:b.goal}. ${advice}`};
 }
 // Paket agensi yang cocok dengan satu usaha kecil: kedua akun harus aktif
 function matchedPackages(a,b){
- if(!a||!b||!a.live||!a.verified||!b.live||a.capacity<1||!a.sectors.includes(b.sector))return [];
+ if(!a||!b||!a.live||!a.verified||!b.live||a.capacity<1||!sharedIndustries(a,b).length)return [];
  const service=recommendation(b).service;
  return a.packages.filter(p=>p.service===service&&a.specialties.includes(service)&&p.price<=b.budget).sort((x,y)=>x.price-y.price);
 }
@@ -2095,6 +2086,13 @@ const groupDigits=digits=>digits.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(
 const moneyValue=value=>Number(moneyDigits(value)??NaN);
 function moneyInput(label,name,value,wide=false){return field(label,name,`<input id="${name}" name="${name}" type="text" inputmode="numeric" autocomplete="off" required data-money data-min="1" data-max="1000000000000" value="${esc(groupDigits(moneyDigits(value)||''))}">`,wide)}
 function area(label,name,value){return field(label,name,`<textarea id="${name}" name="${name}" required maxlength="1200">${esc(value)}</textarea>`,true)}
+const bulletPrefix='• ';
+function withoutBullet(line){return line.replace(/^(?:\s*(?:•\s*|[-*]\s+))+/,'')}
+function listLines(text){return String(text??'').split('\n').map(line=>withoutBullet(line).trim()).filter(Boolean)}
+function bulletArea(label,name,value,limit,required=false){
+ const displayed=listLines(value).map(line=>bulletPrefix+line).join('\n');
+ return field(label,name,`<textarea id="${name}" name="${name}" data-bullet-limit="${limit}"${required?' required':''}>${esc(displayed)}</textarea>`,true);
+}
 // Kotak centang tampil sebagai chip di layar lebar, dan sebagai dropdown multi-pilih di HP
 function checks(label,name,values,selected){
  const summary=multiSummary(values.filter(v=>selected.includes(v)).map(serviceLabel));
@@ -2122,16 +2120,19 @@ function normalizeWhatsApp(value){
 }
 function contactFields(o){return input('Email kontak (opsional)','email',o.email,'email','maxlength="120"')+input('WhatsApp (opsional, awali kode negara)','wa',o.wa,'tel','data-whatsapp autocomplete="tel" placeholder="+62 812 3456 7890"')}
 function form(id,fields,submit,cancel,leadingAction=''){return `<form id="${id}" novalidate><div class="formgrid">${fields}</div><div class="form-actions">${leadingAction}${cancel?btn('Batal',cancel):''}<button class="primary" type="submit">${esc(submit)}</button></div></form>`}
-function go(next,restoreY=0,section){
+function go(next,restoreY=0,section=settingsLanding(next)){
  if(next==='compare'&&role==='umkm')next='matches';
- next=resolveSettingsPage(next==='explore'||next==='saved'?'home':next,section);
+ next=resolveSettingsPage(next==='explore'||next==='saved'?'home':next);
  const allowed=navByRole[role]||[];
  if(!allowed.includes(next)&&!(role&&next==='settings')&&!(role==='umkm'&&next==='result'))return;
  const motion=motionForPage(page,next);
  recordPage(next);
  closeMenu(false);closeSearch(true);if($('dialog').open)$('dialog').close();
- const settingsLayout=page==='settings'&&next==='settings'&&$('view').querySelector('.settings-layout');
- if(settingsLayout)return changeSettingsSection(settingsLayout,restoreY);
+ if(page==='settings'&&next==='settings'&&$('view').querySelector('.settings-layout')){
+  window.scrollTo(0,restoreY);
+  focusSettings(section);
+  return;
+ }
  page=next;markNav(next);
  // Isi halaman lama memudar dulu, lalu halaman baru masuk
  leave([$('pageHead'),$('view')],()=>{
@@ -2139,7 +2140,8 @@ function go(next,restoreY=0,section){
   playMotion($('pageHead'),motion.name,motion.direction);
   playMotion($('view'),motion.name,motion.direction);
   staggerIn($('view').querySelector('.grid,.stack'));
-  ((next==='settings'&&settingsSection!=='menu'&&$('settings-title'))||$('workspace-title')||$('homeTitle')||$('title')).focus({preventScroll:true});
+  if(next==='settings')focusSettings(section);
+  else ($('workspace-title')||$('homeTitle')||$('title')).focus({preventScroll:true});
  });
 }
 function dialogScroller(dialog){
@@ -2166,7 +2168,7 @@ function modal(title,content){
  const focus=body.querySelector('input:not([type="hidden"]),select,textarea,button')||$('close');
  focus.focus({preventScroll:true});
 }
-function listItems(text){return '<ul>'+text.split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>'}
+function listItems(text){return '<ul>'+listLines(text).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>'}
 function clearFormError(form){
  const error=form.querySelector('[data-form-error]');
  if(!error)return;
@@ -2272,20 +2274,22 @@ function matchingPage(){
  const matches=visibleMatches(a,client),edit=canDiagnose(a)?btn('Ubah diagnosis','diagnosis'):'';
  const scope=`${esc(serviceLabel(recommendation(client).service))}, hingga ${money(client.budget)}`;
  const content=matches.length?`<div class="grid">${matches.map(agency=>matchCard(agency,client)).join('')}</div>`:
-  empty('Belum ada penawaran yang cocok','Periksa layanan, industri, dan anggaran. Agensi juga harus sedang menerima klien baru.',edit||btn('Lihat kontak agensi','settingsSection:contacts'));
+  empty('Belum ada penawaran yang cocok','Periksa layanan, industri, dan anggaran. Agensi juga harus sedang menerima klien baru.',edit||btn('Lihat kontak agensi','settingsAt:contacts'));
  return `<section class="directory" aria-labelledby="title"><div class="section-head"><p>${matches.length} agensi sesuai. ${scope}</p>${matches.length?edit:''}</div>${content}</section>`;
 }
 function diagnosis(){
- const b=me().brief||{goal:goals[0],obstacle:obstacles[0],channel:channels[0],sector:sectors[0],budget:3000000,email:'',wa:''};
+ const b=me().brief||{goal:goals[0],obstacle:obstacles[0],channels:[],sectors:[sectors[0]],budget:3000000,email:'',wa:''};
  const single=!active(me())&&unusedMatch(me())?'<p class="form-note">Paket sekali bayar memberi satu agensi yang cocok. Jika belum ada yang cocok, jatah tetap tersedia.</p>':'';
- const fields=choose('Tujuan pemasaran','goal',goals,b.goal)+choose('Kendala utama','obstacle',obstacles,b.obstacle)+choose('Kanal utama saat ini','channel',channels,b.channel)+choose('Industri usaha','sector',sectors,b.sector)+moneyInput('Anggaran maksimal per penawaran (Rp)','budget',b.budget,true)+'<p class="field-note wide">Kontak opsional. Agensi yang cocok dapat melihatnya setelah paketmu aktif untuk pasangan tersebut.</p>'+contactFields(b);
+ const fields=choose('Tujuan pemasaran','goal',goals,b.goal)+choose('Kendala utama','obstacle',obstacles,b.obstacle)+
+  checks('Kanal aktif (opsional)','channels',diagnosisChannels,clientChannels(b))+checks('Industri usaha','sectors',sectors,clientIndustries(b))+
+  moneyInput('Anggaran maksimal per penawaran (Rp)','budget',b.budget,true)+contactFields(b);
  return `<div class="panel diagnosis-form">${single}${form('diagnosisForm',fields,'Lihat hasil diagnosis',me().brief?'result':'home')}</div>`;
 }
 function result(){
  const user=me(),b=user.brief;
  if(!b)return canDiagnose(user)?diagnosis():clientGate(user);
  const r=recommendation(b),n=visibleMatches(user,myClient()).length;
- return `<div class="stack diagnosis-result"><section class="panel result"><p class="match-note-label">Layanan yang disarankan</p><h2>${esc(serviceLabel(r.service))}</h2><p>${esc(r.reason)}</p><div class="actions">${btn('Lihat agensi yang sesuai','matches','primary')}${canDiagnose(user)?btn('Ubah diagnosis','diagnosis'):''}<span class="result-count">${n} agensi sesuai</span></div></section><section class="panel"><h2>Ringkasan kebutuhan</h2>${facts([['Nama usaha',user.name],['Industri',b.sector],['Tujuan',b.goal],['Kendala',b.obstacle],['Kanal utama',b.channel],['Batas anggaran',money(b.budget)]])}</section></div>`;
+ return `<div class="stack diagnosis-result"><section class="panel result"><p class="match-note-label">Layanan yang disarankan</p><h2>${esc(serviceLabel(r.service))}</h2><p>${esc(r.reason)}</p><div class="actions">${btn('Lihat agensi yang sesuai','matches','primary')}${canDiagnose(user)?btn('Ubah diagnosis','diagnosis'):''}<span class="result-count">${n} agensi sesuai</span></div></section><section class="panel"><h2>Ringkasan kebutuhan</h2>${facts([['Nama usaha',user.name],['Industri',sectorList(clientIndustries(b))],['Tujuan',b.goal],['Kendala',b.obstacle],['Kanal aktif',clientChannels(b).join(', ')||noChannel],['Batas anggaran',money(b.budget)]])}</section></div>`;
 }
 function packageBlock(p){return `<div class="pkg"><h3>${esc(p.name)}</h3><p>${esc(serviceLabel(p.service))}, ${money(p.price)} untuk ${esc(p.duration)}</p>${listItems(p.items)}</div>`}
 function details(id){
@@ -2310,7 +2314,7 @@ function details(id){
 function workCard(w,i,editable){
  const edit=editable?`<button type="button" class="circle-btn package-edit studio-edit-work" data-do="editWork:${i}" aria-label="Edit karya ${esc(w.title)}">${icon('pencil')}</button>`:'';
  const meta=[w.client,w.sector,w.year].filter(Boolean).join(', ');
- const lines=(w.results||'').split('\n').map(line=>line.trim()).filter(Boolean);
+ const lines=listLines(w.results);
  const results=lines.length?`<div class="work-results"><p class="work-label">Hasil</p><ul>${lines.map(line=>`<li><span class="work-result-icon">${icon('check')}</span><span>${esc(line)}</span></li>`).join('')}</ul></div>`:'';
  return `<article class="work">
   <div class="work-head"><span class="pill">${esc(serviceLabel(w.service))}</span>${edit}</div>
@@ -2330,7 +2334,7 @@ function editWork(index){
  const a=me().profile,works=a.works||[];
  if(index>=0&&!works[index])return;
  const w=works[index]||{title:'',client:'',sector:a.sectors[0]||sectors[0],service:a.specialties[0]||services[0],year:new Date().getFullYear(),summary:'',results:''};
- const results=field('Hasil yang dicapai (satu per baris, opsional)','workResults',`<textarea id="workResults" name="workResults" maxlength="600" placeholder="Misalnya: Pesanan naik 30% dalam 2 bulan">${esc(w.results)}</textarea>`,true);
+ const results=bulletArea('Hasil yang dicapai (opsional)','workResults',w.results,600);
  const fields=input('Judul proyek','workTitle',w.title,'text','required maxlength="80"',true)+'<div class="field-pair">'+input('Nama klien','workClient',w.client,'text','required maxlength="80"')+input('Tahun','workYear',w.year,'number','required min="2000" max="2100" step="1" inputmode="numeric"')+'</div>'+choose('Industri klien','workSector',sectors,w.sector)+choose('Layanan','workService',services,w.service)+area('Ringkasan pekerjaan','workSummary',w.summary)+results+hiddenField('index',index)+hiddenField('revision',index<0?'':JSON.stringify(w));
  const remove=index<0?'':`<div class="work-remove">${btn('Hapus karya','removeWork:'+index)}</div>`;
  modal(index<0?'Tambah karya':'Edit karya',form('workForm',fields,'Simpan karya','close',remove));
@@ -2369,7 +2373,6 @@ function studio(){
    <dl class="facts">
     <div><dt>Penawaran layanan</dt><dd>${a.packages.length}</dd></div>
     <div><dt>Peluang cocok</dt><dd>${eligibleLeadOffers().length}</dd></div>
-    <div><dt>Kontak</dt><dd><span class="pill">${hasContact(a)?'Sudah diisi':'Belum diisi'}</span></dd></div>
    </dl>
    <button type="button" class="secondary studio-leads" data-do="leads">Lihat peluang UMKM${icon('arrow-right')}</button>
   </aside>
@@ -2438,7 +2441,7 @@ function showFieldError(form,target,message){
  }else target.focus();
 }
 function packageResults(text){
- const items=text.split('\n').map(line=>line.trim()).filter(Boolean);
+ const items=listLines(text);
  return items.length?`<ul class="package-results" role="list">${items.map(line=>`<li><span class="package-result-check">${icon('check')}</span><span>${esc(line)}</span></li>`).join('')}</ul>`:'';
 }
 function packages(){
@@ -2458,7 +2461,7 @@ function editPack(index){
  const a=me().profile;
  if(!a.specialties.length){modal('Tambah penawaran layanan',empty('Lengkapi profil dahulu','Pilih minimal satu spesialisasi di profil sebelum menambah penawaran.',btn('Edit profil','editProfile','primary')));return}
  const p=a.packages[index]||{name:'',service:a.specialties[0],price:'',duration:'',items:''};
- const fields=input('Nama penawaran','name',p.name,'text','required maxlength="100"',true)+choose('Jenis layanan','service',a.specialties,p.service)+moneyInput('Harga jasa (Rp)','price',p.price)+input('Durasi pengerjaan','duration',p.duration,'text','required maxlength="60" placeholder="Misalnya 1 bulan"',true)+area('Hasil kerja (satu per baris)','items',p.items)+hiddenField('index',index)+hiddenField('revision',index<0?'':JSON.stringify(p));
+ const fields=input('Nama penawaran','name',p.name,'text','required maxlength="100"',true)+choose('Jenis layanan','service',a.specialties,p.service)+moneyInput('Harga jasa (Rp)','price',p.price)+input('Durasi pengerjaan','duration',p.duration,'text','required maxlength="60" placeholder="Misalnya 1 bulan"',true)+bulletArea('Hasil kerja','items',p.items,1200,true)+hiddenField('index',index)+hiddenField('revision',index<0?'':JSON.stringify(p));
  modal(index<0?'Tambah penawaran layanan':'Edit penawaran layanan',form('packageForm',fields,'Simpan penawaran','close'));
 }
 function eligibleLeadOffers(){
@@ -2469,9 +2472,10 @@ function leads(){
  const eligible=eligibleLeadOffers();
  if(!eligible.length)return empty('Belum ada peluang yang sesuai','Periksa layanan, industri, harga penawaran, dan kesediaan menerima klien baru.',btn('Lihat profil','studio'));
  const rows=eligible.map(({client,offer})=>{
-  const goal=client.channel&&client.channel!==noChannel?client.goal+' lewat '+client.channel:client.goal;
+  const active=clientChannels(client);
+  const goal=active.length?client.goal+' lewat '+active.join(', '):client.goal;
   return `<article class="lead lead-row" role="row">
-   <div class="lead-profile" role="rowheader"><span class="pill">${esc(client.sector)}</span><h2>${esc(client.name)}</h2><p>${esc(goal)}</p></div>
+   <div class="lead-profile" role="rowheader"><span class="pill">${esc(sectorList(clientIndustries(client)))}</span><h2>${esc(client.name)}</h2><p>${esc(goal)}</p></div>
    <div class="lead-service-cell" role="cell"><small class="lead-cell-label" aria-hidden="true">Layanan</small><span class="pill lead-service">${esc(serviceLabel(offer.service))}</span></div>
    <div class="lead-money" role="cell"><small class="lead-cell-label" aria-hidden="true">Harga</small><strong>${money(offer.price)}</strong></div>
    <div class="lead-money" role="cell"><small class="lead-cell-label" aria-hidden="true">Batas anggaran</small><strong>${money(client.budget)}</strong></div>
@@ -2491,8 +2495,8 @@ function showClient(id){
  const right=contactRight(db.accounts.find(o=>o.id===b.ownerId),a.id);
  const contact=right&&hasContact(b)?btn('Buka kontak UMKM','contactClient:'+id,'primary'):'';
  const cooperation=partnershipAction(id,contact?'secondary':'primary');
- const info=contact?'':right?'UMKM belum membagikan kontak.':'Kontak tersedia setelah UMKM memiliki akses untuk pasangan ini dan membagikan kontaknya.';
- const brief=[['Tujuan',b.goal],['Industri',b.sector],['Kanal aktif',b.channel],['Anggaran maksimal',money(b.budget),'client-needs-budget']];
+ const info=right&&!contact?'UMKM belum membagikan kontak.':'';
+ const brief=[['Tujuan',b.goal],['Industri',sectorList(clientIndustries(b))],['Kanal aktif',clientChannels(b).join(', ')||noChannel],['Anggaran maksimal',money(b.budget),'client-needs-budget']];
  const offers=packs.map((p,i)=>`<article class="panel client-needs-offer" data-offer="${i}"${compact&&i?' hidden':''}>
    <span class="pill">${esc(serviceLabel(p.service))}</span>
    <h4>${esc(p.name)}</h4>
@@ -2542,7 +2546,7 @@ async function showContact(target,id){
   const right=contactRight(account,a.id);
   if(!right){
    if(isAgency)matchChanged();
-   else modal('Kontak terkunci','<p>Kontak akan tersedia setelah UMKM memiliki hak akses dan membagikan kontaknya.</p>');
+   else modal('Kontak terkunci','<p>Kontak belum tersedia.</p>');
    return;
   }
   const person=isAgency?a:b,links=[],contactRows=[];
@@ -2649,7 +2653,7 @@ const taskStates=['Belum mulai','Dikerjakan','Selesai'];
 const contentStates=['Direncanakan','Dikerjakan','Siap ditinjau','Perlu revisi','Terjadwal','Terbit'];
 const contentFormats=['Foto','Karosel','Video pendek','Video panjang','Cerita','Siaran langsung','Artikel','Email','Infografis','Lainnya'];
 const contentPillars=['Edukasi','Promosi','Hiburan','Komunitas','Testimoni','Di balik layar','Informasi'];
-const contentChannels=[...channels.filter(channel=>channel!==noChannel),'LinkedIn','Email'];
+const contentChannels=[...diagnosisChannels,'LinkedIn','Email'];
 let workspaceId=null,workspaceTab='summary',workspaceChannel='',workspaceContentStatus='';
 let workspaceContentMode='',workspaceCalendarDay='',workspaceTaskPerson='',workspaceTaskStatus='';
 const projectRows=()=>db.projects||[];
@@ -3411,7 +3415,7 @@ function reminder(){
  const a=me();
  if(!a?.access||daysLeft(a)>7)return '';
  const d=daysLeft(a),label=accessName(a);
- return `<aside class="notice"><div><strong>${d>0?label+' berakhir pada '+showDate(plusDay(a.access.until,-1)):label+' telah berakhir'}</strong><p>${d>0?'Perpanjangan dimulai setelah periode aktif berakhir.':'Perpanjang akses saat dibutuhkan.'}</p></div>${page==='settings'&&settingsSection==='plans'?renewalAction(a):btn('Lihat paket','account')}</aside>`;
+ return `<aside class="notice"><div><strong>${d>0?label+' berakhir pada '+showDate(plusDay(a.access.until,-1)):label+' telah berakhir'}</strong><p>${d>0?'Perpanjangan dimulai setelah periode aktif berakhir.':'Perpanjang akses saat dibutuhkan.'}</p></div>${page==='settings'?renewalAction(a):btn('Lihat paket','account')}</aside>`;
 }
 function planRow(plan){
  const a=me();
@@ -3509,67 +3513,39 @@ function resolveInvoice(a,val){
  return {msg:'Pembayaran dikonfirmasi.',after};
 }
 const settingsItems={
- profile:{label:'Profil',icon:'user-round',view:profileSettings},
- verification:{label:'Verifikasi akun',icon:'badge-check',view:verificationPage},
- plans:{label:'Paket dan akses',icon:'wallet',view:planSettings},
- billing:{label:'Riwayat pembayaran',icon:'inbox',view:billingSettings},
- contacts:{label:'Kontak agensi',icon:'briefcase-business',view:contactSettings},
- demo:{label:'Alat pengujian',icon:'sparkles',view:demoSettings}
+ profile:{label:'Profil',view:profileSettings},
+ verification:{label:'Verifikasi akun',view:verificationPage},
+ plans:{label:'Paket dan akses',view:planSettings},
+ billing:{label:'Riwayat pembayaran',view:billingSettings},
+ contacts:{label:'Kontak agensi',view:contactSettings},
+ demo:{label:'Alat pengujian',view:demoSettings}
 };
-let settingsSection='profile';
 
 function settingsFor(a){
  if(!a)return [];
  if(a.type==='ops')return ['profile'];
  return ['profile','verification','plans','billing',...(a.type==='umkm'?['contacts']:[]),...(demoMode?['demo']:[])];
 }
-function resolveSettingsPage(requested,section){
- if(!['account','verification','settings'].includes(requested))return requested;
- const selected=requested==='account'?'plans':requested==='verification'?'verification':section;
- settingsSection=selected==='menu'||settingsFor(me()).includes(selected)?selected:'profile';
- return 'settings';
+function settingsLanding(requested){
+ return requested==='account'?'plans':requested==='verification'?'verification':'';
+}
+function resolveSettingsPage(requested){
+ return settingsLanding(requested)?'settings':requested;
 }
 function settingsPage(){
- const a=me(),keys=settingsFor(a),selected=settingsSection==='menu'?'profile':settingsSection;
- const submenu=keys.map(key=>{
-  const {label,icon:iconName}=settingsItems[key];
-  return `<button type="button" class="settings-link" data-do="settingsSection:${key}"${selected===key?' aria-current="page"':''}>${icon(iconName)}<span>${label}</span>${icon('chevron-right')}</button>`;
+ const a=me();
+ const sections=settingsFor(a).map(key=>{
+  const {label,view}=settingsItems[key],heading='settings-'+key;
+  return `<section class="settings-content" aria-labelledby="${heading}">
+   <h2 id="${heading}" tabindex="-1">${label}</h2>${view(a)}
+  </section>`;
  }).join('');
- return `<div class="settings-layout" data-section="${settingsSection}">
-  <nav class="settings-menu" aria-label="Menu pengaturan">${submenu}</nav>
-  <section class="settings-content" aria-labelledby="settings-title">
-   <button type="button" class="detail settings-back" data-do="settingsSection:menu">${icon('chevron-left')} Pengaturan</button>
-   <div class="settings-detail">${settingsDetail(a,selected)}</div>
-  </section>
- </div>`;
+ return `<div class="stack settings-layout">${sections}</div>`;
 }
-function settingsDetail(a,selected){
- const item=settingsItems[selected];
- return `<h2 id="settings-title" tabindex="-1">${item.label}</h2>${item.view(a)}`;
-}
-function changeSettingsSection(layout,restoreY){
- const detail=layout.querySelector('.settings-detail'),previous=layout.dataset.section;
- hideTooltip();
- if(previous===settingsSection){
-  clearTimeout(leaveTimer);
-  if(detail.dataset.motion==='leave')delete detail.dataset.motion;
-  return;
- }
- const showMenu=phoneQuery.matches&&settingsSection==='menu';
- const hadMenu=phoneQuery.matches&&previous==='menu';
- leave(showMenu||hadMenu?[]:[detail],()=>{
-  if(!layout.isConnected||page!=='settings')return;
-  const selected=settingsSection==='menu'?'profile':settingsSection;
-  layout.dataset.section=settingsSection;
-  layout.querySelectorAll('.settings-link').forEach(link=>{
-   if(link.dataset.do==='settingsSection:'+selected)link.setAttribute('aria-current','page');
-   else link.removeAttribute('aria-current');
-  });
-  detail.innerHTML=settingsDetail(me(),selected);
-  window.scrollTo(0,restoreY);
-  if(!showMenu)playMotion(detail,'modal-content');
-  (showMenu?$('title'):$('settings-title')).focus({preventScroll:true});
- });
+function focusSettings(section){
+ const target=$('settings-'+section);
+ target?.scrollIntoView({block:'start'});
+ (target||$('title')).focus({preventScroll:true});
 }
 function profileSettings(a){
  const fields=[['Nama akun',displayName(a)]];
@@ -3750,7 +3726,8 @@ function enter(acct,landing=initialPage(acct)){
  closeMenu(false);render();window.scrollTo(0,0);writeHistory({page},false);
  playMotion($('mainSurface'),'page');
  staggerIn($('view').querySelector('.grid,.stack'));
- ($('homeTitle')||$('title')).focus({preventScroll:true});
+ if(page==='settings')focusSettings(settingsLanding(landing));
+ else ($('homeTitle')||$('title')).focus({preventScroll:true});
 }
 function logout(){
  closeMenu(false);if($('dialog').open)$('dialog').close();
@@ -3947,8 +3924,8 @@ function pilotAction(name,arg){
  else if(name==='workspaceProjectEdit')editWorkspaceProject(arg);
  else if(name==='workspaceTaskDone')confirmWorkspaceRecord('taskDone',arg);
  else if(name==='contentNumbersClear')confirmWorkspaceRecord('clearNumbers',arg);
- else if(name==='profileSettings')go('settings',0,phoneQuery.matches?'menu':'profile');
- else if(name==='settingsSection')go('settings',0,arg);
+ else if(name==='profileSettings')go('settings');
+ else if(name==='settingsAt')go('settings',0,arg);
  else if(name==='clock'&&demoMode&&me())clockForm();
  else if(name==='resetDemo'&&demoMode)resetModal();
  else if(name==='resetConfirm'&&demoMode)resetDemo();
@@ -4040,9 +4017,42 @@ function formatMoneyEdit(control,regroup=false){
  for(let seen=0;caret<formatted.length&&seen<before;caret++)if(/\d/.test(formatted[caret]))seen++;
  control.setSelectionRange(caret,caret);
 }
+function formatBulletEdit(control){
+ const {value,selectionStart,selectionEnd}=control;
+ if(!value)return;
+ const lines=value.split('\n'),unmarked=lines.map(withoutBullet);
+ const marked=unmarked.map(line=>bulletPrefix+line);
+ const formatted=marked.join('\n');
+ if(formatted===value)return;
+ const caret=position=>{
+  const before=value.slice(0,position).split('\n'),line=before.length-1;
+  const start=marked.slice(0,line).reduce((total,item)=>total+item.length+1,0);
+  const markerLength=lines[line].length-unmarked[line].length;
+  return start+bulletPrefix.length+Math.max(0,before[line].length-markerLength);
+ };
+ control.value=formatted;
+ control.setSelectionRange(caret(selectionStart),caret(selectionEnd));
+}
+function deleteBulletBoundary(e,control){
+ if(!e.cancelable||e.isComposing||control.selectionStart!==control.selectionEnd)return;
+ const {value,selectionStart:caret}=control;
+ if(e.inputType==='deleteContentForward'&&value.startsWith('\n'+bulletPrefix,caret)){
+  e.preventDefault();
+  control.setRangeText('',caret,caret+1+bulletPrefix.length,'start');
+ }else if(e.inputType==='deleteContentBackward'&&caret>0){
+  const rowStart=value.lastIndexOf('\n',caret-1)+1;
+  if(!value.startsWith(bulletPrefix,rowStart)||caret>rowStart+bulletPrefix.length)return;
+  e.preventDefault();
+  if(rowStart)control.setRangeText('',rowStart-1,rowStart+bulletPrefix.length,'start');
+  else if(value===bulletPrefix)control.value='';
+  else return;
+ }else return;
+ control.dispatchEvent(new Event('input',{bubbles:true}));
+}
 const moneyRegroup=new WeakSet();
 document.addEventListener('beforeinput',e=>{
  const control=e.target;
+ if(control.matches?.('textarea[data-bullet-limit]'))return deleteBulletBoundary(e,control);
  if(!control.matches?.('input[data-money]'))return;
  moneyRegroup.delete(control);
  if(!moneyDigits(control.value)||e.isComposing)return;
@@ -4060,11 +4070,16 @@ document.addEventListener('beforeinput',e=>{
 });
 document.addEventListener('input',e=>{
  const control=e.target;
+ if(control.matches?.('textarea[data-bullet-limit]')&&!e.isComposing)formatBulletEdit(control);
  if(control.matches?.('input[data-money]')&&!e.isComposing)formatMoneyEdit(control,moneyRegroup.delete(control));
  if(control.getAttribute?.('aria-invalid')==='true'&&control.form)clearFormError(control.form);
 });
+document.addEventListener('compositionend',e=>{
+ if(e.target.matches?.('textarea[data-bullet-limit]'))formatBulletEdit(e.target);
+});
 // Label nama berubah mengikuti jenis akun yang dipilih saat daftar
 document.addEventListener('change',e=>{
+ if(e.target.matches('#diagnosisForm input[name="sectors"]')&&e.target.closest('fieldset').querySelector('[aria-invalid="true"]'))clearFormError(e.target.form);
  if(e.target.name!=='type'||!e.target.closest('#signupForm'))return;
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
@@ -4118,7 +4133,15 @@ function updatePilotForm(el,fd){
   }
   case 'diagnosisForm':{
    if(!canDiagnose(a))throw Error('Verifikasi akun dan aktifkan akses sebelum mengisi diagnosis.');
-   a.brief={goal:val('goal'),sector:val('sector'),obstacle:val('obstacle'),channel:val('channel'),budget:moneyValue(val('budget')),email:val('email'),wa:normalizeWhatsApp(val('wa')),updatedAt:new Date().toISOString()};
+   const selectedIndustries=fd.getAll('sectors'),selectedChannels=fd.getAll('channels');
+   const industries=sectors.filter(industry=>selectedIndustries.includes(industry));
+   const activeChannels=diagnosisChannels.filter(channel=>selectedChannels.includes(channel));
+   if(!industries.length){
+    const target=phoneQuery.matches?$('pick-sectors-trigger'):el.querySelector('input[name="sectors"]');
+    showFieldError(el,target,'Pilih minimal satu industri.');
+    return null;
+   }
+   a.brief={goal:val('goal'),sectors:industries,obstacle:val('obstacle'),channels:activeChannels,budget:moneyValue(val('budget')),email:val('email'),wa:normalizeWhatsApp(val('wa')),updatedAt:new Date().toISOString()};
    const pass=!active(a)&&unusedMatch(a);
    if(pass){
     const client=clientView(a);
@@ -4143,7 +4166,7 @@ function updateAgency(user,el,fd,val){
  const a=user.profile;
  if(el.id==='workForm'||el.id==='workRemoveForm')return updateWorks(a,el,val);
  if(el.id==='packageForm'){
-  const pack={name:val('name'),service:val('service'),price:moneyValue(val('price')),duration:val('duration'),items:val('items')};
+  const pack={name:val('name'),service:val('service'),price:moneyValue(val('price')),duration:val('duration'),items:listLines(val('items')).join('\n')};
   if(!a.specialties.includes(pack.service))throw Error('Spesialisasi berubah. Buka kembali formulir penawaran.');
   const index=Number(val('index'));
   if(index===-1)a.packages.push(pack);
@@ -4182,7 +4205,7 @@ function updateWorks(a,el,val){
  const year=Number(val('workYear'));
  if(!Number.isInteger(year)||year<2000||year>2100){showFieldError(el,el.elements.workYear,'Isi tahun antara 2000 dan 2100.');return null}
  if(!services.includes(val('workService'))||!sectors.includes(val('workSector')))throw Error('Pilih layanan dan industri dari daftar.');
- const work={title:val('workTitle'),client:val('workClient'),sector:val('workSector'),service:val('workService'),year,summary:val('workSummary'),results:val('workResults')};
+ const work={title:val('workTitle'),client:val('workClient'),sector:val('workSector'),service:val('workService'),year,summary:val('workSummary'),results:listLines(val('workResults')).join('\n')};
  if(index===-1)works.unshift(work);else works[index]=work;
  return {msg:'Karya portofolio tersimpan.'};
 }
@@ -4595,7 +4618,12 @@ function validateForm(form){
  for(const control of form.elements){
   const custom=control.dataset.picker;
   let error='';
-  if(custom==='date'&&!dateAvailable(control.value,control))error='Pilih tanggal yang tersedia.';
+  if(control.matches('textarea[data-bullet-limit]')){
+   const text=listLines(control.value).join('\n'),limit=Number(control.dataset.bulletLimit);
+   if(control.required&&!text)error='Isi minimal satu poin.';
+   else if(text.length>limit)error='Isi maksimal '+limit+' karakter.';
+  }
+  else if(custom==='date'&&!dateAvailable(control.value,control))error='Pilih tanggal yang tersedia.';
   else if(custom==='list'&&!readOptions(control).some(o=>String(o.value)===control.value))error='Pilih salah satu opsi.';
   else if(control.matches('[data-money]')){
    const amount=moneyValue(control.value);
@@ -4701,7 +4729,7 @@ function writeHistory(state,push){
   if(history.state?.page&&!history.state.layer)history.replaceState({...history.state,y:scrollY},'');
   historyIndex++;
  }
- history[push?'pushState':'replaceState']({...state,workspace:state.page==='partnerships'?workspaceId:null,settings:state.page==='settings'?settingsSection:null,s:sessionId,i:historyIndex},'');
+ history[push?'pushState':'replaceState']({...state,workspace:state.page==='partnerships'?workspaceId:null,s:sessionId,i:historyIndex},'');
 }
 function topLayer(){
  const open=name=>document.body.classList.contains(name);
@@ -4718,8 +4746,7 @@ function recordPage(next){
 }
 function sameView(state,next){
  return state?.s===sessionId&&state.page===next&&
-  (next!=='partnerships'||state.workspace===workspaceId)&&
-  (next!=='settings'||state.settings===settingsSection);
+  (next!=='partnerships'||state.workspace===workspaceId);
 }
 // Menyamakan riwayat dengan layar bila lapisan dibuka atau ditutup bersamaan
 function syncHistory(){
@@ -4740,14 +4767,14 @@ window.addEventListener('popstate',e=>{
   else if(document.body.classList.contains('search-open'))closeSearch(true);
   else if(me()&&state.s===sessionId&&state.page&&!sameView(state,page)){
    if(state.page==='partnerships')setWorkspace(state.workspace);
-   go(state.page,state.y||0,state.settings);
+   go(state.page,state.y||0);
   }
   else if(back)history.back(); // entri ini tidak mengubah layar, lewati
  }finally{fromHistory=false}
 });
 if(me()){
  const state=history.state;
- page=state?.s===sessionId&&state.page==='settings'?resolveSettingsPage('settings',state.settings):resolveSettingsPage(initialPage(me()));
+ page=state?.s===sessionId&&state.page==='settings'?'settings':resolveSettingsPage(initialPage(me()));
 }
 render();
 if(me())writeHistory({page},false);
