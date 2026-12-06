@@ -1912,7 +1912,174 @@ const extraQuickClients=[
    prep:'Ambil foto kamar dan area sarapan',review:'Pastikan rute dan patokan lokasi',report:'Kirim rekap kunjungan profil'
   }}
 ];
-const quickClientIds=['u1',...extraQuickClients.map(client=>client.id)];
+const newQuickClients=[
+ {id:'roti-pagi',name:'Roti Pagi Nara',owner:'Nara Putri',email:'nara.rotipagi@example.test',planId:'six',agencyId:'a1',
+  sectors:['Kuliner'],channels:['Instagram','WhatsApp'],goal:'Menjaga interaksi pelanggan',obstacle:'Akun jarang terurus',budget:3600000,
+  campaign:{
+   title:'Pesan roti sebelum jam delapan',scope:'Kenalkan jadwal pemesanan roti harian dan arahkan pelanggan ke tautan pesan.',
+   start:-15,finish:null,metric:{type:'Klik tautan',title:'Klik tautan pemesanan roti',target:140,actual:67},source:'Instagram Insights',
+   content:[
+    {title:'Roti apa yang keluar dari oven pagi ini?',format:'Video pendek',channel:'Instagram',due:-8,status:'Terbit',target:70,actual:67},
+    {title:'Jadwal pesanan roti akhir pekan',format:'Karosel',channel:'Instagram',due:5,status:'Terjadwal',target:70}
+   ],
+   prep:'Tetapkan jadwal pemesanan',review:'Periksa daftar roti akhir pekan',report:'Rekap klik tautan pemesanan'
+  }},
+ {id:'rumah-tumbuh',name:'Rumah Tumbuh',owner:'Rafi Firmansyah',email:'rafi.rumahtumbuh@example.test',planId:'year',agencyId:'seed-cari',
+  sectors:['Pendidikan'],channels:['Website','Google Maps'],goal:'Mudah ditemukan secara online',obstacle:'Sulit ditemukan di Google',budget:4100000,
+  campaign:{
+   title:'Halaman kelas persiapan sekolah',scope:'Susun halaman kelas dan panduan pendaftaran agar orang tua mudah menemukan jadwal yang sesuai.',
+   start:-78,finish:-51,metric:{type:'Klik organik',title:'Klik pencarian kelas persiapan sekolah',target:200,actual:231},source:'Google Search Console',
+   content:[
+    {title:'Jadwal dan durasi kelas persiapan',format:'Artikel',channel:'Website',due:-71,status:'Terbit',target:110,actual:132},
+    {title:'Panduan kunjungan untuk orang tua',format:'Artikel',channel:'Website',due:-62,status:'Terbit',target:90,actual:99}
+   ],
+   prep:'Kumpulkan jadwal kelas',review:'Periksa informasi pendaftaran',report:'Rekap klik dari Google'
+  }},
+ {id:'tanah-temu',name:'Tanah Temu Keramik',owner:'Sinta Dewi',email:'sinta.tanahtemu@example.test',planId:'six',agencyId:'seed-reka',
+  sectors:['Kerajinan','Perabot rumah'],channels:['Instagram','Marketplace'],goal:'Memperkenalkan produk',obstacle:'Foto dan video produk terbatas',budget:3500000,
+  campaign:{
+   title:'Katalog seri cangkir glasir',scope:'Potret variasi glasir dan tampilkan ukuran cangkir supaya pembeli bisa membandingkan pilihan.',
+   start:-13,finish:null,metric:{type:'Disimpan',title:'Simpanan foto katalog cangkir',target:150,actual:92},source:'Instagram Insights',
+   content:[
+    {title:'Empat pilihan warna glasir',format:'Karosel',channel:'Instagram',due:-6,status:'Terbit',target:80,actual:92},
+    {title:'Perbandingan ukuran dua cangkir',format:'Foto',channel:'Instagram',due:4,status:'Siap ditinjau',target:70}
+   ],
+   prep:'Sediakan cangkir untuk pemotretan',review:'Periksa warna pada foto akhir',report:'Rekap simpanan katalog'
+  }},
+ {id:'ruang-bugar',name:'Ruang Bugar',owner:'Arum Pratiwi',email:'arum.ruangbugar@example.test',planId:'year',agencyId:'seed-titik',
+  sectors:['Kesehatan','Jasa'],channels:['Instagram','Website'],goal:'Menambah pesanan',obstacle:'Promosi belum menjangkau calon pembeli',budget:5000000,
+  campaign:{
+   title:'Pendaftaran kelas gerak pemula',scope:'Uji dua materi iklan untuk mengarahkan calon peserta ke halaman jadwal dan pendaftaran kelas.',
+   start:-72,finish:-47,metric:{type:'Klik iklan',title:'Klik iklan kelas gerak',target:260,actual:287},source:'Pengelola Iklan Meta',
+   content:[
+    {title:'Seperti apa kelas pertama di Ruang Bugar?',format:'Video pendek',channel:'Instagram',due:-66,status:'Terbit',target:140,actual:155},
+    {title:'Jadwal kelas gerak setiap akhir pekan',format:'Karosel',channel:'Instagram',due:-57,status:'Terbit',target:120,actual:132}
+   ],
+   prep:'Tentukan jadwal dan kapasitas kelas',review:'Uji halaman pendaftaran',report:'Bandingkan klik kedua materi iklan'
+  }},
+ {id:'kebun-karsa',name:'Kebun Karsa',owner:'Bayu Pamungkas',email:'bayu.kebunkarsa@example.test',planId:'six',agencyId:'seed-ramai',
+  sectors:['Pertanian'],channels:['Instagram','WhatsApp'],goal:'Menjaga interaksi pelanggan',obstacle:'Pengikut dan interaksi tidak bertambah',budget:2800000,
+  campaign:{
+   title:'Isi kotak sayur panen Jumat',scope:'Perlihatkan isi kotak sayur mingguan dan jawab pertanyaan pelanggan tentang jadwal panen.',
+   start:-41,finish:-16,metric:{type:'Interaksi',title:'Interaksi seri panen Jumat',target:210,actual:248},source:'Instagram Insights',
+   content:[
+    {title:'Dari kebun ke kotak sayur',format:'Video pendek',channel:'Instagram',due:-35,status:'Terbit',target:120,actual:141},
+    {title:'Cara menyimpan sayur satu minggu',format:'Karosel',channel:'Instagram',due:-26,status:'Terbit',target:90,actual:107}
+   ],
+   prep:'Pilih sayur yang siap dipanen',review:'Periksa petunjuk penyimpanan',report:'Rekap interaksi seri panen'
+  }},
+ {id:'bengkel-laju',name:'Bengkel Laju Selatan',owner:'Dimas Setiawan',email:'dimas.lajuselatan@example.test',planId:'six',agencyId:'seed-cari',
+  sectors:['Otomotif','Jasa'],channels:['Google Maps','Website','WhatsApp'],goal:'Mudah ditemukan secara online',obstacle:'Sulit ditemukan di Google',budget:3200000,
+  campaign:{
+   title:'Panduan servis motor harian',scope:'Terbitkan halaman paket servis dan panduan reservasi yang mudah ditemukan lewat pencarian lokal.',
+   start:-18,finish:null,metric:{type:'Klik organik',title:'Klik ke panduan servis',target:170,actual:79},source:'Google Search Console',
+   content:[
+    {title:'Isi paket servis motor harian',format:'Artikel',channel:'Website',due:-10,status:'Terbit',target:90,actual:79},
+    {title:'Cara reservasi servis dan ganti oli',format:'Artikel',channel:'Website',due:6,status:'Terjadwal',target:80}
+   ],
+   prep:'Periksa daftar layanan dan jam buka',review:'Cek tautan reservasi servis',report:'Rekap klik pencarian bengkel'
+  }},
+ {id:'saku-gawai',name:'Saku Gawai',owner:'Irwan Saputra',email:'irwan.sakugawai@example.test',planId:'year',agencyId:'seed-reka',
+  sectors:['Elektronik'],channels:['Instagram','Marketplace'],goal:'Memperkenalkan produk',obstacle:'Foto dan video produk terbatas',budget:3900000,
+  campaign:{
+   title:'Katalog pengisi daya perjalanan',scope:'Siapkan foto port dan panduan kompatibilitas untuk dua pengisi daya yang biasa dibawa bepergian.',
+   start:-87,finish:-62,metric:{type:'Disimpan',title:'Simpanan panduan pengisi daya',target:125,actual:143},source:'Instagram Insights',
+   content:[
+    {title:'Bedanya pengisi daya satu dan dua port',format:'Karosel',channel:'Instagram',due:-81,status:'Terbit',target:70,actual:82},
+    {title:'Ukuran pengisi daya dibandingkan telapak tangan',format:'Foto',channel:'Instagram',due:-72,status:'Terbit',target:55,actual:61}
+   ],
+   prep:'Siapkan unit dan daftar spesifikasi',review:'Cocokkan informasi port dan daya',report:'Rekap simpanan panduan produk'
+  }},
+ {id:'kayu-antara',name:'Kayu Antara',owner:'Yoga Prabowo',email:'yoga.kayuantara@example.test',planId:'six',agencyId:'seed-reka',
+  sectors:['Perabot rumah'],channels:['Instagram','Website'],goal:'Memperkenalkan produk',obstacle:'Konten kurang menarik perhatian',budget:4300000,
+  campaign:{
+   title:'Rak modular untuk ruang kecil',scope:'Dokumentasikan cara merakit dan menata rak modular dengan foto detail dan video pendek.',
+   start:-61,finish:-37,metric:{type:'Tayangan video',title:'Tayangan panduan rak modular',target:7400,actual:8030},source:'Instagram Insights',
+   content:[
+    {title:'Merakit dua modul dalam satu menit',format:'Video pendek',channel:'Instagram',due:-55,status:'Terbit',target:3800,actual:4280},
+    {title:'Tiga susunan rak untuk sudut sempit',format:'Video pendek',channel:'Instagram',due:-46,status:'Terbit',target:3600,actual:3750}
+   ],
+   prep:'Ukur rak dan siapkan ruang pemotretan',review:'Periksa urutan perakitan',report:'Rekap tayangan panduan rak'
+  }},
+ {id:'jelajah-pesisir',name:'Jelajah Pesisir Banten',owner:'Nadya Kusuma',email:'nadya.jelajahpesisir@example.test',planId:'year',agencyId:'seed-cari',
+  sectors:['Pariwisata'],channels:['Website','Instagram'],goal:'Mudah ditemukan secara online',obstacle:'Sulit ditemukan di Google',budget:4800000,
+  campaign:{
+   title:'Panduan rute dan trip pesisir',scope:'Susun informasi titik kumpul, durasi perjalanan, dan persiapan peserta untuk trip pesisir Banten.',
+   start:-103,finish:-76,metric:{type:'Klik organik',title:'Klik pencarian panduan trip',target:280,actual:305},source:'Google Search Console',
+   content:[
+    {title:'Rute dari Serang ke titik kumpul trip',format:'Artikel',channel:'Website',due:-96,status:'Terbit',target:130,actual:146},
+    {title:'Barang yang perlu dibawa untuk trip sehari',format:'Artikel',channel:'Website',due:-87,status:'Terbit',target:150,actual:159}
+   ],
+   prep:'Validasi rute dan titik kumpul',review:'Periksa informasi perlengkapan peserta',report:'Rekap klik panduan wisata'
+  }},
+ {id:'senja-tenun',name:'Senja Tenun',owner:'Intan Maharani',email:'intan.senjatenun@example.test',planId:'six',agencyId:'a1',
+  sectors:['Fashion','Kerajinan'],channels:['Instagram','Marketplace'],goal:'Menjaga interaksi pelanggan',obstacle:'Akun jarang terurus',budget:3700000,
+  campaign:{
+   title:'Cerita motif selendang tenun',scope:'Perkenalkan asal motif dan contoh pemakaian selendang untuk dua gaya busana.',
+   start:-68,finish:-42,metric:{type:'Disimpan',title:'Simpanan panduan selendang',target:180,actual:207},source:'Instagram Insights',
+   content:[
+    {title:'Cerita di balik motif garis senja',format:'Karosel',channel:'Instagram',due:-62,status:'Terbit',target:90,actual:101},
+    {title:'Dua cara memakai selendang tenun',format:'Video pendek',channel:'Instagram',due:-53,status:'Terbit',target:90,actual:106}
+   ],
+   prep:'Pilih motif dan narasi penenun',review:'Periksa ejaan nama motif',report:'Rekap simpanan seri selendang'
+  }},
+ {id:'salon-rona',name:'Salon Rona Sore',owner:'Wulan Melati',email:'wulan.ronasore@example.test',planId:'six',agencyId:'seed-ramai',
+  sectors:['Kecantikan','Jasa'],channels:['Instagram','WhatsApp'],goal:'Menjaga interaksi pelanggan',obstacle:'Pengikut dan interaksi tidak bertambah',budget:3300000,
+  campaign:{
+   title:'Panduan memilih potongan rambut pendek',scope:'Jawab pertanyaan pelanggan tentang model rambut pendek dan jelaskan cara menjadwalkan konsultasi.',
+   start:-14,finish:null,metric:{type:'Interaksi',title:'Interaksi panduan rambut pendek',target:230,actual:116},source:'Instagram Insights',
+   content:[
+    {title:'Bob sebahu dan bob pendek dari samping',format:'Karosel',channel:'Instagram',due:-7,status:'Terbit',target:120,actual:116},
+    {title:'Apa yang dibahas saat konsultasi rambut?',format:'Video pendek',channel:'Instagram',due:5,status:'Siap ditinjau',target:110}
+   ],
+   prep:'Siapkan contoh potongan rambut',review:'Konfirmasi izin penggunaan foto pelanggan',report:'Rekap interaksi panduan rambut'
+  }},
+ {id:'dapur-rimbun',name:'Dapur Rimbun',owner:'Fajar Ridwan',email:'fajar.dapurrimbun@example.test',planId:'year',agencyId:'seed-titik',
+  sectors:['Kuliner'],channels:['Instagram','Facebook','WhatsApp'],goal:'Menambah pesanan',obstacle:'Promosi belum menjangkau calon pembeli',budget:4600000,
+  campaign:{
+   title:'Promosi katering makan siang kantor',scope:'Uji dua iklan untuk mengenalkan paket makan siang dan halaman permintaan penawaran.',
+   start:-17,finish:null,metric:{type:'Klik iklan',title:'Klik iklan paket makan siang',target:320,actual:162},source:'Pengelola Iklan Meta',
+   content:[
+    {title:'Isi paket makan siang untuk sepuluh orang',format:'Video pendek',channel:'Instagram',due:-10,status:'Terbit',target:170,actual:162},
+    {title:'Contoh menu katering selama lima hari',format:'Karosel',channel:'Facebook',due:6,status:'Terjadwal',target:150}
+   ],
+   prep:'Sepakati harga paket katering',review:'Uji formulir permintaan penawaran',report:'Bandingkan klik materi katering'
+  }},
+ {id:'pijar-kelas',name:'Pijar Kelas Bahasa',owner:'Novi Andriani',email:'novi.pijarkelas@example.test',planId:'year',agencyId:'seed-titik',
+  sectors:['Pendidikan'],channels:['Instagram','Website'],goal:'Menambah pesanan',obstacle:'Biaya iklan habis tanpa hasil jelas',budget:4200000,
+  campaign:{
+   title:'Pendaftaran kelas percakapan Inggris',scope:'Bandingkan materi iklan kelas percakapan dan ukur klik menuju jadwal sesi pengenalan.',
+   start:-93,finish:-67,metric:{type:'Klik iklan',title:'Klik iklan sesi pengenalan',target:245,actual:268},source:'Pengelola Iklan Meta',
+   content:[
+    {title:'Contoh latihan percakapan dalam kelompok',format:'Video pendek',channel:'Instagram',due:-86,status:'Terbit',target:130,actual:148},
+    {title:'Jadwal sesi pengenalan bulan ini',format:'Karosel',channel:'Instagram',due:-78,status:'Terbit',target:115,actual:120}
+   ],
+   prep:'Kumpulkan jadwal dan contoh latihan',review:'Periksa jadwal pada halaman tujuan',report:'Rekap klik iklan sesi pengenalan'
+  }},
+ {id:'rawat-sepatu',name:'Rawat Sepatu Tera',owner:'Aldi Kurnia',email:'aldi.rawattera@example.test',planId:'six',agencyId:'seed-ramai',
+  sectors:['Jasa'],channels:['Instagram','WhatsApp'],goal:'Menjaga interaksi pelanggan',obstacle:'Akun jarang terurus',budget:3000000,
+  campaign:{
+   title:'Seri perawatan sepatu musim hujan',scope:'Tunjukkan cara merawat sepatu setelah kehujanan dan perbedaan layanan cuci biasa dengan cuci mendalam.',
+   start:-50,finish:-24,metric:{type:'Disimpan',title:'Simpanan panduan perawatan sepatu',target:160,actual:183},source:'Instagram Insights',
+   content:[
+    {title:'Cara mengeringkan sepatu kanvas yang basah',format:'Video pendek',channel:'Instagram',due:-44,status:'Terbit',target:85,actual:97},
+    {title:'Kapan sepatu perlu cuci mendalam?',format:'Karosel',channel:'Instagram',due:-35,status:'Terbit',target:75,actual:86}
+   ],
+   prep:'Pilih bahan sepatu untuk demonstrasi',review:'Cek petunjuk perawatan dengan teknisi',report:'Rekap simpanan seri perawatan'
+  }},
+ {id:'rempah-sela',name:'Rempah Sela',owner:'Sari Maulida',email:'sari.rempahsela@example.test',planId:'year',agencyId:'a1',
+  sectors:['Kuliner','Pertanian'],channels:['Instagram','Marketplace'],goal:'Menjaga interaksi pelanggan',obstacle:'Pengikut dan interaksi tidak bertambah',budget:3800000,
+  campaign:{
+   title:'Resep masak dengan bumbu Rempah Sela',scope:'Terbitkan dua resep harian yang menunjukkan takaran bumbu untuk porsi keluarga.',
+   start:-82,finish:-56,metric:{type:'Jangkauan',title:'Jangkauan seri resep harian',target:7600,actual:8410},source:'Instagram Insights',
+   content:[
+    {title:'Ayam bumbu kuning untuk empat porsi',format:'Video pendek',channel:'Instagram',due:-76,status:'Terbit',target:4000,actual:4490},
+    {title:'Tumis tempe dengan bumbu dasar merah',format:'Karosel',channel:'Instagram',due:-66,status:'Terbit',target:3600,actual:3920}
+   ],
+   prep:'Uji resep dan takaran bumbu',review:'Periksa langkah masak pada materi',report:'Rekap jangkauan tiap resep'
+  }}
+];
+const quickClientIds=['u1',...[...extraQuickClients,...newQuickClients].map(client=>client.id)];
 const extraQuickAgencies=[
  {id:'seed-ramai',owner:'Arif Siregar',email:'kanal-ramai@example.test',clientId:'kilat',
   campaign:{
@@ -2084,9 +2251,9 @@ function prepareQuickAgencies(data){
   }
  }
 }
-function prepareQuickClients(data,agency){
+function prepareQuickClients(data,clients){
  const day=dayAt(data.offset);
- for(const {id,name,owner,email,planId,campaign,...brief} of extraQuickClients){
+ for(const {id,name,owner,email,planId,campaign,agencyId='a1',...brief} of clients){
   if(data.accounts.some(account=>account.id===id))continue;
   const plan=planById(planId),accessId='demo-access-'+id;
   const start=plusDay(day,campaign.start-4),until=addMonths(start,plan.months);
@@ -2094,6 +2261,7 @@ function prepareQuickClients(data,agency){
    brief:{...brief,email,wa:''},access:{id:accessId,planId,start,until},
    history:[{id:accessId,planId,amount:plan.price,date:start,method:paymentMethods[0],status:'paid',start,until}]};
   data.accounts.push(client);
+  const agency=data.accounts.find(account=>account.id===agencyId&&account.type==='agency'&&account.demo);
   if(agency?.profile){
    const project=quickClientCampaign(client,agency,campaign,day),projects=data.projects??=[];
    if(!projects.some(row=>row.id===project.id))projects.unshift(project);
@@ -2127,7 +2295,7 @@ function seedDB(){
 }
 function prepareDemoPreset(data){
  const version=data.demoPreset??0;
- if(version>=7)return false;
+ if(version>=8)return false;
  const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
  const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
  if(client&&agency&&version<1){
@@ -2145,14 +2313,15 @@ function prepareDemoPreset(data){
   }
  }
  if(client&&agency?.profile&&version<2)prepareDemoCampaigns(data,client,agency);
- if(version<3)prepareQuickClients(data,agency);
+ if(version<3)prepareQuickClients(data,extraQuickClients);
  if(version<4)data.accounts=data.accounts.filter(account=>!(account.id==='ops1'&&account.demo&&account.type==='ops'));
  if(version<5){
   data.accounts.forEach(account=>{if(account.type==='agency'&&account.profile?.packages)ensureOfferIds(account.profile.packages)});
  }
  if(version<6)prepareQuickAgencies(data);
- if(version>=5)removeSeededInterests(data);
- data.demoPreset=7;
+ if(version>=5&&version<7)removeSeededInterests(data);
+ prepareQuickClients(data,newQuickClients);
+ data.demoPreset=8;
  return true;
 }
 function removeSeededInterests(data){
