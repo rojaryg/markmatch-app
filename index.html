@@ -395,6 +395,18 @@ a { color: var(--accent); }
 .work-results ul { margin-block: 4px 0; padding-inline-start: 18px; }
 
 .work-fold .works { margin-top: 0; }
+.work-cover,.work-cover-preview {
+ display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+ background: var(--layer-high); border-radius: 12px;
+}
+.work-cover { margin-block-end: 12px; }
+.portfolio-panel .work-cover { max-block-size: 235px; margin-block-end: 2px; }
+.work-cover-editor { min-width: 0; display: grid; gap: 8px; }
+.work-cover-editor>span { font-size: 13px; font-weight: 650; }
+.work-cover-editor .actions { margin: 0; }
+.work-cover-preview { max-width: 360px; }
+.work-cover-editor #workCoverStatus { font-size: 13px; }
+.work-cover-editor [data-work-cover-action] { min-height: 44px; }
 .work-remove { display: flex; justify-content: flex-start; margin-inline-end: auto; }
 @media (min-width: 1100px) { .portfolio-panel .works { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .result-count { font-size: 13px; }
@@ -1846,6 +1858,41 @@ const dateUnit=86400000;
 // Setiap layanan punya agensi untuk semua industri, agar setiap hasil diagnosis punya pilihan.
 const productSectors = ['Kuliner','Fashion','Kecantikan','Kerajinan','Kesehatan','Perabot rumah','Elektronik','Otomotif','Pertanian'];
 // Contoh karya portofolio untuk setiap agensi contoh
+const portfolioMedia={
+ "kopi-sarapan":{alt:"Kopi dan roti panggang di meja kedai",titles:["Kenalan dengan Kopi Dinda","Kalender konten kedai kopi","Paket sarapan pagi Kopi Dinda","Halaman usaha dan pencarian lokal"]},
+ "teh-kedai":{alt:"Teh dingin dan daun teh di meja kedai",titles:["Kalender unggahan harian"]},
+ "menu-sambal":{alt:"Menu nasi dengan ayam, sayuran, dan sambal",titles:["Foto menu musim baru"]},
+ "penginapan":{alt:"Teras penginapan bernuansa kayu",titles:["Iklan musim liburan"]},
+ "motor-hujan":{alt:"Sepeda motor di dalam bengkel terlindung dari hujan",titles:["Seri video tips musim hujan"]},
+ "sabun-botani":{alt:"Sabun botani, dedaunan, dan botol minyak atsiri",titles:["Arahan visual katalog botani"]},
+ "linen":{alt:"Pakaian linen yang dilipat di atas meja studio",titles:["Iklan peluncuran koleksi"]},
+ "kelas-bahasa":{alt:"Buku catatan dan materi di ruang kelas bahasa",titles:["Konten masa pendaftaran"]},
+ "klinik-gigi":{alt:"Resepsionis klinik gigi dengan pencahayaan alami",titles:["Website klinik sederhana"]},
+ "serum":{alt:"Botol serum dengan pipet di atas meja",titles:["Peluncuran serum bersama kreator"]},
+ "camilan":{alt:"Keripik singkong dan cabai merah",titles:["Ulasan camilan pedas"]},
+ "batik":{alt:"Susunan kain batik yang dilipat",titles:["Penataan toko marketplace"]},
+ "rotan":{alt:"Kursi dan meja rotan di sudut ruangan",titles:["Katalog perabot rotan"]},
+ "roti":{alt:"Roti panggang dan roti kayu manis di meja dapur",titles:["Pengingat pesanan ulang","Seri roti dari dapur Nara"]},
+ "sanggar":{alt:"Peserta berlatih di sanggar tari",titles:["Kabar sanggar lewat email"]},
+ "tenun":{alt:"Kain tenun di samping kertas dan kotak pembungkus",titles:["Identitas merek tenun","Kemasan koleksi selendang Senja Tenun"]},
+ "apotek":{alt:"Meja apotek dan kotak obat di rak",titles:["Penyegaran logo apotek"]},
+ "salon":{alt:"Penata rambut sedang bekerja di salon",titles:["Peluncuran perawatan rambut","Video persiapan sebelum ke Salon Rona"]},
+ "keramik":{alt:"Mangkuk dan teko keramik berglasir di meja studio",titles:["Foto katalog mangkuk Tanah Temu","Detail glasir seri teko Tanah Temu"]},
+ "kelas-gerak":{alt:"Peserta kelas peregangan di studio kebugaran",titles:["Kampanye kelas perdana","Reservasi kelas peregangan akhir pekan"]},
+ "panen":{alt:"Sayuran hijau sedang dipilah ke dalam kotak panen",titles:["Kenalan dengan tim Kebun Karsa","Seri sayur kebun sepanjang musim hujan"]},
+ "kabel":{alt:"Kabel pengisian daya, konektor, dan adaptor",titles:["Perapian etalase kabel Saku Gawai"]},
+ "meja":{alt:"Meja kayu dan rak di bengkel perabot",titles:["Identitas katalog meja Kayu Antara"]},
+ "pesisir":{alt:"Sekelompok pengunjung di pesisir saat matahari terbit",titles:["Liputan trip pesisir bersama kreator Banten"]},
+ "katering":{alt:"Kotak makan siang katering yang tertata",titles:["Pengenalan menu baru ke pelanggan Dapur Rimbun"]},
+ "sepatu":{alt:"Sepatu kanvas putih sedang disikat",titles:["Demonstrasi cuci sepatu bersama kreator"]},
+ "bumbu":{alt:"Stoples dan bahan rempah untuk memasak",titles:["Peluncuran paket bumbu satu pekan","Etalase paket bumbu untuk bekal mingguan"]},
+ "laundry":{alt:"Tumpukan pakaian terlipat di depan mesin cuci",titles:["Perkenalan paket laundry bulanan"]},
+ "kelas-anak":{alt:"Krayon dan bahan belajar di kelas anak",titles:["Halaman program liburan Rumah Tumbuh"]},
+ "bengkel":{alt:"Mekanik memeriksa mesin sepeda motor",titles:["Perapian halaman lokasi Bengkel Laju","Halaman bengkel untuk persiapan perjalanan jauh"]},
+ "tas-tenun":{alt:"Tas kain dengan tali tenun dan label produk",titles:["Label ukuran untuk koleksi tas tenun"]},
+ "lokakarya":{alt:"Peserta dewasa berdiskusi dalam lokakarya bahasa Inggris",titles:["Pendaftaran lokakarya wawancara Inggris","Iklan sesi pengenalan bahasa Inggris untuk kerja"]}
+};
+const portfolioMediaByTitle=Object.fromEntries(Object.entries(portfolioMedia).flatMap(([key,media])=>media.titles.map(title=>[title,key])));
 const workOf=(title,client,sector,service,year,summary,results)=>({title,client,sector,service,year,summary,results});
 const sampleWorks={
  'seed-ramai':[
@@ -3204,13 +3251,99 @@ async function changeOfferInterest(spec=''){
  }catch{notify('Minat pada penawaran belum tersimpan.')}
 }
 // ---------- Portofolio: daftar karya agensi ----------
+function workCoverValue(work){
+ return Object.hasOwn(work,'cover')?work.cover:portfolioMediaByTitle[work.title]||'';
+}
+function workCoverSource(value){
+ if(typeof value!=='string')return '';
+ if(Object.hasOwn(portfolioMedia,value))return 'portfolio/'+value+'.webp';
+ return value.length<=240000&&/^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(value)?value:'';
+}
+function workCoverField(work){
+ const cover=workCoverValue(work),source=workCoverSource(cover);
+ return `<div class="work-cover-editor wide" role="group" aria-labelledby="workCoverLabel">
+  <span id="workCoverLabel">Gambar portofolio</span>
+  <img class="work-cover-preview" id="workCoverPreview" alt="" ${source?`src="${esc(source)}"`:'hidden'}>
+  <input type="file" id="workCoverFile" accept="image/jpeg,image/png,image/webp" hidden>
+  ${hiddenField('workCover',cover)}
+  <div class="actions">
+   <button type="button" class="secondary" id="chooseWorkCover" data-work-cover-action>${source?'Ganti gambar':'Pilih gambar'}</button>
+   <button type="button" class="secondary" id="removeWorkCover" data-work-cover-action ${source?'':'hidden'}>Hapus gambar</button>
+  </div>
+  <p id="workCoverStatus" role="status">JPG, PNG, atau WebP. Maksimal 10 MB.</p>
+ </div>
+ <div class="field wide" id="workCoverAltField" ${source?'':'hidden'}>
+  <label for="workCoverAlt">Deskripsi gambar (opsional)</label>
+  <input id="workCoverAlt" name="workCoverAlt" type="text" maxlength="160" value="${esc(work.coverAlt||'')}">
+ </div>`;
+}
+async function encodeWorkCover(file){
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Pilih gambar JPG, PNG, atau WebP.');
+ if(file.size>10*1024*1024)throw Error('Ukuran gambar maksimal 10 MB.');
+ let bitmap;
+ try{bitmap=await createImageBitmap(file)}catch{throw Error('Gambar tidak dapat dibuka. Pilih berkas lain.')}
+ try{
+  const scale=Math.min(1,960/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext('2d');
+  context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const webp=canvas.toDataURL('image/webp',.76);
+  const image=workCoverSource(webp)||workCoverSource(canvas.toDataURL('image/jpeg',.68));
+  if(!image)throw Error('Gambar terlalu besar setelah diperkecil. Coba gambar yang lebih ringan.');
+  return image;
+ }finally{bitmap.close()}
+}
+function wireWorkCoverEditor(form){
+ const file=$('workCoverFile'),preview=$('workCoverPreview'),choose=$('chooseWorkCover'),remove=$('removeWorkCover');
+ const status=$('workCoverStatus'),help=status.textContent,submit=form.querySelector('button[type="submit"]');
+ const {workCover,workCoverAlt}=form.elements;
+ let request=0;
+ function show(value){
+  const source=workCoverSource(value);
+  workCover.value=value;
+  if(source)preview.src=source;else preview.removeAttribute('src');
+  preview.hidden=!source;remove.hidden=!source;$('workCoverAltField').hidden=!source;
+  choose.textContent=source?'Ganti gambar':'Pilih gambar';
+ }
+ choose.onclick=()=>file.click();
+ remove.onclick=()=>{
+  request+=1;
+  file.value='';workCoverAlt.value='';
+  show('');submit.disabled=false;status.textContent=help;
+  clearFormError(form);choose.focus();
+ };
+ file.onchange=async()=>{
+  const selected=file.files[0];
+  if(!selected)return;
+  const current=++request;
+  file.value='';submit.disabled=true;status.textContent='Menyiapkan gambar…';
+  clearFormError(form);
+  try{
+   const image=await encodeWorkCover(selected);
+   if(current===request&&form.isConnected){
+    show(image);
+    workCoverAlt.value='';
+   }
+  }catch(error){
+   if(current===request&&form.isConnected)showFieldError(form,choose,error.message);
+  }finally{
+   if(current===request&&form.isConnected){submit.disabled=false;status.textContent=help}
+  }
+ };
+}
 function workCard(w,i,editable){
  const edit=editable?`<button type="button" class="circle-btn package-edit studio-edit-work" data-do="editWork:${i}" aria-label="Edit karya ${esc(w.title)}">${icon('pencil')}</button>`:'';
  const meta=[w.client,w.sector,w.year].filter(Boolean).join(', ');
+ const cover=workCoverValue(w),source=workCoverSource(cover);
+ const alt=w.coverAlt||portfolioMedia[cover]?.alt||w.title;
+ const image=source?`<img class="work-cover" src="${esc(source)}" alt="${esc(alt)}" loading="lazy" decoding="async">`:'';
  const lines=listLines(w.results);
  const results=lines.length?`<div class="work-results"><p class="work-label">Hasil</p><ul>${lines.map(line=>`<li><span class="work-result-icon">${icon('check')}</span><span>${esc(line)}</span></li>`).join('')}</ul></div>`:'';
  return `<article class="work">
-  <div class="work-head"><span class="pill">${esc(serviceLabel(w.service))}</span>${edit}</div>
+  ${image}<div class="work-head"><span class="pill">${esc(serviceLabel(w.service))}</span>${edit}</div>
   <div class="work-title"><h3>${esc(w.title)}</h3><p class="work-meta">${esc(meta)}</p></div>
   <p>${esc(w.summary)}</p>${results}
  </article>`;
@@ -3228,9 +3361,10 @@ function editWork(index){
  if(index>=0&&!works[index])return;
  const w=works[index]||{title:'',client:'',sector:a.sectors[0]||sectors[0],service:a.specialties[0]||services[0],year:new Date().getFullYear(),summary:'',results:''};
  const results=bulletArea('Hasil yang dicapai (opsional)','workResults',w.results,600);
- const fields=input('Judul proyek','workTitle',w.title,'text','required maxlength="80"',true)+'<div class="field-pair">'+input('Nama klien','workClient',w.client,'text','required maxlength="80"')+input('Tahun','workYear',w.year,'number','required min="2000" max="2100" step="1" inputmode="numeric"')+'</div>'+choose('Industri klien','workSector',sectors,w.sector)+choose('Layanan','workService',services,w.service)+area('Ringkasan pekerjaan','workSummary',w.summary)+results+hiddenField('index',index)+hiddenField('revision',index<0?'':JSON.stringify(w));
+ const fields=input('Judul proyek','workTitle',w.title,'text','required maxlength="80"',true)+'<div class="field-pair">'+input('Nama klien','workClient',w.client,'text','required maxlength="80"')+input('Tahun','workYear',w.year,'number','required min="2000" max="2100" step="1" inputmode="numeric"')+'</div>'+choose('Industri klien','workSector',sectors,w.sector)+choose('Layanan','workService',services,w.service)+area('Ringkasan pekerjaan','workSummary',w.summary)+results+workCoverField(w)+hiddenField('index',index)+hiddenField('revision',index<0?'':JSON.stringify(w));
  const remove=index<0?'':`<div class="work-remove">${btn('Hapus karya','removeWork:'+index)}</div>`;
  modal(index<0?'Tambah karya':'Edit karya',form('workForm',fields,'Simpan karya','close',remove));
+ wireWorkCoverEditor($('workForm'));
 }
 function removeWork(index){
  const w=me().profile.works?.[index];
@@ -4937,7 +5071,7 @@ document.addEventListener('submit',e=>{
  if(!el.noValidate)return;
  e.preventDefault();
  if(el.id==='loginForm'||el.id==='signupForm')return;
- if(el.dataset.busy||!validateForm(el))return;
+ if(el.dataset.busy||(el.id==='workForm'&&el.querySelector('button[type="submit"]').disabled)||!validateForm(el))return;
  clearFormError(el);
  if(el.id==='workspaceMetricPickerForm'){selectWorkspaceMetric(el);return}
  if(accountForms.includes(el.id))submitPilot(el,e.submitter);
@@ -5031,7 +5165,9 @@ function updateWorks(a,el,val){
  const year=Number(val('workYear'));
  if(!Number.isInteger(year)||year<2000||year>2100){showFieldError(el,el.elements.workYear,'Isi tahun antara 2000 dan 2100.');return null}
  if(!services.includes(val('workService'))||!sectors.includes(val('workSector')))throw Error('Pilih layanan dan industri dari daftar.');
- const work={title:val('workTitle'),client:val('workClient'),sector:val('workSector'),service:val('workService'),year,summary:val('workSummary'),results:listLines(val('workResults')).join('\n')};
+ const cover=val('workCover');
+ if(cover&&!workCoverSource(cover))throw Error('Pilih gambar portofolio yang valid.');
+ const work={title:val('workTitle'),client:val('workClient'),sector:val('workSector'),service:val('workService'),year,summary:val('workSummary'),results:listLines(val('workResults')).join('\n'),cover,coverAlt:cover?val('workCoverAlt'):''};
  if(index===-1)works.unshift(work);else works[index]=work;
  return {msg:'Karya portofolio tersimpan.'};
 }
