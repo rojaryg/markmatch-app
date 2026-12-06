@@ -2930,6 +2930,9 @@ const navByRole={
  umkm:['home','diagnosis','matches','partnerships'],
  agency:['studio','packages','leads','partnerships']
 };
+function canNavigate(type,target){
+ return Object.hasOwn(navByRole,type)&&(target==='settings'||(type==='umkm'&&target==='result')||navByRole[type].includes(target));
+}
 
 // ---------- Komponen kecil ----------
 function btn(label,action,style='secondary'){return `<button type="button" class="${style}" data-do="${esc(action)}">${esc(label)}</button>`}
@@ -2994,8 +2997,7 @@ function form(id,fields,submit,cancel,leadingAction=''){return `<form id="${id}"
 function go(next,restoreY=0,section=settingsLanding(next)){
  if(next==='compare'&&role==='umkm')next='matches';
  next=resolveSettingsPage(next==='explore'||next==='saved'?'home':next);
- const allowed=navByRole[role]||[];
- if(!allowed.includes(next)&&!(role&&next==='settings')&&!(role==='umkm'&&next==='result'))return;
+ if(!canNavigate(role,next))return;
  const motion=motionForPage(page,next);
  recordPage(next);
  closeMenu(false);closeSearch(true);if($('dialog').open)$('dialog').close();
@@ -4145,6 +4147,7 @@ function workspaceDayCard(c,p,edit,editTitle){
   ${edit?workspaceActions('content',c,'day'):''}</article>`;
 }
 function refreshWorkspaceControl(action){
+ saveWorkspaceView();
  render();
  $('view').querySelector(`[data-do="${CSS.escape(action)}"]`)?.focus({preventScroll:true});
 }
@@ -4390,6 +4393,7 @@ function updateWorkspaceItem(a,val){
 function changeWorkspaceTab(tab){
  if(!ownProject(workspaceId)||!Object.hasOwn(projectTabs,tab))return;
  workspaceTab=tab;
+ saveWorkspaceView();
  render();
  const active=document.querySelector(`.project-tabs [data-do="workspaceTab:${tab}"]`);
  const section=document.querySelector('.project-section');
@@ -4841,7 +4845,7 @@ function render(){
  updateRail();
  if($('auth').firstChild)$('auth').innerHTML='';
  const names=navByRole[role];
- if(page!=='settings'&&!(role==='umkm'&&page==='result')&&!names.includes(page))page=resolveSettingsPage(initialPage(user));
+ if(!canNavigate(role,page))page=resolveSettingsPage(initialPage(user));
  $('pageHead').hidden=page==='home'||(page==='partnerships'&&!!ownProject(workspaceId,user));
  renderNav(names);
  const open=canEditAgency(user);
@@ -4950,12 +4954,12 @@ document.addEventListener('change',e=>{
  if(source.id==='contentFilterChannel'||source.id==='contentFilterStatus'){
   if(source.id==='contentFilterChannel')workspaceChannel=contentChannels.includes(source.value)?source.value:'';
   else workspaceContentStatus=contentStates.includes(source.value)?source.value:'';
-  render();$(source.id+'-trigger')?.focus({preventScroll:true});return;
+  refreshWorkspaceControl('picker:'+source.id);return;
  }
  if(source.id==='taskFilterPerson'||source.id==='taskFilterStatus'){
   if(source.id==='taskFilterPerson')workspaceTaskPerson=source.value;
   else workspaceTaskStatus=taskStates.includes(source.value)?source.value:'';
-  render();$(source.id+'-trigger')?.focus({preventScroll:true});return;
+  refreshWorkspaceControl('picker:'+source.id);return;
  }
  let trigger=source.dataset?.picker?$(source.id+'-trigger'):null;
  if(group&&source.type==='checkbox'){
@@ -5188,6 +5192,7 @@ async function submitPilot(el,button){
   });
   if(!result)return;
   if(result.after){result.after();if($('dialog').open&&!el.isConnected)return notify(result.msg)}
+  saveWorkspaceView();
   if($('dialog').open)$('dialog').close();
   render();notify(result.msg);
  }catch(err){db=loadDB();if(el.isConnected)formError(el,err.message)}
@@ -5685,13 +5690,40 @@ window.addEventListener('scroll',hideTooltip,{capture:true,passive:true});
 // jadi tombol kembali menutup lapisan teratas dulu, lalu kembali ke halaman sebelumnya
 history.scrollRestoration='manual';
 let historyIndex=history.state?.i??0,ignoredPops=0,fromHistory=false;
+function workspaceViewState(){
+ return {
+  tab:workspaceTab,mode:workspaceContentMode,day:workspaceCalendarDay,
+  channel:workspaceChannel,contentStatus:workspaceContentStatus,
+  taskPerson:workspaceTaskPerson,taskStatus:workspaceTaskStatus
+ };
+}
+function saveWorkspaceView(){
+ const entry=history.state;
+ if(page!=='partnerships'||!workspaceId||!entry||!sameView(entry,page))return;
+ history.replaceState({...entry,workspaceView:workspaceViewState()},'');
+}
+function restoreWorkspaceView(entry){
+ setWorkspace(entry.workspace);
+ if(!workspaceId||!entry.workspaceView)return;
+ const view=entry.workspaceView;
+ if(Object.hasOwn(projectTabs,view.tab))workspaceTab=view.tab;
+ if(['month','list'].includes(view.mode))workspaceContentMode=view.mode;
+ if(dateAvailable(view.day,{dataset:{}}))workspaceCalendarDay=view.day;
+ if(contentChannels.includes(view.channel))workspaceChannel=view.channel;
+ if(contentStates.includes(view.contentStatus))workspaceContentStatus=view.contentStatus;
+ if(taskStates.includes(view.taskStatus))workspaceTaskStatus=view.taskStatus;
+ const tasks=ownProject(workspaceId).tasks;
+ if(view.taskPerson==='none'&&tasks.some(task=>!task.assignee))workspaceTaskPerson='none';
+ else if(tasks.some(task=>task.assignee&&view.taskPerson==='name:'+task.assignee))workspaceTaskPerson=view.taskPerson;
+}
 function writeHistory(state,push){
  if(push){
   // Posisi gulir halaman disimpan agar bisa dipulihkan saat kembali
   if(history.state?.page&&!history.state.layer)history.replaceState({...history.state,y:scrollY},'');
   historyIndex++;
  }
- history[push?'pushState':'replaceState']({...state,workspace:state.page==='partnerships'?workspaceId:null,s:sessionId,i:historyIndex},'');
+ const workspace=state.page==='partnerships'?workspaceId:null;
+ history[push?'pushState':'replaceState']({...state,workspace,workspaceView:workspace?workspaceViewState():null,s:sessionId,i:historyIndex},'');
 }
 function topLayer(){
  const open=name=>document.body.classList.contains(name);
@@ -5714,7 +5746,7 @@ function sameView(state,next){
 function syncHistory(){
  if(!me())return;
  const state=history.state||{},layer=topLayer(),same=sameView(state,page);
- if(same&&(state.layer||null)===layer)return;
+ if(same&&(state.layer||null)===layer){saveWorkspaceView();return}
  writeHistory(layer?{page,layer}:{page},!(same&&state.layer));
 }
 window.addEventListener('popstate',e=>{
@@ -5727,17 +5759,19 @@ window.addEventListener('popstate',e=>{
   else if($('dialog').open)$('dialog').close();
   else if(document.body.classList.contains('menu-open'))closeMenu();
   else if(document.body.classList.contains('search-open'))closeSearch(true);
-  else if(me()&&state.s===sessionId&&state.page&&!sameView(state,page)){
-   if(state.page==='partnerships')setWorkspace(state.workspace);
+  else if(me()&&state.s===sessionId&&canNavigate(me().type,state.page)&&!sameView(state,page)){
+   if(state.page==='partnerships')restoreWorkspaceView(state);
    go(state.page,state.y||0);
   }
   else if(back)history.back(); // entri ini tidak mengubah layar, lewati
  }finally{fromHistory=false}
 });
-if(me()){
- const state=history.state;
- page=state?.s===sessionId&&state.page==='settings'?'settings':resolveSettingsPage(initialPage(me()));
+const currentAccount=me(),currentEntry=history.state;
+if(currentAccount){
+ const saved=currentEntry?.s===sessionId&&canNavigate(currentAccount.type,currentEntry.page);
+ page=saved?currentEntry.page:resolveSettingsPage(initialPage(currentAccount));
+ if(saved&&page==='partnerships')restoreWorkspaceView(currentEntry);
 }
 render();
-if(me())writeHistory({page},false);
+if(currentAccount)writeHistory({page},false);
 </script></body></html>
