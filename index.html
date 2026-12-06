@@ -353,11 +353,10 @@ a { color: var(--accent); }
 @media (min-width: 1100px) { .portfolio-panel .works { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .result-count { font-size: 13px; }
 .offer { padding-bottom: 13px; border-bottom: 1px solid var(--line); }
-.notice,.ledger { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.notice { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .notice { padding: 12px 15px; margin-bottom: 15px; border-radius: 16px; background: var(--notice); color: var(--notice-ink); }
 .notice p { color: inherit; }
 .notice .secondary { border-color: currentColor; color: inherit; }
-.ledger { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 10px; }
 
 
 
@@ -925,8 +924,6 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
 .sample-label { display: inline-flex; align-items: center; gap: 5px; }
 .sample-label .icon { width: 14px; height: 14px; }
 .field-note { margin: 0; }
-.audit-title { margin-block: 16px 8px; }
-.ledger>div { min-width: 0; }
 .panel .actions:not(:empty),.summary .actions:not(:empty) { margin-top: 12px; }
 @media (max-width: 720px) {
  [data-motion="axis"],[data-motion="axis"][data-direction="back"] {
@@ -1416,7 +1413,7 @@ input[type=search]::-webkit-search-cancel-button { appearance:none; }
   gap: var(--space-group);
  }
  /* Gaps between dialog sections belong to the container. */
- #modalContent > :where(.actions,.modal-actions,.contact-links,.facts,.info,.form-note,.fold,.offer-pick,.ledger,.audit-title) {
+ #modalContent > :where(.actions,.modal-actions,.contact-links,.facts,.info,.form-note,.fold,.offer-pick) {
   margin-block: 0;
  }
  #modalContent > .actions:empty { display: none; }
@@ -1714,7 +1711,7 @@ const serviceAdvice = {
 };
 const noChannel = 'Belum ada kanal aktif';
 const diagnosisChannels=['Instagram','TikTok','Facebook','YouTube','WhatsApp','Marketplace','Website','Google Maps'];
-const roleLabel = {umkm:'UMKM',agency:'Agensi',ops:'Tim operasional'};
+const roleLabel = {umkm:'UMKM',agency:'Agensi'};
 const paymentMethods = ['Kode QR','Transfer bank','Dompet digital'];
 const launchOptions = new URLSearchParams(location.search);
 const demoMode = launchOptions.has('demo');
@@ -1859,7 +1856,6 @@ const extraQuickClients=[
   }}
 ];
 const quickClientIds=['u1',...extraQuickClients.map(client=>client.id)];
-function emptyProfile(name){return {name,city:'',about:'',specialties:[],sectors:[],capacity:0,email:'',wa:'',works:[],packages:[]}}
 function nexaProfile(){return {name:'NexaSocial Agency',city:'Jakarta Selatan',about:'Pengelolaan media sosial dan iklan untuk bisnis yang ingin membangun interaksi dengan pelanggan.',specialties:['Media sosial','Iklan digital'],sectors:['Kuliner','Fashion','Kecantikan','Jasa','Pariwisata'],capacity:2,portfolio:'Kopi Sela — konsep kalender konten dan seri kampanye kedai kopi.',email:'nexa@example.test',wa:'',art:{style:0,kicker:'Nexa / Seri kopi',title:['Kopi','Sela.'],tag:'Kampanye media sosial'},works:structuredClone(sampleWorks.nexa),packages:[
  {name:'Social Media Starter',service:'Media sosial',price:4000000,duration:'1 bulan',items:'Strategi konten untuk satu akun\nKalender dan 12 konten\nLaporan performa bulanan'},
  {name:'Kelola Akun Kedai',service:'Media sosial',price:2900000,duration:'1 bulan',items:'Kalender unggahan\n8 konten Instagram\nRingkasan interaksi pelanggan'}]}}
@@ -2000,21 +1996,20 @@ function notify(message){clearTimeout(toastTimer);$('toast').textContent=message
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{notify('Penyimpanan browser tidak tersedia.');return false}}
 function demoVerification(){
- return {status:'approved',audit:[{status:'approved',actor:'Tim operasional',at:new Date().toISOString(),reason:''}]};
+ return {status:'approved',audit:[{status:'approved',actor:'MarkMatch',at:new Date().toISOString(),reason:''}]};
 }
 function seedDB(){
  const day=dayAt(0),until=addMonths(day,1);
  const fresh={offset:0,contacts:[],reminders:[],accounts:[
   {id:'u1',type:'umkm',name:'Kopi Dinda',owner:'Dinda Prameswari',email:'dinda@example.test',demo:true,verification:demoVerification(),history:[],rights:[],brief:null},
-  {id:'a1',type:'agency',name:'NexaSocial Agency',owner:'Raka Mahendra',email:'nexa@example.test',demo:true,verification:demoVerification(),history:[{id:'demo-monthly',planId:'monthly',amount:800000,date:day,method:paymentMethods[0],status:'paid',start:day,until}],access:{id:'demo-monthly',planId:'monthly',start:day,until},profile:nexaProfile()},
-  {id:'ops1',type:'ops',name:'Petugas verifikasi',demo:true}
+  {id:'a1',type:'agency',name:'NexaSocial Agency',owner:'Raka Mahendra',email:'nexa@example.test',demo:true,verification:demoVerification(),history:[{id:'demo-monthly',planId:'monthly',amount:800000,date:day,method:paymentMethods[0],status:'paid',start:day,until}],access:{id:'demo-monthly',planId:'monthly',start:day,until},profile:nexaProfile()}
  ]};
  prepareDemoPreset(fresh);
  return fresh;
 }
 function prepareDemoPreset(data){
  const version=data.demoPreset??0;
- if(version>=3)return false;
+ if(version>=4)return false;
  const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
  const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
  if(client&&agency&&version<1){
@@ -2032,8 +2027,9 @@ function prepareDemoPreset(data){
   }
  }
  if(client&&agency?.profile&&version<2)prepareDemoCampaigns(data,client,agency);
- prepareQuickClients(data,agency);
- data.demoPreset=3;
+ if(version<3)prepareQuickClients(data,agency);
+ data.accounts=data.accounts.filter(account=>!(account.id==='ops1'&&account.demo&&account.type==='ops'));
+ data.demoPreset=4;
  return true;
 }
 // Data lama belum punya daftar karya. Akun agensi contoh langsung diberi karya contoh.
@@ -2062,15 +2058,13 @@ function writeSession(id){try{if(id)localStorage.setItem(sessionKey,id);else loc
 let db=loadDB(),sessionId=readSession();
 let role=null,page='home',authTab='login';
 const saveDB=()=>write(dbKey,db);
-const me=()=>db.accounts.find(a=>a.id===sessionId&&(!a.demo||a.type!=='ops'||demoMode))||null;
+const me=()=>db.accounts.find(a=>a.id===sessionId&&Object.hasOwn(roleLabel,a.type))||null;
+if(sessionId&&!me()){sessionId=null;writeSession(null)}
 const today=()=>dayAt(db.offset);
 
 function daysLeft(a){return a?.access?.until?Math.round((Date.parse(a.access.until)-Date.parse(today()))/dateUnit):0}
 function active(a){return !!a?.access&&daysLeft(a)>0}
-function displayName(a){
- if(a.demo&&a.type==='ops')return 'Petugas verifikasi';
- return a.type==='agency'&&a.profile?a.profile.name:a.name;
-}
+function displayName(a){return a.type==='agency'&&a.profile?a.profile.name:a.name}
 function accessName(a){return a.type==='agency'?'Langganan':'Paket'}
 function accountStatus(a){
  const name=accessName(a);
@@ -2147,13 +2141,11 @@ const pages={
  packages:['Penawaran layanan','grid-2x2'],
  leads:['Peluang UMKM','sparkles'],
  partnerships:['Kerja sama','briefcase-business'],
- settings:['Pengaturan','user-round'],
- operations:['Pemeriksaan akun','badge-check']
+ settings:['Pengaturan','user-round']
 };
 const navByRole={
  umkm:['home','diagnosis','matches','partnerships'],
- agency:['studio','packages','leads','partnerships'],
- ops:['operations']
+ agency:['studio','packages','leads','partnerships']
 };
 
 // ---------- Komponen kecil ----------
@@ -2164,7 +2156,7 @@ function empty(title,desc,action=''){return `<div class="empty"><h3>${esc(title)
 function field(label,name,control,wide=false){return `<div class="field${wide?' wide':''}"><label for="${name}">${esc(label)}</label>${control}</div>`}
 function input(label,name,value,type='text',attrs='required maxlength="120"',wide=false){return field(label,name,`<input id="${name}" name="${name}" type="${type}" value="${esc(value)}" ${attrs}>`,wide)}
 function passwordField(label,attrs){
- return field(label,'password',`<div class="password-control"><input id="password" name="password" type="password" required ${attrs}><button type="button" class="input-action" data-password-toggle aria-label="Tampilkan kata sandi" aria-controls="password">${icon('eye')}</button></div>`,true);
+ return field(label,'password',`<div class="password-control"><input id="password" name="password" type="password" ${attrs}><button type="button" class="input-action" data-password-toggle aria-label="Tampilkan kata sandi" aria-controls="password">${icon('eye')}</button></div>`,true);
 }
 function choose(label,name,values,value,wide=false){return pickField(label,name,values.map(v=>({value:v,label:serviceLabel(v)})),value,wide)}
 // Kolom uang menampilkan titik ribuan saat diketik, misalnya 3.000.000
@@ -3537,7 +3529,7 @@ function periodLabel(period){return period?showDate(period.start)+' sampai '+sho
 function findInvoice(a,id){return a?.history.find(row=>row.id===id)}
 function checkout(planId){
  const a=me();
- if(!a||a.type==='ops')return;
+ if(!a)return;
  const plan=availablePlan(a.type,planId);
  try{checkPurchase(a,plan)}catch(err){return modal('Pembayaran belum tersedia',`<p class="info">${esc(err.message)}</p>`)}
  const pending=a.history.find(r=>invoiceStatus(r)==='pending'&&r.planId===planId&&!r.agencyId);
@@ -3615,7 +3607,6 @@ const settingsItems={
 
 function settingsFor(a){
  if(!a)return [];
- if(a.type==='ops')return ['profile'];
  return ['profile','verification','plans','billing',...(a.type==='umkm'?['contacts']:[]),...(demoMode?['demo']:[])];
 }
 function settingsLanding(requested){
@@ -3677,78 +3668,29 @@ function demoSettings(){
 function verificationPage(a){
  const v=verificationOf(a),agency=a.type==='agency';
  const reason=[...v.audit].reverse().map(verificationReason).find(Boolean);
- const formReady=['unsubmitted','revise'].includes(v.status)&&(!agency||active(a));
  const next=nextClientStep(a);
  const action=v.status==='approved'?btn(agency?'Buka profil agensi':next.label,agency?'studio':next.page,'primary'):
   agency&&!active(a)&&!['rejected','suspended'].includes(v.status)?btn('Pilih langganan','account','primary'):'';
- const fields=formReady?form('verificationForm',
-  area(agency?'Bukti identitas penanggung jawab':'Bukti keberadaan usaha','proof',v.proof||'')+
-  (agency?area('Deskripsi atau tautan portofolio','portfolio',v.portfolio||a.profile.portfolio):''),'Kirim untuk ditinjau'):'';
  const detail={
-  unsubmitted:agency&&!active(a)?'Aktifkan langganan bulanan sebelum mengirim data verifikasi.':'Kirim bukti untuk pemeriksaan akun.',
-  pending:'Tim operasional akan meninjau bukti yang dikirim.',
-  revise:'Lengkapi data berdasarkan catatan pemeriksaan, lalu kirim kembali.',
+  unsubmitted:'Status verifikasi belum ditetapkan.',
+  pending:'Pengajuan sebelumnya masih tercatat sebagai tertunda.',
+  revise:'Status akun memerlukan perbaikan.',
   approved:agency?'Profil dan penawaran dapat dicocokkan selama langganan aktif.':canSeeMatches(a)?'Akses diagnosis dan pencocokan tersedia sesuai paketmu.':'Pilih paket sebelum mengisi diagnosis.',
   rejected:'Akun belum dapat mengikuti pencocokan. Alasan pemeriksaan tersedia di bawah jika dicatat.',
   suspended:'Akses pencocokan akun ini sedang ditangguhkan.'
  }[v.status];
  return `<div class="stack"><div class="row"><p id="verificationStatus">${detail}</p><span class="pill">${verificationStatuses[v.status]}</span></div>
-  ${reason?`<p class="info">${esc(reason)}</p>`:''}${action?`<div class="actions">${action}</div>`:''}${fields}
-  ${v.status==='pending'?`<div class="settings-list"><div class="settings-row">${demoMode?btn('Masuk sebagai petugas verifikasi','quick:ops1'):'<a class="secondary" href="?demo">Buka alat pengujian</a>'}</div></div>`:''}</div>`;
+  ${reason?`<p class="info">${esc(reason)}</p>`:''}${action?`<div class="actions">${action}</div>`:''}</div>`;
 }
 function verificationReason(row){return row.reason==='Akun ilustrasi untuk prototipe.'?'':row.reason}
-function updateVerification(a,data,status,actor,reason='',note=''){
- a.verification={...verificationOf(a),...data,status,audit:[...verificationOf(a).audit,{status,actor,reason,note,at:new Date().toISOString()}]};
-}
-function submitVerification(a,val){
- const v=verificationOf(a),agency=a.type==='agency';
- if(!['unsubmitted','revise'].includes(v.status)||(agency&&!active(a))||a.type==='ops')throw Error('Status akun berubah. Periksa halaman verifikasi.');
- if(!val('proof')||(agency&&!val('portfolio')))throw Error('Isi bukti verifikasi yang diperlukan.');
- const portfolio=val('portfolio');
- updateVerification(a,{proof:val('proof'),portfolio},'pending',a.id);
- return {msg:'Data verifikasi dikirim.',after:()=>go('verification')};
-}
-function operations(){
- const list=db.accounts.filter(a=>a.type!=='ops'&&verificationOf(a).status!=='unsubmitted')
-  .sort((a,b)=>Number(verificationOf(b).status==='pending')-Number(verificationOf(a).status==='pending'));
- const cards=list.map(a=>`<article class="panel"><div class="row"><div><h2>${esc(displayName(a))}</h2><p>${roleLabel[a.type]}</p></div><span class="pill">${verificationStatuses[verificationOf(a).status]}</span></div><div class="actions">${btn('Periksa akun '+displayName(a),'review:'+a.id)}</div></article>`).join('');
- return `<div class="stack">${cards||empty('Belum ada pengajuan verifikasi','Pengajuan muncul setelah pengguna mengirim bukti.')}</div>`;
-}
-function reviewAccount(id){
- if(role!=='ops'||!demoMode)return;
- db=loadDB();
- const a=db.accounts.find(o=>o.id===id&&o.type!=='ops');
- if(!a)return;
- const v=verificationOf(a);
- const options=v.status==='pending'?['Setujui','Minta perbaikan','Tolak']:v.status==='approved'?['Tangguhkan']:[];
- const fields=hiddenField('accountId',id)+hiddenField('revision',v.audit.length)+pickField('Keputusan','decision',options.map(label=>({value:label,label})),undefined,true)+
-  area('Alasan untuk pengguna','reason','')+field('Catatan internal (opsional)','note','<textarea id="note" name="note" maxlength="1200"></textarea>',true);
- const audit=v.audit.slice().reverse().map(row=>{
-  const actor=db.accounts.find(a=>a.id===row.actor);
-  const name=actor?displayName(actor):row.actor==='Tim operasional contoh'?'Tim operasional':row.actor;
-  return `<div class="ledger"><div><strong>${verificationStatuses[row.status]}</strong><p>${esc(verificationReason(row)||'Perubahan status')}${row.note?' / '+esc(row.note):''}</p></div><small>${esc(name)}, ${esc(new Intl.DateTimeFormat('id-ID',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(row.at)))}</small></div>`;
- }).join('');
- modal('Verifikasi '+displayName(a),facts([['Jenis akun',roleLabel[a.type]],['Penanggung jawab',a.owner],['Bukti',v.proof],...(a.type==='agency'?[['Portofolio',v.portfolio||a.profile.portfolio]]:[])])+ (options.length?form('reviewForm',fields,'Simpan keputusan','close'):'')+`<h3 class="audit-title">Riwayat pemeriksaan</h3>${audit}`);
-}
-function decideVerification(operator,val){
- if(operator.type!=='ops'||!demoMode)throw Error('Panel pemeriksaan hanya tersedia untuk petugas verifikasi.');
- const a=db.accounts.find(o=>o.id===val('accountId')&&o.type!=='ops');
- const v=verificationOf(a);
- const next={Setujui:'approved','Minta perbaikan':'revise',Tolak:'rejected',Tangguhkan:'suspended'}[val('decision')];
- const allowed=v.status==='pending'?['approved','revise','rejected']:v.status==='approved'?['suspended']:[];
- if(!a||v.audit.length!==Number(val('revision'))||!allowed.includes(next))throw Error('Status akun sudah berubah. Buka kembali pemeriksaan.');
- if(!val('reason'))throw Error('Jelaskan alasan keputusan untuk pengguna.');
- updateVerification(a,{},next,operator.id,val('reason'),val('note'));
- return {msg:'Keputusan verifikasi disimpan.',after:()=>go('operations')};
-}
 
 function agencyGate(){
  const a=me();
  if(!active(a))return empty('Aktifkan langganan agensi','Langganan bulanan diperlukan untuk mengelola profil dan melihat peluang.',btn('Lihat langganan','account','primary'));
- return empty('Selesaikan verifikasi agensi','Setelah akun disetujui, kamu bisa mengelola profil dan melihat peluang.',btn('Buka verifikasi','verification','primary'));
+ return empty('Verifikasi akun agensi','Profil dan peluang tersedia untuk akun yang telah disetujui.',btn('Lihat status verifikasi','verification','primary'));
 }
 function clientGate(a){
- if(!verified(a))return empty('Verifikasi akun UMKM','Kirim bukti usaha untuk melanjutkan ke pemilihan paket.',btn('Buka verifikasi','verification','primary'));
+ if(!verified(a))return empty('Verifikasi akun UMKM','Pemilihan paket tersedia untuk akun yang telah disetujui.',btn('Lihat status verifikasi','verification','primary'));
  const used=page==='diagnosis'&&canSeeMatches(a);
  return empty(used?'Paket diperlukan untuk diagnosis baru':'Aktifkan paket terlebih dahulu',used?'Kontak yang sudah dibuka bisa dilihat di Pengaturan, bagian Kontak agensi.':'Setelah pembayaran terkonfirmasi, kamu bisa mengisi diagnosis dan melihat agensi yang cocok.',btn('Pilih paket','account','primary'));
 }
@@ -3766,7 +3708,7 @@ function resetDemo(){
 // ---------- Masuk, daftar, keluar ----------
 function authHeading(){return authTab==='login'?'Masuk ke MarkMatch':'Buat akun baru'}
 function quickAccess(){
- const ids=[...quickClientIds,'a1',...(demoMode?['ops1']:[])];
+ const ids=[...quickClientIds,'a1'];
  const options=ids.map(id=>db.accounts.find(account=>account.id===id&&account.demo)).filter(Boolean).map(account=>({
   value:account.id,label:displayName(account),
   detail:account.type==='umkm'?['UMKM',...clientIndustries(account.brief||{})].join(', '):roleLabel[account.type]
@@ -3776,11 +3718,11 @@ function quickAccess(){
 }
 function authBody(){
  if(authTab==='login'){
-  const loginForm=form('loginForm',input('Email','email','','email','required maxlength="120" autocomplete="username"',true)+passwordField('Kata sandi','maxlength="64" autocomplete="current-password"'),'Masuk');
+  const loginForm=form('loginForm',input('Email','email','','email','maxlength="120" autocomplete="off"',true)+passwordField('Kata sandi','maxlength="64" autocomplete="off"'),'Masuk');
   return quickAccess()+loginForm;
  }
  const picker=`<fieldset class="typepick wide"><legend>Jenis akun</legend>${[['umkm','UMKM','Cari agensi yang cocok'],['agency','Agensi','Temukan UMKM yang cocok']].map(([v,t,d],i)=>`<label class="choice"><input type="radio" name="type" value="${v}"${i===0?' checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</fieldset>`;
- return form('signupForm',picker+input('Nama usaha','name','','text','required maxlength="80"',true)+input('Nama penanggung jawab','owner','','text','required maxlength="80" autocomplete="name"',true)+input('Email','email','','email','required maxlength="120" autocomplete="username"',true)+passwordField('Kata sandi (minimal 6 karakter)','minlength="6" maxlength="64" autocomplete="new-password"'),'Buat akun');
+ return form('signupForm',picker+input('Nama usaha','name','','text','maxlength="80" autocomplete="off"',true)+input('Nama penanggung jawab','owner','','text','maxlength="80" autocomplete="off"',true)+input('Email','email','','email','maxlength="120" autocomplete="off"',true)+passwordField('Kata sandi','maxlength="64" autocomplete="off"'),'Buat akun');
 }
 function authHTML(){
  const tabs=`<div class="seg" role="group" aria-label="Masuk atau daftar">${[['login','Masuk'],['signup','Daftar']].map(([k,l])=>`<button type="button" data-do="authTab:${k}" aria-pressed="${authTab===k}">${l}</button>`).join('')}</div>`;
@@ -3804,14 +3746,7 @@ function switchAuth(next){
   staggerIn($('authBody').querySelector('.formgrid'));
  });
 }
-async function passwordHash(password,salt){
- const encoder=new TextEncoder();
- const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
- const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:encoder.encode(salt),iterations:210000,hash:'SHA-256'},key,256);
- return Array.from(new Uint8Array(bits),byte=>byte.toString(16).padStart(2,'0')).join('');
-}
 function initialPage(acct){
- if(acct.type==='ops')return 'operations';
  if(acct.type==='umkm')return 'home';
  if(!active(acct))return 'account';
  if(!verified(acct))return 'verification';
@@ -3830,42 +3765,11 @@ function logout(){
  closeMenu(false);if($('dialog').open)$('dialog').close();
  sessionId=null;writeSession(null);render();window.scrollTo(0,0);notify('Kamu sudah keluar.');
 }
-async function doLogin(el,button){
- const fd=new FormData(el),email=String(fd.get('email')||'').trim().toLowerCase(),password=String(fd.get('password')||'');
- const account=loadDB().accounts.find(a=>!a.demo&&a.email.toLowerCase()===email);
- const valid=await passwordHash(password,account?.salt||'unregistered');
- if(!el.isConnected)return;
- if(!account||account.passwordHash!==valid){formError(el,'Email atau kata sandi salah.');return}
- db=loadDB();
- enter(account);
-}
-async function doSignup(el){
- const fd=new FormData(el),val=k=>String(fd.get(k)||'').trim();
- const type=val('type')==='agency'?'agency':'umkm',name=val('name'),owner=val('owner'),email=val('email').toLowerCase(),password=String(fd.get('password')||'');
- if(!name||!owner||!email)throw Error('Lengkapi nama, penanggung jawab, dan email.');
- if(password.length<6)throw Error('Kata sandi minimal 6 karakter.');
- const salt=uid(),hash=await passwordHash(password,salt);
- await withDB(()=>{
-  if(!el.isConnected)return;
-  if(db.accounts.some(a=>a.email?.toLowerCase()===email))throw Error('Email ini sudah terdaftar. Silakan masuk.');
-  const acct={id:uid(),type,name,owner,email,salt,passwordHash:hash,history:[],rights:[],...(type==='umkm'?{brief:null}:{profile:emptyProfile(name)})};
-  db.accounts.push(acct);
-  if(!saveDB()){db.accounts.pop();throw Error('Akun belum tersimpan. Coba lagi.')}
-  enter(acct);notify('Akun dibuat.');
- });
-}
 function quickLogin(id){
- if(!quickClientIds.includes(id)&&id!=='a1'&&!(id==='ops1'&&demoMode))return;
+ if(!quickClientIds.includes(id)&&id!=='a1')return;
  db=loadDB();
  const acct=db.accounts.find(a=>a.id===id&&a.demo);
  if(acct)enter(acct);
-}
-async function submitAuth(el,button){
- if(el.dataset.busy)return;
- const done=setFormPending(el,button);
- try{await (el.id==='loginForm'?doLogin(el):doSignup(el))}
- catch(error){if(el.isConnected)formError(el,error.message)}
- finally{done()}
 }
 
 // ---------- Menu hamburger (laci di layar HP) ----------
@@ -3987,7 +3891,7 @@ function render(){
  // Tombol hanya dibuat ulang saat aksinya berganti, jadi animasinya tidak berulang di setiap render
  if(fab.dataset.action!==fabKey){fab.dataset.action=fabKey;fab.innerHTML=action?`<button type="button" class="fab" data-do="${esc(action[1])}">${icon(action[2])}<span>${esc(action[0])}</span></button>`:''}
  document.body.classList.toggle('has-fab',!!action);
- const views={home,diagnosis,result,matches:matchingPage,studio,packages,leads,settings:settingsPage,operations,partnerships:partnershipPage};
+ const views={home,diagnosis,result,matches:matchingPage,studio,packages,leads,settings:settingsPage,partnerships:partnershipPage};
  const agencyLocked=role==='agency'&&['studio','packages','leads'].includes(page)&&!open;
  const clientLocked=role==='umkm'&&(page==='diagnosis'?!canDiagnose(user):['result','matches'].includes(page)&&!canSeeMatches(user));
  $('view').innerHTML=reminder()+(agencyLocked?agencyGate():clientLocked?clientGate(user):views[page]());
@@ -4000,8 +3904,7 @@ function pilotAction(name,arg){
  if(['editProfile','editPack','editWork','removeWork','client','contactClient'].includes(name)&&!canEditAgency(me()))return true;
  if(name==='picker')startPicker(arg);
  else if(name==='checkout'&&me())checkout(arg);
- else if(name==='invoice'&&me()&&me().type!=='ops')showInvoice(arg);
- else if(name==='review')reviewAccount(arg);
+ else if(name==='invoice'&&me())showInvoice(arg);
  else if(name==='projectInvite')inviteProject(arg);
  else if(name==='projectDecision')confirmProject(arg);
  else if(name==='workspace')showWorkspace(arg);
@@ -4021,7 +3924,7 @@ function pilotAction(name,arg){
  else if(name==='workspaceProjectEdit')editWorkspaceProject(arg);
  else if(name==='workspaceTaskDone')confirmWorkspaceRecord('taskDone',arg);
  else if(name==='contentNumbersClear')confirmWorkspaceRecord('clearNumbers',arg);
- else if(name==='brandHome'&&me())go(role==='agency'?'studio':role==='ops'?'operations':'home');
+ else if(name==='brandHome'&&me())go(role==='agency'?'studio':'home');
  else if(name==='profileSettings')go('settings');
  else if(name==='settingsAt')go('settings',0,arg);
  else if(name==='clock'&&demoMode&&me())clockForm();
@@ -4183,7 +4086,7 @@ document.addEventListener('change',e=>{
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
 
-const accountForms=['verificationForm','invoiceForm','invoiceDecision','reviewForm','clockForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm','workspaceRecordForm','workspaceRemoveForm','workspaceProjectForm'];
+const accountForms=['invoiceForm','invoiceDecision','clockForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm','workspaceRecordForm','workspaceRemoveForm','workspaceProjectForm'];
 function withDB(callback){
  const run=()=>{db=loadDB();return callback()};
  return navigator.locks?navigator.locks.request(dbKey,run):Promise.resolve().then(run);
@@ -4203,9 +4106,9 @@ document.addEventListener('submit',e=>{
  const el=e.target;
  if(!el.noValidate)return;
  e.preventDefault();
+ if(el.id==='loginForm'||el.id==='signupForm')return;
  if(el.dataset.busy||!validateForm(el))return;
  clearFormError(el);
- if(el.id==='loginForm'||el.id==='signupForm'){submitAuth(el,e.submitter);return}
  if(el.id==='workspaceMetricPickerForm'){selectWorkspaceMetric(el);return}
  if(accountForms.includes(el.id))submitPilot(el,e.submitter);
 });
@@ -4213,7 +4116,6 @@ function updatePilotForm(el,fd){
  const val=k=>String(fd.get(k)||'').trim(),a=me();
  if(!a)throw Error('Sesi berakhir. Silakan masuk kembali.');
  switch(el.id){
-  case 'verificationForm':return submitVerification(a,val);
   case 'projectInviteForm':return createProject(a,val);
   case 'projectDecisionForm':return updateProjectDecision(a,val);
   case 'workspaceItemForm':return updateWorkspaceItem(a,val);
@@ -4221,7 +4123,6 @@ function updatePilotForm(el,fd){
   case 'workspaceRemoveForm':return removeWorkspaceItem(a,val);
   case 'workspaceProjectForm':return updateWorkspaceProject(a,val);
   case 'contentNumbersForm':return updateContentNumbers(a,val);
-  case 'reviewForm':return decideVerification(a,val);
   case 'invoiceForm':return createInvoice(a,val);
   case 'invoiceDecision':return resolveInvoice(a,val);
   case 'clockForm':{
@@ -4286,13 +4187,9 @@ function updateAgency(user,el,fd,val){
   return null;
  }
  if(JSON.stringify(a)!==val('revision'))throw Error('Profil berubah. Buka kembali profil sebelum menyimpan.');
- const name=val('name'),recheck=name!==a.name;
+ const name=val('name');
  Object.assign(a,{name,city:val('city'),about:val('about'),specialties,sectors:industries,capacity:Number(val('capacity')),email:val('email'),wa:normalizeWhatsApp(val('wa'))});
  user.name=name;
- if(recheck){
-  updateVerification(user,{},'pending',user.id,'Perubahan nama agensi sedang diperiksa.');
-  return {msg:'Profil disimpan dan dikirim untuk pemeriksaan ulang.',after:()=>go('verification')};
- }
  return {msg:'Profil agensi diperbarui.'};
 }
 // Tambah, ubah, atau hapus satu karya portofolio
@@ -4397,7 +4294,6 @@ const searchKeywords={
  home:'beranda awal mulai',
  diagnosis:'kebutuhan tujuan anggaran pemasaran',
  matches:'rekomendasi pencocokan',
- operations:'verifikasi bukti pemeriksaan',
  studio:'profil portofolio kapasitas',
  packages:'layanan jasa harga penawaran',
  leads:'prospek klien calon umkm',
