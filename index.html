@@ -1832,11 +1832,13 @@ const paymentMethods = ['Kode QR','Transfer bank','Dompet digital'];
 const launchOptions = new URLSearchParams(location.search);
 const demoMode = launchOptions.has('demo');
 const plans = [
- {id:'single',type:'umkm',label:'Sekali bayar',months:0,price:249000,description:'Isi diagnosis dan dapatkan satu agensi yang cocok.'},
+ {id:'single',type:'umkm',label:'Sekali bayar',months:0,price:249000,description:'Isi diagnosis dan dapatkan hingga tiga agensi yang cocok.'},
  {id:'six',type:'umkm',label:'6 bulan',months:6,price:449000,description:'Cari dan hubungi beberapa agensi yang cocok selama 6 bulan.'},
  {id:'year',type:'umkm',label:'1 tahun',months:12,price:749000,description:'Cari dan hubungi beberapa agensi yang cocok selama 12 bulan.'},
  {id:'monthly',type:'agency',label:'Langganan bulanan',months:1,price:800000,description:'Tampilkan profil dan lihat peluang dari UMKM yang sesuai.'}
 ];
+// Paket sekali bayar menampilkan paling banyak tiga agensi yang cocok
+const singleLimit=3;
 const plansFor=type=>plans.filter(plan=>plan.type===type);
 const availablePlan=(type,id)=>plansFor(type).find(plan=>plan.id===id);
 const planById=id=>plans.find(plan=>plan.id===id);
@@ -2775,7 +2777,7 @@ function seedDB(){
 }
 function prepareDemoPreset(data){
  const version=data.demoPreset??0;
- if(version>=10)return false;
+ if(version>=11)return false;
  const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
  const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
  if(client&&agency&&version<1){
@@ -2803,8 +2805,14 @@ function prepareDemoPreset(data){
  if(version<8)prepareQuickClients(data,newQuickClients);
  if(version<9)prepareQuickAgencies(data,newQuickAgencies);
  prepareDemoWorkVariations(data);
- data.demoPreset=10;
+ if(version<11&&client)addDemoShortlist(client);
+ data.demoPreset=11;
  return true;
+}
+// Contoh paket sekali bayar: dua agensi yang cocok untuk Kopi Dinda
+function addDemoShortlist(client){
+ const first=client.rights.find(right=>right.id==='demo-single-nexa');
+ if(first&&!client.rights.some(right=>right.agencyId==='seed-ramai'))client.rights.push({id:'demo-single-nexa-2',planId:first.planId,agencyId:'seed-ramai',group:first.id,start:first.start});
 }
 function removeSeededInterests(data){
  // Older presets stored these two selections in the same format as a click.
@@ -2850,7 +2858,7 @@ function accessName(a){return a.type==='agency'?'Langganan':'Paket'}
 function accountStatus(a){
  const name=accessName(a);
  if(active(a))return name+' aktif';
- if(unusedMatch(a))return 'Satu kecocokan tersedia';
+ if(unusedMatch(a))return 'Kecocokan tersedia';
  if(a.rights?.some(right=>right.agencyId))return 'Punya akses sekali bayar';
  return a.access?name+' kedaluwarsa':name+' belum aktif';
 }
@@ -2877,7 +2885,10 @@ function visibleMatches(a,b){
  if(!b||!canSeeMatches(a))return [];
  const matches=agencies().filter(agency=>matchedPackages(agency,b).length);
  if(active(a))return matches;
- return matches.filter(agency=>agency.id===a.rights.at(-1)?.agencyId);
+ // Paket sekali bayar: hanya agensi dari pembelian terakhir (maksimal tiga)
+ const last=a.rights.at(-1),group=last?.group||last?.id;
+ const allowed=a.rights.filter(right=>right.agencyId&&(right.group||right.id)===group).map(right=>right.agencyId);
+ return matches.filter(agency=>allowed.includes(agency.id));
 }
 function nextClientStep(a){
  if(!verified(a))return {label:'Verifikasi akun',page:'verification'};
@@ -3183,7 +3194,7 @@ function matchingPage(){
 }
 function diagnosis(){
  const b=me().brief||{goal:goals[0],obstacle:obstacles[0],channels:[],sectors:[sectors[0]],budget:3000000,email:'',wa:''};
- const single=!active(me())&&unusedMatch(me())?'<p class="form-note">Paket sekali bayar memberi satu agensi yang cocok. Jika belum ada yang cocok, jatah tetap tersedia.</p>':'';
+ const single=!active(me())&&unusedMatch(me())?'<p class="form-note">Paket sekali bayar menampilkan hingga tiga agensi yang cocok, mulai dari harga terendah. Jika belum ada yang cocok, jatah tetap tersedia.</p>':'';
  const fields=choose('Tujuan pemasaran','goal',goals,b.goal)+choose('Kendala utama','obstacle',obstacles,b.obstacle)+
   checks('Kanal aktif (opsional)','channels',diagnosisChannels,clientChannels(b))+checks('Industri usaha','sectors',sectors,clientIndustries(b))+
   moneyInput('Anggaran maksimal per penawaran (Rp)','budget',b.budget,true)+contactFields(b);
@@ -4473,7 +4484,7 @@ function purchasePeriod(a,plan){
  const start=active(a)?a.access.until:today();
  return {start,until:addMonths(start,plan.months)};
 }
-function periodLabel(period){return period?showDate(period.start)+' sampai '+showDate(plusDay(period.until,-1)):'Diagnosis dan satu agensi yang cocok'}
+function periodLabel(period){return period?showDate(period.start)+' sampai '+showDate(plusDay(period.until,-1)):'Diagnosis dan hingga tiga agensi yang cocok'}
 function findInvoice(a,id){return a?.history.find(row=>row.id===id)}
 function checkout(planId){
  const a=me();
@@ -4588,7 +4599,7 @@ function profileSettings(a){
 function planSettings(a){
  const agency=a.type==='agency',name=accessName(a);
  const description=active(a)?`${name} ${agency?'bulanan':planById(a.access.planId).label} aktif sampai ${showDate(plusDay(a.access.until,-1))}.`:
-  unusedMatch(a)?'Paket sekali bayar siap digunakan untuk satu agensi.':
+  unusedMatch(a)?'Paket sekali bayar siap digunakan untuk hingga tiga agensi.':
   a.access?`${name} berakhir pada ${showDate(plusDay(a.access.until,-1))}.`:
   agency?'Pilih langganan bulanan untuk mulai.':'Aktifkan paket sebelum mengisi diagnosis untuk mencari agensi.';
  const unavailable=agency&&['rejected','suspended'].includes(verificationOf(a).status);
@@ -5113,11 +5124,14 @@ function updatePilotForm(el,fd){
    const pass=!active(a)&&unusedMatch(a);
    if(pass){
     const client=clientView(a);
-    const match=agencies().find(agency=>!agencyPass(a,agency.id)&&hasContact(agency)&&matchedPackages(agency,client).length);
-    if(match){
-     pass.agencyId=match.id;
-     const invoice=findInvoice(a,pass.id);
-     if(invoice)Object.assign(invoice,{agencyId:match.id,agencyName:match.name});
+    // Pilih paling banyak tiga agensi yang cocok, mulai dari penawaran termurah
+    const picks=agencies().filter(agency=>!agencyPass(a,agency.id)&&hasContact(agency)&&matchedPackages(agency,client).length)
+     .sort((x,y)=>matchedPackages(x,client)[0].price-matchedPackages(y,client)[0].price||x.name.localeCompare(y.name,'id')).slice(0,singleLimit);
+    if(picks.length){
+     pass.agencyId=picks[0].id;pass.group=pass.id;
+     picks.slice(1).forEach((agency,i)=>a.rights.push({id:pass.id+'-'+(i+2),planId:pass.planId,agencyId:agency.id,group:pass.id,start:pass.start}));
+     const invoice=findInvoice(a,pass.id),label=picks[0].name+(picks.length>1?` +${picks.length-1} lainnya`:'');
+     if(invoice)Object.assign(invoice,{agencyId:picks[0].id,agencyName:label});
     }
    }
    return {msg:'Diagnosis tersimpan.',after:()=>go('result')};
