@@ -4640,7 +4640,76 @@ function verificationPage(a){
   suspended:'Akses pencocokan akun ini sedang ditangguhkan.'
  }[v.status];
  return `<div class="stack"><div class="row"><p id="verificationStatus">${detail}</p><span class="pill">${verificationStatuses[v.status]}</span></div>
-  ${reason?`<p class="info">${esc(reason)}</p>`:''}${action?`<div class="actions">${action}</div>`:''}</div>`;
+  ${reason?`<p class="info">${esc(reason)}</p>`:''}${verificationSummary(a)}${action?`<div class="actions">${action}</div>`:''}</div>`;
+}
+// ---------- Data verifikasi (disetujui otomatis setelah terisi lengkap) ----------
+const businessForms=['Perorangan','CV','PT','Koperasi','Lainnya'];
+const maskId=id=>id?'•••• •••• •••• '+String(id).slice(-4):'';
+function verificationSummary(a){
+ const v=verificationOf(a),d=v.data,locked=['rejected','suspended'].includes(v.status);
+ const first=!d||v.status==='unsubmitted'||v.status==='revise';
+ const button=locked?'':btn(first?'Lengkapi data verifikasi':'Perbarui data verifikasi','verifyData',first?'primary':'secondary');
+ if(!d)return `<p>${a.type==='agency'?'Data agensi':'Data usaha'} belum dilengkapi.</p><div class="actions">${button}</div>`;
+ const agency=a.type==='agency';
+ const rows=[['Bentuk usaha',d.form],['Tahun berdiri',d.year],['NIB',d.nib],['NPWP',d.npwp],[agency?'Izin atau sertifikasi':'Izin khusus',d.permit],
+  ['Penanggung jawab',a.owner],['NIK penanggung jawab',maskId(d.nik)],['WhatsApp','+'+d.wa],['Kota',d.city],['Alamat',d.address],
+  [agency?'Website atau media sosial':'Bukti usaha aktif',d.link],...(agency?d.works.map((link,i)=>['Tautan karya '+(i+1),link]):[])];
+ return `<h3 class="audit-title">Data yang diajukan</h3>${facts(rows.filter(([,value])=>value))}<div class="actions">${button}</div>`;
+}
+function verificationForm(){
+ const a=me(),v=verificationOf(a),d=v.data||{},agency=a.type==='agency';
+ if(!a||!['umkm','agency'].includes(a.type)||['rejected','suspended'].includes(v.status))return;
+ const dash=agency?'Tahun berdiri':'Tahun mulai usaha';
+ const fields='<div class="field-pair">'+choose(agency?'Bentuk badan':'Bentuk usaha','vForm',businessForms,d.form||businessForms[0])+
+  input(dash,'vYear',d.year||'','number',`required min="1950" max="${today().slice(0,4)}" step="1" inputmode="numeric" placeholder="2019"`)+'</div>'+
+  input('NIB (13 digit)','vNib',d.nib||'','text','required maxlength="20" inputmode="numeric" autocomplete="off" placeholder="Nomor Induk Berusaha dari OSS"',true)+
+  '<div class="field-pair">'+input('NPWP (opsional)','vNpwp',d.npwp||'','text','maxlength="25" inputmode="numeric" autocomplete="off"')+
+  input('Izin (opsional)','vPermit',d.permit||'','text','maxlength="100" placeholder="'+(agency?'Sertifikasi':'PIRT atau halal')+'"')+'</div>'+
+  input('NIK penanggung jawab (16 digit)','vNik',d.nik||'','text','required maxlength="20" inputmode="numeric" autocomplete="off"',true)+
+  input('WhatsApp penanggung jawab','vWa',d.wa?'+'+d.wa:'','tel','required data-whatsapp autocomplete="tel" placeholder="+62 812 3456 7890"',true)+
+  input(agency?'Kota operasional':'Kota atau kabupaten','vCity',d.city||'','text','required maxlength="80"')+
+  area(agency?'Alamat kantor':'Alamat usaha','vAddress',d.address||'')+
+  input(agency?'Website atau media sosial agensi':'Tautan bukti usaha aktif','vLink',d.link||'','text','required maxlength="200" inputmode="url" placeholder="Instagram, TikTok, marketplace, atau Google Maps"',true)+
+  (agency?[0,1,2].map(i=>input('Tautan karya '+(i+1)+(i?' (opsional)':''),'vWork'+i,d.works?.[i]||'','text',(i?'':'required ')+'maxlength="200" inputmode="url"',true)).join(''):'');
+ modal(agency?'Data verifikasi agensi':'Data verifikasi usaha',`<p class="form-note">Akun disetujui otomatis setelah semua kolom wajib terisi. NIK hanya dipakai untuk pemeriksaan dan tidak ditampilkan ke pihak lain.</p>`+form('verificationForm',fields,'Kirim data verifikasi','close'));
+}
+function webLink(value){
+ const text=value.trim();
+ if(!text)return '';
+ try{
+  const url=new URL(/^https?:\/\//i.test(text)?text:'https://'+text);
+  return /\./.test(url.hostname)?url.href.replace(/\/$/,''):null;
+ }catch{return null}
+}
+function submitVerification(a,el,val){
+ if(!['umkm','agency'].includes(a.type))throw Error('Verifikasi hanya untuk akun UMKM dan agensi.');
+ const v=verificationOf(a),agency=a.type==='agency';
+ if(['rejected','suspended'].includes(v.status))throw Error('Data verifikasi tidak dapat diubah untuk status akun ini.');
+ const fail=(name,message)=>{showFieldError(el,el.elements[name],message);return null};
+ const year=Number(val('vYear')),nib=val('vNib').replace(/\D/g,''),nik=val('vNik').replace(/\D/g,''),npwp=val('vNpwp').replace(/\D/g,''),wa=normalizeWhatsApp(val('vWa'));
+ if(!businessForms.includes(val('vForm')))throw Error('Pilih bentuk usaha dari daftar.');
+ if(!Number.isInteger(year)||year<1950||year>Number(today().slice(0,4)))return fail('vYear','Isi tahun antara 1950 dan tahun ini.');
+ if(nib.length!==13)return fail('vNib','NIB terdiri dari 13 digit angka.');
+ if(val('vNpwp')&&![15,16].includes(npwp.length))return fail('vNpwp','NPWP terdiri dari 15 atau 16 digit angka.');
+ if(nik.length!==16)return fail('vNik','NIK terdiri dari 16 digit angka.');
+ if(!wa)return fail('vWa','Gunakan 8–15 digit dengan kode negara, misalnya +62 812 3456 7890.');
+ const link=webLink(val('vLink'));
+ if(!link)return fail('vLink','Isi tautan yang valid, misalnya instagram.com/namausaha.');
+ const works=[];
+ if(agency)for(let i=0;i<3;i++){
+  const raw=val('vWork'+i);
+  if(!raw&&i===0)return fail('vWork0','Isi minimal satu tautan karya.');
+  if(!raw)continue;
+  const url=webLink(raw);
+  if(!url)return fail('vWork'+i,'Isi tautan yang valid.');
+  works.push(url);
+ }
+ const wasApproved=v.status==='approved';
+ const data={form:val('vForm'),year,nib,npwp,permit:val('vPermit'),nik,wa,city:val('vCity'),address:val('vAddress'),link,...(agency?{works}:{})};
+ const audit=[...(v.audit||[]),{status:'approved',actor:'MarkMatch',at:new Date().toISOString(),reason:''}];
+ a.verification={status:'approved',audit,data};
+ const next=agency?'account':nextClientStep(a).page;
+ return {msg:wasApproved?'Data verifikasi diperbarui.':'Data lengkap. Akun disetujui.',after:wasApproved?undefined:()=>go(next)};
 }
 function verificationReason(row){return row.reason==='Akun ilustrasi untuk prototipe.'?'':row.reason}
 
@@ -4927,6 +4996,7 @@ function handleAction(action){
  if(Object.hasOwn(pages,name)||name==='account'||name==='verification')return go(name);
  switch(name){
  case 'detail':details(arg);break;
+ case 'verifyData':verificationForm();break;
  case 'editProfile':if(page==='settings')editProfile();break;
  case 'editPack':editPack(Number(arg));break;
  case 'editWork':editWork(Number(arg));break;
@@ -5065,7 +5135,7 @@ document.addEventListener('change',e=>{
  const label=$('signupForm').querySelector('label[for=name]');if(label)label.textContent=e.target.value==='agency'?'Nama agensi':'Nama usaha';
 });
 
-const accountForms=['invoiceForm','invoiceDecision','clockForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm','workspaceRecordForm','workspaceRemoveForm','workspaceProjectForm'];
+const accountForms=['verificationForm','invoiceForm','invoiceDecision','clockForm','diagnosisForm','profileForm','packageForm','workForm','workRemoveForm','projectInviteForm','projectDecisionForm','workspaceItemForm','contentNumbersForm','workspaceRecordForm','workspaceRemoveForm','workspaceProjectForm'];
 function withDB(callback){
  const run=()=>{db=loadDB();return callback()};
  return navigator.locks?navigator.locks.request(dbKey,run):Promise.resolve().then(run);
@@ -5095,6 +5165,7 @@ function updatePilotForm(el,fd){
  const val=k=>String(fd.get(k)||'').trim(),a=me();
  if(!a)throw Error('Sesi berakhir. Silakan masuk kembali.');
  switch(el.id){
+  case 'verificationForm':return submitVerification(a,el,val);
   case 'projectInviteForm':return createProject(a,val);
   case 'projectDecisionForm':return updateProjectDecision(a,val);
   case 'workspaceItemForm':return updateWorkspaceItem(a,val);
