@@ -2816,7 +2816,7 @@ function seedDB(){
 }
 function prepareDemoPreset(data){
  const version=data.demoPreset??0;
- if(version>=11)return false;
+ if(version>=12)return false;
  const client=data.accounts.find(a=>a.id==='u1'&&a.type==='umkm'&&a.demo);
  const agency=data.accounts.find(a=>a.id==='a1'&&a.type==='agency'&&a.demo);
  if(client&&agency&&version<1){
@@ -2845,13 +2845,62 @@ function prepareDemoPreset(data){
  if(version<9)prepareQuickAgencies(data,newQuickAgencies);
  prepareDemoWorkVariations(data);
  if(version<11&&client)addDemoShortlist(client);
- data.demoPreset=11;
+ if(version<12)prepareDemoLeads(data);
+ data.demoPreset=12;
  return true;
 }
 // Contoh paket sekali bayar: dua agensi yang cocok untuk Kopi Dinda
 function addDemoShortlist(client){
  const first=client.rights.find(right=>right.id==='demo-single-nexa');
  if(first&&!client.rights.some(right=>right.agencyId==='seed-ramai'))client.rights.push({id:'demo-single-nexa-2',planId:first.planId,agencyId:'seed-ramai',group:first.id,start:first.start});
+}
+// Peluang contoh: UMKM sudah menandai penawaran (offer) dan/atau mengajukan kerja sama (invite),
+// sehingga halaman Peluang UMKM tiap agensi contoh tidak kosong saat pertama dibuka.
+// pass: agensi ini tidak cocok lewat pencocokan biasa, jadi UMKM diberi akses sekali bayar untuknya agar ajakan bisa disetujui.
+const demoLeads=[
+ {agencyId:'a1',clientId:'salon-rona',offer:'Kelola Akun Kedai'},
+ {agencyId:'a1',clientId:'rawat-sepatu',offer:'Kelola Akun Kedai'},
+ {agencyId:'a1',clientId:'laras',offer:'Kelola Akun Kedai',invite:{title:'Lanjutan seri rutinitas kulit Laras Skincare',scope:'Lanjutkan seri panduan perawatan kulit dengan tiga konten baru dan pantau berapa kali konten disimpan audiens.'}},
+ {agencyId:'seed-ramai',clientId:'roti-pagi',offer:'Konten Layanan Langganan'},
+ {agencyId:'seed-ramai',clientId:'kabut',offer:'Konten Layanan Langganan'},
+ {agencyId:'seed-reka',clientId:'saku-gawai',offer:'Konten Produk'},
+ {agencyId:'seed-titik',clientId:'tanah-temu',offer:'Konten Kampanye Bulanan'},
+ {agencyId:'seed-titik',clientId:'kayu-antara',offer:'Konten Kampanye Bulanan'},
+ {agencyId:'seed-cari',clientId:'rumah-tumbuh',offer:'Optimasi pencarian lokal'},
+ {agencyId:'sela-cerita',clientId:'rempah-sela',offer:'Cerita Dapur Akhir Pekan'},
+ {agencyId:'halaman-rintis',clientId:'bengkel-laju',offer:'Optimasi Jadwal Kelas'},
+ {agencyId:'pendar-produk',clientId:'tanah-temu',offer:'Paket Foto Tekstur Glasir'},
+ {agencyId:'arus-konversi',clientId:'pijar-kelas',offer:'Uji Iklan Kelas Percobaan'},
+ {agencyId:'musim-media',clientId:'rempah-sela',offer:'Seri Kenal Sayur Musiman'},
+ {agencyId:'arah-lokal',clientId:'bengkel-laju',offer:'Profil Peta dan Jam Bengkel'},
+ {agencyId:'bidik-kelas',clientId:'ruang-bugar',offer:'Iklan Sesi Perkenalan Kursus'},
+ {agencyId:'rak-digital',clientId:'kayu-antara',pass:true,invite:{title:'Etalase marketplace Kayu Antara',scope:'Tata etalase marketplace untuk rak dan meja kayu, lengkap dengan ukuran, bahan, dan foto produk yang seragam.'}},
+ {agencyId:'sudut-rupa',clientId:'tanah-temu',pass:true,invite:{title:'Identitas visual Tanah Temu Keramik',scope:'Rancang logo sederhana dan panduan warna agar label, kemasan, dan katalog keramik tampil seragam.'}},
+ {agencyId:'lintas-kreator',clientId:'kabut',pass:true,invite:{title:'Kreator lokal untuk Penginapan Kabut Pagi',scope:'Ajak kreator lokal menceritakan suasana pagi dan kamar penginapan kepada calon tamu akhir pekan.'}},
+ {agencyId:'aksara-kemasan',clientId:'senja-tenun',pass:true,invite:{title:'Label kemasan Senja Tenun',scope:'Buat label dan kartu cerita motif agar selendang tenun mudah dikenali saat dikirim.'}},
+ {agencyId:'lensa-laras',clientId:'ruang-bugar',pass:true,invite:{title:'Video panduan kelas Ruang Bugar',scope:'Produksi video singkat yang menjelaskan gerakan dasar kelas pemula dan cara mendaftar.'}},
+ {agencyId:'kabar-pelanggan',clientId:'kilat',pass:true,invite:{title:'Pengingat jemput Cuci Kilat',scope:'Susun pesan WhatsApp untuk pengingat jadwal jemput dan konfirmasi cucian selesai.'}},
+ {agencyId:'teman-rekam',clientId:'bengkel-laju',pass:true,invite:{title:'Kreator untuk Bengkel Laju Selatan',scope:'Ajak kreator lokal mendemonstrasikan servis rutin dan harga yang jelas kepada pengendara sekitar.'}},
+ {agencyId:'etalase-rintik',clientId:'kebun-karsa',pass:true,invite:{title:'Katalog hasil kebun Kebun Karsa',scope:'Tata katalog marketplace untuk sayur dan bumbu olahan, dengan foto produk dan deskripsi yang seragam.'}}
+];
+function prepareDemoLeads(data){
+ const day=dayAt(data.offset),plan=planById('single'),projects=data.projects??=[];
+ for(const {agencyId,clientId,offer,invite,pass} of demoLeads){
+  const agency=data.accounts.find(a=>a.id===agencyId&&a.type==='agency'&&a.demo);
+  const client=data.accounts.find(a=>a.id===clientId&&a.type==='umkm'&&a.demo);
+  if(!agency?.profile||!client?.brief)continue;
+  const id='demo-lead-'+agencyId+'-'+clientId;
+  const offerId=offer&&agency.profile.packages.find(p=>p.name===offer)?.id;
+  if(offerId)(client.offerInterests??={})[agencyId]=offerId;
+  if(pass&&!client.rights.some(right=>right.agencyId===agencyId)){
+   client.rights.push({id,planId:plan.id,agencyId,start:day});
+   client.history.push({id,planId:plan.id,agencyId,agencyName:agency.profile.name,amount:plan.price,date:day,method:paymentMethods[0],status:'paid'});
+  }
+  // Satu pasangan hanya boleh punya satu ajakan atau kerja sama yang masih terbuka
+  const open=projects.some(p=>p.clientId===clientId&&p.agencyId===agencyId&&['pending','active'].includes(p.status));
+  if(invite&&!open)projects.unshift({id,clientId,agencyId,clientName:client.name,agencyName:agency.profile.name,title:invite.title,scope:invite.scope,
+   requestedBy:clientId,status:'pending',created:day,kpis:[],content:[],tasks:[]});
+ }
 }
 function removeSeededInterests(data){
  // Older presets stored these two selections in the same format as a click.
