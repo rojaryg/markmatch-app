@@ -259,6 +259,8 @@ a { color: var(--accent); }
 .search-field input::placeholder { color: var(--muted); opacity: 1; }
 .search-panel { position: absolute; top: calc(100% + 6px); inset-inline: 0; z-index: 18; max-height: min(420px,65dvh); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 21px; box-shadow: var(--shadow); padding: 6px; }
 .search-items>p { padding: 12px 14px; }
+.search-items>.search-group { padding: 10px 12px 4px; font-size: 12px; font-weight: 650; color: var(--muted); }
+.search-items>.search-group:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--line); }
 .search-hit { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px; border-radius: 13px; text-align: left; }
 .search-hit:focus-visible { background: var(--layer-high); }
 @media (hover:hover) { .search-hit:hover { background: var(--layer-high); } }
@@ -1762,7 +1764,7 @@ SOFTWARE.
 <div class="side-bottom">
  <button type="button" class="logout" data-do="logout" aria-label="Keluar dari akun"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-log-out"/></svg><span>Keluar</span></button>
 </div></aside>
-<div id="pane"><header class="top"><div class="top-left"><button type="button" class="circle-btn menu-btn" id="menuBtn" data-do="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-menu"/></svg></button><button type="button" class="top-brand" data-do="brandHome" aria-label="MarkMatch, kembali ke beranda"><img class="logo" src="icons/logo.png" alt="" width="1320" height="188"></button></div><div class="app-search" id="appSearch" role="search"><div class="search-bar"><button type="button" class="circle-btn search-back" data-do="closeSearchView" aria-label="Tutup pencarian"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-chevron-left"/></svg></button><div class="search-field"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg><input id="searchInput" type="search" placeholder="Cari di MarkMatch…" aria-label="Cari di MarkMatch" autocomplete="off" aria-controls="searchResults"><button type="button" class="input-action" data-clear-search aria-label="Hapus pencarian" aria-controls="searchInput" hidden><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div></div><div class="search-panel" id="searchResults" role="region" aria-label="Hasil pencarian" hidden></div></div><div class="top-right"><button type="button" class="circle-btn search-btn" id="searchToggle" data-do="openSearch" aria-label="Cari" aria-expanded="false" aria-controls="appSearch"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg></button><button type="button" class="top-user" id="profileButton" data-do="profileSettings" aria-label="Pengaturan profil"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-user-round"/></svg></button></div></header>
+<div id="pane"><header class="top"><div class="top-left"><button type="button" class="circle-btn menu-btn" id="menuBtn" data-do="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-menu"/></svg></button><button type="button" class="top-brand" data-do="brandHome" aria-label="MarkMatch, kembali ke beranda"><img class="logo" src="icons/logo.png" alt="" width="1320" height="188"></button></div><div class="app-search" id="appSearch" role="search"><div class="search-bar"><button type="button" class="circle-btn search-back" data-do="closeSearchView" aria-label="Tutup pencarian"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-chevron-left"/></svg></button><div class="search-field"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg><input id="searchInput" type="search" placeholder="Cari halaman, kerja sama, atau konten…" aria-label="Cari di MarkMatch" autocomplete="off" aria-controls="searchResults"><button type="button" class="input-action" data-clear-search aria-label="Hapus pencarian" aria-controls="searchInput" hidden><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div></div><div class="search-panel" id="searchResults" role="region" aria-label="Hasil pencarian" hidden></div></div><div class="top-right"><button type="button" class="circle-btn search-btn" id="searchToggle" data-do="openSearch" aria-label="Cari" aria-expanded="false" aria-controls="appSearch"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg></button><button type="button" class="top-user" id="profileButton" data-do="profileSettings" aria-label="Pengaturan profil"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-user-round"/></svg></button></div></header>
 <main class="main" id="mainSurface"><div class="page-head" id="pageHead"><h1 id="title" tabindex="-1"></h1><div id="pageAction" class="head-action"></div></div><div id="view"></div></main><div id="fab" class="fab-slot"></div></div></div>
 <div class="scrim" id="scrim" data-do="closeMenu"></div>
 <dialog id="dialog" aria-labelledby="modalTitle"><div class="modal-body"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Tutup"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="modalContent"></div></div></dialog><dialog class="picker-dialog" id="pickerDialog" aria-labelledby="pickerTitle"><div class="modal-body"><div class="modal-head"><h2 id="pickerTitle" tabindex="-1"></h2><button type="button" class="close" id="pickerClose" aria-label="Tutup pilihan"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="pickerBody"></div></div></dialog><div id="appTooltip" class="app-tooltip" aria-hidden="true" hidden></div><div id="toast" class="toast" role="status" hidden></div>
@@ -3004,7 +3006,7 @@ function normalizeWhatsApp(value){
 }
 function contactFields(o){return input('Email kontak (opsional)','email',o.email,'email','maxlength="120"')+input('WhatsApp (opsional, awali kode negara)','wa',o.wa,'tel','data-whatsapp autocomplete="tel" placeholder="+62 812 3456 7890"')}
 function form(id,fields,submit,cancel,leadingAction=''){return `<form id="${id}" novalidate><div class="formgrid">${fields}</div><div class="form-actions">${leadingAction}${cancel?btn('Batal',cancel):''}<button class="primary" type="submit">${esc(submit)}</button></div></form>`}
-function go(next,restoreY=0,section=settingsLanding(next)){
+function go(next,restoreY=0,section=settingsLanding(next),after=null){
  if(next==='compare'&&role==='umkm')next='matches';
  next=resolveSettingsPage(next==='explore'||next==='saved'?'home':next);
  if(!canNavigate(role,next))return;
@@ -3025,6 +3027,7 @@ function go(next,restoreY=0,section=settingsLanding(next)){
   staggerIn($('view').querySelector('.grid,.stack'));
   if(next==='settings')focusSettings(section);
   else ($('workspace-title')||$('homeTitle')||$('title')).focus({preventScroll:true});
+  if(after)after();
  });
 }
 function dialogScroller(dialog){
@@ -4415,6 +4418,28 @@ function changeWorkspaceTab(tab){
  }
  playMotion(section,'modal-content');
 }
+function goToWorkspaceTask(id){
+ const p=ownProject(workspaceId);
+ if(!p?.tasks.some(t=>t.id===id))return;
+ changeWorkspaceTab('tasks');
+ const row=$('workspace-task-'+id);
+ row?.closest('details')?.setAttribute('open','');   // tugas selesai ada di lipatan "Selesai"
+ row?.scrollIntoView({block:role==='umkm'&&phoneQuery.matches?'start':'nearest'});
+ row?.focus({preventScroll:true});
+}
+// Dari hasil pencarian: buka ruang kerja, lalu lompat ke konten, KPI, atau tugas yang dicari
+function openWorkspaceFind(spec){
+ const [projectId,kind,itemId]=spec.split('/');
+ const p=ownProject(projectId);
+ if(!p)return;
+ setWorkspace(projectId);
+ const jump=()=>{
+  if(kind==='content')goToWorkspaceContent(itemId);
+  else if(kind==='kpis')goToWorkspaceKpi(itemId);
+  else if(kind==='tasks')goToWorkspaceTask(itemId);
+ };
+ go('partnerships',0,undefined,jump);
+}
 function goToWorkspaceKpi(id){
  const p=ownProject(workspaceId);
  if(!p?.kpis.some(k=>k.id===id))return;
@@ -4955,6 +4980,7 @@ function pilotAction(name,arg){
  else if(name==='projectInvite')inviteProject(arg);
  else if(name==='projectDecision')confirmProject(arg);
  else if(name==='workspace')showWorkspace(arg);
+ else if(name==='workspaceFind')openWorkspaceFind(arg);
  else if(name==='workspaceList')showWorkspace(null);
  else if(name==='workspaceItem')workspaceItemForm(arg);
  else if(name==='contentNumbers')openContentNumbers(arg);
@@ -5354,24 +5380,58 @@ const searchKeywords={
  leads:'prospek klien calon umkm',
  partnerships:'ruang kerja ajakan progres proyek target kpi kalender konten tugas'
 };
+// Hasil pencarian dikelompokkan supaya mudah dipindai
+const searchGroups=['Halaman','Agensi','Kerja sama','Konten','Tugas','KPI'];
+const searchGroupLimit=6;
+// Kerja sama beserta isi ruang kerjanya: konten, tugas, dan KPI
+function workspaceSearchOptions(a){
+ const options=[];
+ ownProjects(a).slice().reverse().forEach(p=>{
+  const partner=projectPartner(p,a)||'';
+  options.push({group:'Kerja sama',label:p.title,description:[partner,projectStatus[p.status]].filter(Boolean).join(' · '),action:'workspace:'+p.id,keywords:p.scope,iconId:'briefcase-business'});
+  if(!['active','done'].includes(p.status))return;
+  (p.content||[]).forEach(c=>options.push({group:'Konten',label:c.title,description:[p.title,[c.channel,c.format].filter(Boolean).join(', '),showDate(c.due),c.status].filter(Boolean).join(' · '),action:`workspaceFind:${p.id}/content/${c.id}`,keywords:[c.pillar,c.note,partner].join(' '),iconId:'calendar-days'}));
+  (p.tasks||[]).forEach(t=>options.push({group:'Tugas',label:t.title,description:[p.title,t.assignee||'Belum ditugaskan','Tenggat '+showDate(t.due),t.status].join(' · '),action:`workspaceFind:${p.id}/tasks/${t.id}`,keywords:[t.note,partner].join(' '),iconId:'check'}));
+  (p.kpis||[]).forEach(k=>options.push({group:'KPI',label:k.title,description:[p.title,k.type,'Target '+formatKpiTarget(k.type,k.target),kpiResult(k).status].join(' · '),action:`workspaceFind:${p.id}/kpis/${k.id}`,keywords:[k.note,k.source,partner].join(' '),iconId:'chart-line'}));
+ });
+ return options;
+}
 function searchOptions(){
  const a=me();if(!a)return [];
- const nav=navByRole[a.type].map(id=>({label:pages[id][0],description:'Halaman MarkMatch',action:'nav:'+id,keywords:searchKeywords[id],iconId:pages[id][1]}));
- if(a.type!=='umkm')return nav;
- return [...nav,...visibleMatches(a,myClient()).map(b=>({label:b.name,description:[b.city,...b.specialties.map(serviceLabel)].filter(Boolean).join(', '),action:'detail:'+b.id,keywords:b.packages.map(p=>p.name).join(' '),iconId:'briefcase-business'}))];
+ const nav=navByRole[a.type].map(id=>({group:'Halaman',label:pages[id][0],description:'Halaman MarkMatch',action:'nav:'+id,keywords:searchKeywords[id],iconId:pages[id][1]}));
+ const agencies=a.type==='umkm'?visibleMatches(a,myClient()).map(b=>({group:'Agensi',label:b.name,description:[b.city,...b.specialties.map(serviceLabel)].filter(Boolean).join(', '),action:'detail:'+b.id,keywords:b.packages.map(p=>p.name).join(' '),iconId:'briefcase-business'})):[];
+ return [...nav,...agencies,...workspaceSearchOptions(a)];
 }
 function syncSearchClear(input){
  input.parentElement.querySelector('[data-clear-search]').hidden=!input.value;
+}
+function searchHit(item){
+ return `<button type="button" class="search-hit" data-do="${esc(item.action)}">${icon(item.iconId)}<span><strong>${esc(item.label)}</strong><small>${esc(item.description)}</small></span></button>`;
+}
+// Kata kunci kosong: halaman utama dan beberapa kerja sama terbaru. Ada kata kunci: semua yang cocok, judul yang cocok lebih dulu
+function searchMatches(words){
+ const options=searchOptions();
+ if(!words.length)return [...options.filter(item=>item.group==='Halaman'),...options.filter(item=>item.group==='Kerja sama').slice(0,3)];
+ return options.filter(item=>{
+  const text=[item.label,item.description,item.keywords].join(' ').toLowerCase();
+  return words.every(word=>text.includes(word));
+ }).map(item=>({item,inTitle:words.every(word=>item.label.toLowerCase().includes(word))}))
+  .sort((x,y)=>Number(y.inTitle)-Number(x.inTitle)).map(row=>row.item);
+}
+function searchSections(matches){
+ return searchGroups.map(group=>{
+  const rows=matches.filter(item=>item.group===group);
+  if(!rows.length)return '';
+  const title=rows.length>searchGroupLimit?`${group} · ${searchGroupLimit} dari ${rows.length}`:group;
+  return `<p class="search-group">${esc(title)}</p>`+rows.slice(0,searchGroupLimit).map(searchHit).join('');
+ }).join('');
 }
 function renderSearch(){
  const field=$('searchInput'),panel=$('searchResults');
  syncSearchClear(field);
  const words=field.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
- const matches=words.length?searchOptions().filter(item=>{
-  const text=[item.label,item.description,item.keywords].join(' ').toLowerCase();
-  return words.every(word=>text.includes(word));
- }).slice(0,8):searchOptions().slice(0,4);
- const content=matches.length?matches.map(item=>`<button type="button" class="search-hit" data-do="${esc(item.action)}">${icon(item.iconId)}<span><strong>${esc(item.label)}</strong><small>${esc(item.description)}</small></span></button>`).join(''):'<p>Tidak ada hasil. Coba nama halaman atau layanan lain.</p>';
+ const matches=searchMatches(words);
+ const content=matches.length?searchSections(matches):'<p>Tidak ada hasil. Coba nama halaman, kerja sama, konten, atau layanan lain.</p>';
  const signature=JSON.stringify(matches);
  if(panel.dataset.results!==signature){
   const wasOpen=!panel.hidden;
