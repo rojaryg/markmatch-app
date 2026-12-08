@@ -818,7 +818,6 @@ dialog[data-swipe-exit] { --dialog-rest: translateY(100%); }
 #jump::backdrop,#jump[open]::backdrop { background: transparent; opacity: 1; transition: none; }
 /* Label di atas layar, di area header, supaya isi fitur dan tombol di bawahnya tidak tertutup */
 .jump-label { position: absolute; inset: max(8px,env(safe-area-inset-top)) auto auto 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 5px 13px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 12.5px; font-weight: 600; white-space: nowrap; pointer-events: none; }
-.jump-label b { padding-inline-end: 8px; border-inline-end: 1px solid color-mix(in srgb,var(--surface) 40%,transparent); font-weight: 750; }
 .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tour-count { color: var(--accent); font-size: 12px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
 .tour-x { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--layer-high); }
@@ -6481,7 +6480,7 @@ async function jumpShow(i,run){
  db=structuredClone(tour.snaps[i]);cachedDB=db;saveDB();workspaceId=null;
  await jumpStops[i].show(run);
  tour.step=i;
- $('jumpLabel').innerHTML=`<b>${i+1}/${jumpStops.length}</b>${esc(jumpStops[i].label)}`;
+ $('jumpLabel').textContent=jumpStops[i].label;
 }
 async function jumpMove(delta){
  if(!tour.on||tour.kind!=='jump'||tour.busy)return;
