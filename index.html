@@ -808,11 +808,17 @@ dialog[data-swipe-exit] { --dialog-rest: translateY(100%); }
 /* Tutorial: kartu panduan di atas layar. Layar asli tetap tampil di bawahnya. */
 .auth-tour { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-block-start: 20px; padding-block-start: 16px; border-top: 1px solid var(--line); }
 .auth-tour p { font-size: 14px; }
-.auth-tour-actions { display: flex; flex: none; gap: 8px; }
+.auth-tour-actions { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .auth-tour .secondary { flex: none; }
 #tour,#tour[open] { opacity: 1; transform: none; transition: none; animation: none; }
 #tour { position: fixed; inset: auto auto max(14px,env(safe-area-inset-bottom)) 50%; translate: -50% 0; margin: 0; width: min(580px,calc(100vw - 24px)); max-height: none; overflow: visible; padding: 14px 18px 16px; border-radius: 24px; }
 #tour::backdrop,#tour[open]::backdrop { background: transparent; opacity: 1; transition: none; }
+/* Tur fitur: lapisan transparan di seluruh layar. Klik di mana saja untuk lanjut, hanya label kecil yang terlihat. */
+#jump,#jump[open] { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; max-block-size: none; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: transparent; box-shadow: none; opacity: 1; transform: none; transition: none; animation: none; cursor: pointer; outline: none; }
+#jump::backdrop,#jump[open]::backdrop { background: transparent; opacity: 1; transition: none; }
+/* Label di atas layar, di area header, supaya isi fitur dan tombol di bawahnya tidak tertutup */
+.jump-label { position: absolute; inset: max(8px,env(safe-area-inset-top)) auto auto 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 5px 13px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 12.5px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.jump-label b { padding-inline-end: 8px; border-inline-end: 1px solid color-mix(in srgb,var(--surface) 40%,transparent); font-weight: 750; }
 .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tour-count { color: var(--accent); font-size: 12px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
 .tour-x { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--layer-high); }
@@ -1801,7 +1807,7 @@ SOFTWARE.
 <div id="pane"><header class="top"><div class="top-left"><button type="button" class="circle-btn menu-btn" id="menuBtn" data-do="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-menu"/></svg></button><button type="button" class="top-brand" data-do="brandHome" aria-label="MarkMatch, kembali ke beranda"><img class="logo" src="icons/logo.png" alt="" width="1320" height="188"></button></div><div class="app-search" id="appSearch" role="search"><div class="search-bar"><button type="button" class="circle-btn search-back" data-do="closeSearchView" aria-label="Tutup pencarian"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-chevron-left"/></svg></button><div class="search-field"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg><input id="searchInput" type="search" placeholder="Cari halaman, kerja sama, atau konten…" aria-label="Cari di MarkMatch" autocomplete="off" aria-controls="searchResults"><button type="button" class="input-action" data-clear-search aria-label="Hapus pencarian" aria-controls="searchInput" hidden><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div></div><div class="search-panel" id="searchResults" role="region" aria-label="Hasil pencarian" hidden></div></div><div class="top-right"><button type="button" class="circle-btn search-btn" id="searchToggle" data-do="openSearch" aria-label="Cari" aria-expanded="false" aria-controls="appSearch"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg></button><button type="button" class="top-user" id="profileButton" data-do="profileSettings" aria-label="Pengaturan profil"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-user-round"/></svg></button></div></header>
 <main class="main" id="mainSurface"><div class="page-head" id="pageHead"><h1 id="title" tabindex="-1"></h1><div id="pageAction" class="head-action"></div></div><div id="view"></div></main><div id="fab" class="fab-slot"></div></div></div>
 <div class="scrim" id="scrim" data-do="closeMenu"></div>
-<dialog id="dialog" aria-labelledby="modalTitle"><div class="modal-body"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Tutup"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="modalContent"></div></div></dialog><dialog class="picker-dialog" id="pickerDialog" aria-labelledby="pickerTitle"><div class="modal-body"><div class="modal-head"><h2 id="pickerTitle" tabindex="-1"></h2><button type="button" class="close" id="pickerClose" aria-label="Tutup pilihan"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="pickerBody"></div></div></dialog><dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText"><div class="tour-top"><span class="tour-count" id="tourCount"></span><button type="button" class="tour-x" data-do="tour:close" aria-label="Tutup tutorial"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><h2 id="tourTitle"></h2><p id="tourText" aria-live="polite"></p><div class="tour-bar" aria-hidden="true"><span id="tourBar"></span></div><div class="tour-actions"><button type="button" class="secondary" id="tourBack" data-do="tour:back">Kembali</button><button type="button" class="primary" id="tourNext" data-do="tour:next" autofocus>OK</button></div></dialog>
+<dialog id="dialog" aria-labelledby="modalTitle"><div class="modal-body"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Tutup"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="modalContent"></div></div></dialog><dialog class="picker-dialog" id="pickerDialog" aria-labelledby="pickerTitle"><div class="modal-body"><div class="modal-head"><h2 id="pickerTitle" tabindex="-1"></h2><button type="button" class="close" id="pickerClose" aria-label="Tutup pilihan"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="pickerBody"></div></div></dialog><dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText"><div class="tour-top"><span class="tour-count" id="tourCount"></span><button type="button" class="tour-x" data-do="tour:close" aria-label="Tutup tutorial"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><h2 id="tourTitle"></h2><p id="tourText" aria-live="polite"></p><div class="tour-bar" aria-hidden="true"><span id="tourBar"></span></div><div class="tour-actions"><button type="button" class="secondary" id="tourBack" data-do="tour:back">Kembali</button><button type="button" class="primary" id="tourNext" data-do="tour:next" autofocus>OK</button></div></dialog><dialog id="jump" aria-label="Tur fitur utama. Klik di mana saja untuk lanjut."><span class="jump-label" id="jumpLabel"></span></dialog>
 <div id="appTooltip" class="app-tooltip" aria-hidden="true" hidden></div><div id="toast" class="toast" role="status" hidden></div>
 <script>
 
@@ -4880,7 +4886,7 @@ function authHTML(){
  return `<div class="auth-shell">
   <section class="auth-card" aria-labelledby="authTitle">
    <h1 id="authTitle">${authHeading()}</h1>${tabs}<div id="authBody">${authBody()}</div>
-   <div class="auth-tour"><p>Baru pertama kali? Lihat cara kerja MarkMatch dari awal.</p><div class="auth-tour-actions">${btn('Tutorial UMKM','tour:umkm')}${btn('Tutorial agensi','tour:agency')}</div></div>
+   <div class="auth-tour"><p>Baru pertama kali? Lihat cara kerja MarkMatch dari awal.</p><div class="auth-tour-actions">${btn('Tutorial UMKM','tour:umkm')}${btn('Tutorial agensi','tour:agency')}${btn('Tur fitur','tour:jump')}</div></div>
   </section>
   <aside class="auth-story">
    <div class="auth-brand">${LOGO}</div>
@@ -5277,6 +5283,19 @@ document.addEventListener('submit',e=>{
  if(el.id==='workspaceMetricPickerForm'){selectWorkspaceMetric(el);return}
  if(accountForms.includes(el.id))submitPilot(el,e.submitter);
 });
+// Paket sekali bayar: setelah diagnosis, pilih paling banyak tiga agensi yang cocok, mulai dari penawaran termurah
+function grantSingleMatches(a){
+ const pass=!active(a)&&unusedMatch(a);
+ if(!pass)return;
+ const client=clientView(a);
+ const picks=agencies().filter(agency=>!agencyPass(a,agency.id)&&hasContact(agency)&&matchedPackages(agency,client).length)
+  .sort((x,y)=>matchedPackages(x,client)[0].price-matchedPackages(y,client)[0].price||x.name.localeCompare(y.name,'id')).slice(0,singleLimit);
+ if(!picks.length)return;
+ pass.agencyId=picks[0].id;pass.group=pass.id;
+ picks.slice(1).forEach((agency,i)=>a.rights.push({id:pass.id+'-'+(i+2),planId:pass.planId,agencyId:agency.id,group:pass.id,start:pass.start}));
+ const invoice=findInvoice(a,pass.id),label=picks[0].name+(picks.length>1?` +${picks.length-1} lainnya`:'');
+ if(invoice)Object.assign(invoice,{agencyId:picks[0].id,agencyName:label});
+}
 function updatePilotForm(el,fd){
  const val=k=>String(fd.get(k)||'').trim(),a=me();
  if(!a)throw Error('Sesi berakhir. Silakan masuk kembali.');
@@ -5308,19 +5327,7 @@ function updatePilotForm(el,fd){
     return null;
    }
    a.brief={goal:val('goal'),sectors:industries,obstacle:val('obstacle'),channels:activeChannels,budget:moneyValue(val('budget')),email:val('email'),wa:normalizeWhatsApp(val('wa')),updatedAt:new Date().toISOString()};
-   const pass=!active(a)&&unusedMatch(a);
-   if(pass){
-    const client=clientView(a);
-    // Pilih paling banyak tiga agensi yang cocok, mulai dari penawaran termurah
-    const picks=agencies().filter(agency=>!agencyPass(a,agency.id)&&hasContact(agency)&&matchedPackages(agency,client).length)
-     .sort((x,y)=>matchedPackages(x,client)[0].price-matchedPackages(y,client)[0].price||x.name.localeCompare(y.name,'id')).slice(0,singleLimit);
-    if(picks.length){
-     pass.agencyId=picks[0].id;pass.group=pass.id;
-     picks.slice(1).forEach((agency,i)=>a.rights.push({id:pass.id+'-'+(i+2),planId:pass.planId,agencyId:agency.id,group:pass.id,start:pass.start}));
-     const invoice=findInvoice(a,pass.id),label=picks[0].name+(picks.length>1?` +${picks.length-1} lainnya`:'');
-     if(invoice)Object.assign(invoice,{agencyId:picks[0].id,agencyName:label});
-    }
-   }
+   grantSingleMatches(a);
    return {msg:'Diagnosis tersimpan.',after:()=>go('result')};
   }
   case 'profileForm':
@@ -6067,8 +6074,9 @@ function tourReveal(target){
 }
 // Isi formulir kolom demi kolom, seolah diketik, lalu sorot tombol kirimnya.
 // Nilai berupa fungsi dipakai untuk isian khusus; fungsi itu mengembalikan elemen yang disorot.
-async function tourFill(formEl,values,run){
- const pace=reducedMotion.matches?0:120;
+// quick=true mengisi seketika tanpa sorotan, dipakai tur fitur
+async function tourFill(formEl,values,run,quick=false){
+ const pace=quick||reducedMotion.matches?0:120;
  for(const [name,value] of Object.entries(values)){
   const boxes=[...formEl.querySelectorAll(`input[type=checkbox][name="${name}"]`)],control=formEl.elements[name];
   let target=null;
@@ -6091,10 +6099,10 @@ async function tourFill(formEl,values,run){
   }
   if(!target)continue;
   tourReveal(target);
-  tourMark(target,false);
+  if(!quick)tourMark(target,false);
   if(pace)await tourWait(pace,run);
  }
- tourMark(formEl.querySelector('button[type="submit"]'),false);
+ if(!quick)tourMark(formEl.querySelector('button[type="submit"]'),false);
 }
 async function tourSubmit(id,run){
  const formEl=$(id);
@@ -6102,19 +6110,19 @@ async function tourSubmit(id,run){
  await tourWait(reducedMotion.matches?0:280,run);
  formEl.requestSubmit();
 }
-async function tourOpen(open,formId,values,run){
+async function tourOpen(open,formId,values,run,quick=false){
  open();
  if(!await tourUntil(()=>$('dialog').open&&$(formId),run))throw Error('Panel '+formId+' tidak terbuka');
- await tourWait(reducedMotion.matches?0:200,run);
- await tourFill($(formId),values,run);
+ await tourWait(quick||reducedMotion.matches?0:200,run);
+ await tourFill($(formId),values,run,quick);
 }
 function tourSay(title,text){$('tourTitle').textContent=title;$('tourText').textContent=text}
 // Dialog aplikasi dibuka belakangan, jadi kartu tutorial dibuka ulang agar tetap berada di atas
 function raiseTour(){
- const card=$('tour');
+ const jump=tour.kind==='jump',card=jump?$('jump'):$('tour');
  if(!tour.on||!card.open)return;
  card.close();card.showModal();
- $('tourNext').focus({preventScroll:true});
+ if(!jump)$('tourNext').focus({preventScroll:true});
 }
 // Kartu menempel di bawah pada layar lebar dan di atas pada HP
 function tourSize(){
@@ -6431,7 +6439,80 @@ const tourAgencySteps=[
   async ready(run){setWorkspace(tourProject().id);await tourPage('partnerships',run,true);tourMark($('view').querySelector('.project-section'))},
   async ok(){}}
 ];
-const tourFlows={umkm:{user:tourUser,steps:tourUmkmSteps,landing:'home'},agency:{user:tourAgencyUser,steps:tourAgencySteps}};
+// ---------- Tur fitur: loncat antar fitur utama, cocok untuk merekam ----------
+// Tanpa tombol: klik atau ketuk di mana saja untuk lanjut. Setiap fitur langsung tampil lengkap, tanpa diketik.
+// Keempat tampilan dibangun sekali di awal dengan fungsi aplikasi yang sama, lalu tiap klik hanya berpindah di antaranya.
+const jumpStops=[
+ {label:'Verifikasi UMKM',
+  async show(run){await tourPage('verification',run,true);await tourOpen(verificationForm,'verificationForm',tourInput.verification,run,true)}},
+ {label:'Diagnosis kebutuhan',
+  async show(run){await tourPage('diagnosis',run,true);await tourFill($('diagnosisForm'),tourInput.diagnosis,run,true)}},
+ {label:'Rekomendasi',
+  async show(run){await tourPage('matches',run,true)}},
+ {label:'Kerja sama',
+  async show(run){setWorkspace(tourProject().id);await tourPage('partnerships',run,true)}}
+];
+function jumpBuild(){
+ const a=me(),d=tourInput.diagnosis,invite=tourInput.invite,snaps=[structuredClone(db)];
+ // 1 verifikasi: akun masih baru. 2 diagnosis: akun sudah terverifikasi dan membayar paket sekali bayar.
+ submitVerification(a,null,key=>String(tourInput.verification[key]??''));
+ const invoiceId=uid(),pay=key=>({planId:'single',method:paymentMethods[0],invoiceId,start:'',outcome:'Konfirmasi berhasil'}[key]??'');
+ createInvoice(a,pay);resolveInvoice(a,pay);
+ snaps.push(structuredClone(db));
+ // 3 rekomendasi: diagnosis tersimpan dan hingga tiga agensi terbuka
+ a.brief={goal:d.goal,sectors:sectors.filter(x=>d.sectors.includes(x)),obstacle:d.obstacle,channels:diagnosisChannels.filter(x=>d.channels.includes(x)),
+  budget:moneyValue(d.budget),email:d.email,wa:normalizeWhatsApp(d.wa),updatedAt:new Date().toISOString()};
+ grantSingleMatches(a);
+ snaps.push(structuredClone(db));
+ // 4 kerja sama: ajakan diterima, lalu dua minggu kemudian KPI, konten, dan tugas sudah berjalan
+ const agency=tourAgency();
+ if(!agency)throw Error('Belum ada agensi yang bisa diajak bekerja sama');
+ createProject(a,key=>({partnerId:agency.id,projectTitle:invite.projectTitle,projectScope:invite.projectScope}[key]??''));
+ const project=tourProject(),day=today(),{later}=tourCampaign(a,agency,day);
+ Object.assign(project,{status:'active',confirmed:day});
+ db.offset+=14;
+ Object.assign(project,{detailsUpdated:today(),kpis:later.kpis,content:later.content,tasks:later.tasks});
+ snaps.push(structuredClone(db));
+ tour.snaps=snaps;
+}
+async function jumpShow(i,run){
+ clearTimeout(toastTimer);$('toast').hidden=true;
+ if($('dialog').open)$('dialog').close();
+ db=structuredClone(tour.snaps[i]);cachedDB=db;saveDB();workspaceId=null;
+ await jumpStops[i].show(run);
+ tour.step=i;
+ $('jumpLabel').innerHTML=`<b>${i+1}/${jumpStops.length}</b>${esc(jumpStops[i].label)}`;
+}
+async function jumpMove(delta){
+ if(!tour.on||tour.kind!=='jump'||tour.busy)return;
+ const to=tour.step+delta;
+ if(to<0)return;
+ if(to>=jumpStops.length){endTour();return}
+ const run=++tour.run;
+ tour.busy=true;
+ try{await jumpShow(to,run)}catch(error){tourFail(error)}
+ finally{if(tour.on&&tour.run===run)tour.busy=false}
+}
+async function startJump(){
+ const run=++tour.run;
+ tour.busy=true;
+ try{
+  jumpBuild();
+  $('jump').showModal();
+  await jumpShow(0,run);
+ }catch(error){tourFail(error);if(error!==tourStop)endTour()}
+ finally{if(tour.on&&tour.run===run)tour.busy=false}
+}
+$('jump').addEventListener('click',()=>jumpMove(1));
+$('jump').addEventListener('cancel',e=>{e.preventDefault();endTour()});
+document.addEventListener('keydown',e=>{
+ if(!tour.on||tour.kind!=='jump'||e.altKey||e.ctrlKey||e.metaKey)return;
+ const step={' ':1,Enter:1,ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1,Backspace:-1}[e.key];
+ if(!step)return;
+ e.preventDefault();
+ if(!e.repeat)jumpMove(step);
+});
+const tourFlows={umkm:{user:tourUser,steps:tourUmkmSteps,landing:'home'},agency:{user:tourAgencyUser,steps:tourAgencySteps},jump:{user:tourUser,landing:'home'}};
 function tourCard(i){
  const step=tour.steps[i];
  $('tourCount').textContent=`Langkah ${i+1} dari ${tour.steps.length}`;
@@ -6484,11 +6565,13 @@ function startTour(kind){
  dbKey=tourKeys.db;sessionKey=tourKeys.session;
  if(!write(dbKey,data)){dbKey=realKeys.db;sessionKey=realKeys.session;return}
  tour.saved={authTab};
- tour.on=true;tour.kind=kind;tour.steps=flow.steps;tour.busy=false;tour.run=0;tour.snaps=[];
+ tour.on=true;tour.kind=kind;tour.steps=flow.steps||[];tour.busy=false;tour.run=0;tour.snaps=[];
  cachedDB=db=data;
- document.documentElement.dataset.tour='';
+ // Tur fitur tidak punya kartu, jadi tidak perlu ruang di bawah atau atas layar
+ if(kind!=='jump')document.documentElement.dataset.tour='';
  history.pushState({tour:true},'');
  enter(db.accounts.find(a=>a.id===flow.user.id),flow.landing);
+ if(kind==='jump'){startJump();return}
  tour.observer??=new ResizeObserver(tourSize);
  tour.observer.observe($('tour'));
  $('tour').showModal();
@@ -6503,6 +6586,7 @@ function endTour(fromHistory=false){
  tour.observer?.disconnect();
  document.querySelectorAll('.tour-focus').forEach(x=>x.classList.remove('tour-focus'));
  if($('tour').open)$('tour').close();
+ if($('jump').open)$('jump').close();
  if($('dialog').open)$('dialog').close();
  try{localStorage.removeItem(tourKeys.db);localStorage.removeItem(tourKeys.session)}catch{}
  dbKey=realKeys.db;sessionKey=realKeys.session;
@@ -6518,7 +6602,7 @@ function endTour(fromHistory=false){
  if(!user)document.querySelector('.auth-tour button')?.focus({preventScroll:true});
 }
 function tourAction(arg){
- if(arg==='umkm'||arg==='agency')startTour(arg);
+ if(arg==='umkm'||arg==='agency'||arg==='jump')startTour(arg);
  else if(arg==='close')endTour();
  else if(arg==='next')tourNext();
  else if(arg==='back')tourBack();
