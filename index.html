@@ -5982,10 +5982,13 @@ const tourAgencyInput={
 };
 const tourStop=Symbol('tour-stop');
 const tourLive=run=>{if(!tour.on||tour.run!==run)throw tourStop};
-function tourWait(ms,run){return new Promise((done,fail)=>setTimeout(()=>{try{tourLive(run);done()}catch(e){fail(e)}},ms))}
+// Kecepatan tutorial: 1 = kecepatan awal, 0.5 = dua kali lebih pelan. Semua jeda isi formulir ikut berubah.
+const tourSpeed=.5;
+// scaled=false dipakai untuk memeriksa kondisi berkala, bukan untuk jeda yang dilihat pengguna
+function tourWait(ms,run,scaled=true){return new Promise((done,fail)=>setTimeout(()=>{try{tourLive(run);done()}catch(e){fail(e)}},scaled?ms/tourSpeed:ms))}
 async function tourUntil(test,run,limit=5000){
  const end=Date.now()+limit;
- while(Date.now()<end){tourLive(run);if(test())return true;await tourWait(40,run)}
+ while(Date.now()<end){tourLive(run);if(test())return true;await tourWait(40,run,false)}
  return false;
 }
 // Pindah halaman lewat navigasi aplikasi dan tunggu sampai isinya tampil
