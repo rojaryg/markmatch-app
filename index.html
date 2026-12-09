@@ -1838,7 +1838,7 @@ SOFTWARE.
 <div id="pane"><header class="top"><div class="top-left"><button type="button" class="circle-btn menu-btn" id="menuBtn" data-do="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="side"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-menu"/></svg></button><button type="button" class="top-brand" data-do="brandHome" aria-label="MarkMatch, kembali ke beranda"><img class="logo" src="icons/logo.png" alt="" width="1320" height="188"></button></div><div class="app-search" id="appSearch" role="search"><div class="search-bar"><button type="button" class="circle-btn search-back" data-do="closeSearchView" aria-label="Tutup pencarian"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-chevron-left"/></svg></button><div class="search-field"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg><input id="searchInput" type="search" placeholder="Cari halaman, kerja sama, atau konten…" aria-label="Cari di MarkMatch" autocomplete="off" aria-controls="searchResults"><button type="button" class="input-action" data-clear-search aria-label="Hapus pencarian" aria-controls="searchInput" hidden><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div></div><div class="search-panel" id="searchResults" role="region" aria-label="Hasil pencarian" hidden></div></div><div class="top-right"><button type="button" class="circle-btn search-btn" id="searchToggle" data-do="openSearch" aria-label="Cari" aria-expanded="false" aria-controls="appSearch"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-search"/></svg></button><button type="button" class="top-user" id="profileButton" data-do="profileSettings" aria-label="Pengaturan profil"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-user-round"/></svg></button></div></header>
 <main class="main" id="mainSurface"><div class="page-head" id="pageHead"><h1 id="title" tabindex="-1"></h1><div id="pageAction" class="head-action"></div></div><div id="view"></div></main><div id="fab" class="fab-slot"></div></div></div>
 <div class="scrim" id="scrim" data-do="closeMenu"></div>
-<dialog id="dialog" aria-labelledby="modalTitle"><div class="modal-body"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Tutup"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="modalContent"></div></div></dialog><dialog class="picker-dialog" id="pickerDialog" aria-labelledby="pickerTitle"><div class="modal-body"><div class="modal-head"><h2 id="pickerTitle" tabindex="-1"></h2><button type="button" class="close" id="pickerClose" aria-label="Tutup pilihan"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="pickerBody"></div></div></dialog><dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText"><div class="tour-top"><span class="tour-count" id="tourCount"></span><button type="button" class="tour-x" data-do="tour:close" aria-label="Tutup tutorial"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><h2 id="tourTitle"></h2><p id="tourText" aria-live="polite"></p><div class="tour-bar" aria-hidden="true"><span id="tourBar"></span></div><div class="tour-actions"><button type="button" class="secondary" id="tourBack" data-do="tour:back">Kembali</button><button type="button" class="primary" id="tourNext" data-do="tour:next" autofocus>OK</button></div></dialog><dialog id="jump" aria-label="Tur fitur utama. Klik di mana saja untuk lanjut."><span class="jump-label" id="jumpLabel"></span></dialog>
+<dialog id="dialog" aria-labelledby="modalTitle"><div class="modal-body"><div class="modal-head"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Tutup"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="modalContent"></div></div></dialog><dialog class="picker-dialog" id="pickerDialog" aria-labelledby="pickerTitle"><div class="modal-body"><div class="modal-head"><h2 id="pickerTitle" tabindex="-1"></h2><button type="button" class="close" id="pickerClose" aria-label="Tutup pilihan"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><div id="pickerBody"></div></div></dialog><dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText"><div class="tour-top"><span class="tour-count" id="tourCount"></span><button type="button" class="tour-x" data-do="tour:close" aria-label="Tutup tutorial"><svg class="icon lucide" viewBox="0 0 24 24" aria-hidden="true"><use href="#lucide-x"/></svg></button></div><h2 id="tourTitle"></h2><p id="tourText" aria-live="polite"></p><div class="tour-bar" aria-hidden="true"><span id="tourBar"></span></div><div class="tour-actions"><button type="button" class="secondary" id="tourBack" data-do="tour:back">Kembali</button><button type="button" class="primary" id="tourNext" data-do="tour:next" autofocus>OK</button></div></dialog><dialog id="jump" aria-label="Tur fitur utama. Klik di mana saja untuk lanjut. Tekan Esc untuk keluar."><span class="jump-label" id="jumpLabel"></span></dialog>
 <div id="appTooltip" class="app-tooltip" aria-hidden="true" hidden></div><div id="toast" class="toast" role="status" hidden></div>
 <script>
 
@@ -6314,7 +6314,7 @@ const tourUmkmSteps=[
    await tourWait(300,run);
   }},
  {title:'Pilih paket',
-  text:'Akunmu sudah disetujui. Sekarang pilih paket. Paket Sekali bayar cocok untuk mencoba: kamu mengisi diagnosis dan mendapat hingga tiga agensi yang cocok.',
+  text:'Akunmu sudah disetujui. Sekarang pilih paket. Paket Sekali bayar cocok untuk mencoba. Kamu mengisi diagnosis dan mendapat hingga tiga agensi yang cocok.',
   async ready(run){await tourPage('account',run,true);tourMark($('view').querySelector('[data-do="checkout:single"]')?.closest('.settings-row'))},
   async ok(){}},
  {title:'Pembayaran',dialog:true,
@@ -6399,7 +6399,7 @@ const tourUmkmSteps=[
    await tourWait(300,run);
   }},
  {title:'Pantau progres',last:true,
-  text:'Beberapa minggu kemudian, progresnya terlihat jelas: konten yang sudah terbit, KPI yang tercapai, dan tugas yang selesai. Ringkasannya juga muncul di Beranda.',
+  text:'Beberapa minggu kemudian, progresnya terlihat jelas, yaitu konten yang sudah terbit, KPI yang tercapai, dan tugas yang selesai. Ringkasannya juga muncul di Beranda.',
   async ready(run){setWorkspace(tourProject().id);await tourPage('partnerships',run);tourMark($('view').querySelector('.project-section'))},
   async ok(){}}
 ];
@@ -6470,7 +6470,7 @@ const tourAgencySteps=[
    await tourWait(300,run);
   }},
  {title:'Tambah portofolio',dialog:true,
-  text:'Tampilkan karya terbaikmu: judul, klien, ringkasan, hasil yang dicapai, dan gambar. Portofolio membantu UMKM yakin memilihmu.',
+  text:'Tampilkan karya terbaikmu, lengkap dengan judul, klien, ringkasan, hasil yang dicapai, dan gambar. Portofolio membantu UMKM yakin memilihmu.',
   async ready(run){
    await tourPage('studio',run,true);
    const {cover,...work}=tourAgencyInput.work;
@@ -6508,7 +6508,7 @@ const tourAgencySteps=[
    if(!await tourUntil(()=>$('dialog').open&&$('dialog').querySelector('.client-needs'),run))throw Error('Detail UMKM tidak terbuka');
    await tourWait(reducedMotion.matches?0:400,run);
    const b=tourClient().brief;
-   tourSay('Kebutuhan '+tourUser.name,`Kendalanya: ${b.obstacle.toLowerCase()}. Tujuannya ${b.goal.toLowerCase()} lewat ${b.channels.join(', ')}, dengan anggaran maksimal ${money(b.budget)}.`);
+   tourSay('Kebutuhan '+tourUser.name,`Kendala utamanya adalah ${b.obstacle.toLowerCase()}. Tujuannya ${b.goal.toLowerCase()} lewat ${b.channels.join(', ')}, dengan anggaran maksimal ${money(b.budget)}.`);
    tourMark($('dialog').querySelector('.client-needs-facts'));
   },
   async ok(){}},
@@ -6537,7 +6537,7 @@ const tourAgencySteps=[
   },
   ok:run=>tourSpaceSave(run,p=>p.kpis.length,'KPI belum tersimpan')},
  {title:'Jadwalkan konten',dialog:true,
-  text:'Rencanakan konten: jenis, kanal, tanggal terbit, dan KPI yang ingin dicapai. Statusnya diperbarui seiring pengerjaan.',
+  text:'Rencanakan konten lengkap dengan jenis, kanal, tanggal terbit, dan KPI yang ingin dicapai. Statusnya diperbarui seiring pengerjaan.',
   async ready(run){
    const p=tourProject(),c=tourAgencyInput.content;
    await tourSpaceForm('content','content',{itemTitle:c.itemTitle,contentFormat:c.contentFormat,contentChannel:c.contentChannel,itemDate:plusDay(p.confirmed,3),itemStatus:c.itemStatus,contentKpi:'project:'+p.kpis[0].id,contentPillar:c.contentPillar,contentTarget:c.contentTarget,itemNote:c.itemNote},run);
@@ -6551,7 +6551,7 @@ const tourAgencySteps=[
   },
   ok:run=>tourSpaceSave(run,p=>p.tasks.length,'Tugas belum tersimpan')},
  {title:'Perbarui progres',dialog:true,
-  text:'Dua minggu berjalan: konten sudah terbit dan tugas selesai. Catat realisasi KPI agar UMKM melihat hasilnya.',
+  text:'Dua minggu berjalan, konten sudah terbit dan tugas selesai. Catat realisasi KPI agar UMKM melihat hasilnya.',
   async ready(run){
    await tourEdit(()=>{
     db.offset+=14;
@@ -6574,7 +6574,8 @@ const tourAgencySteps=[
   async ok(){}}
 ];
 // ---------- Tur fitur: loncat antar fitur utama, cocok untuk merekam ----------
-// Tanpa tombol: klik atau ketuk di mana saja untuk lanjut. Setiap fitur langsung tampil lengkap, tanpa diketik.
+// Tanpa tombol: klik atau ketuk di mana saja untuk lanjut. Setelah fitur terakhir, tur mengulang dari awal. Esc kembali ke halaman masuk.
+// Setiap fitur langsung tampil lengkap, tanpa diketik.
 // Keempat tampilan dibangun sekali di awal dengan fungsi aplikasi yang sama, lalu tiap klik hanya berpindah di antaranya.
 const jumpStops=[
  {label:'Verifikasi UMKM',
@@ -6621,10 +6622,11 @@ async function jumpMove(delta){
  if(!tour.on||tour.kind!=='jump'||tour.busy)return;
  const to=tour.step+delta;
  if(to<0)return;
- if(to>=jumpStops.length){endTour();return}
+ // Setelah fitur terakhir, klik berikutnya mengulang dari fitur pertama. Keluar hanya lewat Esc.
+ const next=to>=jumpStops.length?0:to;
  const run=++tour.run;
  tour.busy=true;
- try{await jumpShow(to,run)}catch(error){tourFail(error)}
+ try{await jumpShow(next,run)}catch(error){tourFail(error)}
  finally{if(tour.on&&tour.run===run)tour.busy=false}
 }
 async function startJump(){
