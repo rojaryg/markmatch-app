@@ -816,9 +816,8 @@ dialog[open] {
 dialog[open][data-dragging] { transform: translateY(var(--sheet-drag,0px)); transition: none; animation: none; }
 dialog[data-swipe-exit] { --dialog-rest: translateY(100%); }
 /* Tutorial: kartu panduan di atas layar. Layar asli tetap tampil di bawahnya. */
-/* Tutorial: teks di atas, semua tombol sebaris di bawahnya. Di layar lebar berada di bawah teks sambutan; di HP di bawah formulir. */
+/* Tombol tutorial sebaris dengan lebar sama. Di layar lebar berada di bawah teks sambutan; di HP di bawah formulir. */
 .auth-tour { display: flex; flex-direction: column; align-items: stretch; gap: 12px; max-width: 440px; margin-block-start: clamp(24px,3vw,40px); }
-.auth-tour p { font-size: 14px; }
 .auth-tour-actions { display: flex; gap: 8px; }
 .auth-tour-actions .secondary { flex: 1; }
 #tour,#tour[open] { opacity: 1; transform: none; transition: none; animation: none; }
@@ -849,6 +848,19 @@ dialog[data-swipe-exit] { --dialog-rest: translateY(100%); }
 .tour-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .tour-actions button { min-width: 92px; }
 .tour-actions button[hidden] { display: none; }
+/* Petunjuk "tekan OK": riak emas seperti tetesan air jatuh, pelan. Muncul saat kursor selesai dan tombol siap ditekan. */
+#tourNext { position: relative; }
+#tourNext:not(:disabled)::before,#tourNext:not(:disabled)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 0 rgb(242 170 8 / .95); opacity: 0; animation: tour-drop 3.6s ease-out infinite; }
+#tourNext:not(:disabled)::after { animation-delay: 1.8s; }
+@keyframes tour-drop {
+  0% { opacity: 1; box-shadow: 0 0 0 0 rgb(242 170 8 / .95); }
+  70% { opacity: .55; }
+  100% { opacity: 0; box-shadow: 0 0 0 22px rgb(242 170 8 / 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tourNext:not(:disabled)::before { animation: none; opacity: 1; box-shadow: 0 0 0 5px rgb(242 170 8 / .6); }
+  #tourNext:not(:disabled)::after { display: none; }
+}
 .tour-focus { outline: 3px solid var(--accent) !important; outline-offset: 4px; scroll-margin-block-start: 84px; animation: tour-pulse 1.5s ease-in-out infinite; }
 @keyframes tour-pulse { 50% { outline-color: color-mix(in srgb,var(--accent) 30%,transparent); } }
 /* --tour-h = tinggi yang ditempati kartu dari tepi layar tempat ia menempel */
@@ -4910,7 +4922,7 @@ function authHTML(){
    <div class="auth-brand">${LOGO}</div>
    <h2>Cocokkan kebutuhan, bukan coba-coba.</h2>
    <p>Temukan layanan pemasaran dan agensi terverifikasi yang sesuai dengan kebutuhan usahamu.</p>
-   <div class="auth-tour"><p>Baru pertama kali? Lihat cara kerja MarkMatch dari awal.</p><div class="auth-tour-actions">${btn('Tutorial UMKM','tour:umkm')}${btn('Tutorial agensi','tour:agency')}${btn('Tur fitur','tour:jump')}</div></div>
+   <div class="auth-tour"><div class="auth-tour-actions">${btn('Tutorial UMKM','tour:umkm')}${btn('Tutorial agensi','tour:agency')}${btn('Tur fitur','tour:jump')}</div></div>
   </aside>
  </div>`;
 }
@@ -6060,6 +6072,8 @@ const tourLive=run=>{if(!tour.on||tour.run!==run)throw tourStop};
 // Kecepatan tutorial: 1 = kecepatan awal, 0.5 = dua kali lebih pelan, 0.25 = empat kali lebih pelan.
 // Semua jeda isi formulir ikut berubah. Perjalanan kursor hanya ikut melambat separuhnya agar tidak terasa menyeret.
 const tourSpeed=.25;
+// Kecepatan perjalanan kursor saja: 1 = seperti semula, 1.25 = 25% lebih cepat
+const tourCursorSpeed=1.25;
 // scaled=false dipakai untuk memeriksa kondisi berkala, bukan untuk jeda yang dilihat pengguna
 function tourWait(ms,run,scaled=true){return new Promise((done,fail)=>setTimeout(()=>{try{tourLive(run);done()}catch(e){fail(e)}},scaled?ms/tourSpeed:ms))}
 async function tourUntil(test,run,limit=5000){
@@ -6137,7 +6151,7 @@ function tourCursorGlide(el,run){
   tourCursorDraw();
   requestAnimationFrame(()=>cursor.classList.add('is-on'));
   const from={x:tourCursor.x,y:tourCursor.y},far=Math.hypot(goal.x-from.x,goal.y-from.y);
-  const ms=reducedMotion.matches?0:Math.min(700,260+far*.6)/Math.sqrt(tourSpeed),start=performance.now();
+  const ms=reducedMotion.matches?0:Math.min(700,260+far*.6)/Math.sqrt(tourSpeed)/tourCursorSpeed,start=performance.now();
   const step=now=>{
    try{tourLive(run)}catch(error){fail(error);return}
    const t=ms?Math.min(1,(now-start)/ms):1,ease=1-(1-t)**3,spot=tourCursorSpot(el)||goal;
