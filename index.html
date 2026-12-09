@@ -824,13 +824,22 @@ dialog[data-swipe-exit] { --dialog-rest: translateY(100%); }
 #tour,#tour[open] { opacity: 1; transform: none; transition: none; animation: none; }
 #tour { position: fixed; inset: auto auto max(14px,env(safe-area-inset-bottom)) 50%; translate: -50% 0; margin: 0; width: min(580px,calc(100vw - 24px)); max-height: none; overflow: visible; padding: 14px 18px 16px; border-radius: 24px; }
 #tour::backdrop,#tour[open]::backdrop { background: transparent; opacity: 1; transition: none; }
+/* Kursor tutorial: panah kecil yang bergerak ke elemen yang sedang dipakai lalu mengkliknya. Berupa popover agar tampil di atas dialog. */
+#tourCursor { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease; will-change: transform; }
+#tourCursor.is-on { opacity: 1; }
+.tour-pointer { position: absolute; left: 0; top: 0; width: 28px; height: 28px; transform-origin: 3px 2px; transition: transform .14s ease; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .4)); }
+#tourCursor.is-press .tour-pointer { transform: scale(.8); }
+.tour-ripple { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; box-sizing: border-box; border: 3px solid var(--accent); border-radius: 50%; opacity: 0; }
+#tourCursor.is-click .tour-ripple { animation: tour-ripple .7s ease-out; }
+@keyframes tour-ripple { from { opacity: .95; transform: scale(.25); } to { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { #tourCursor { transition: none; } #tourCursor.is-click .tour-ripple { animation: none; } }
 /* Tur fitur: lapisan transparan di seluruh layar. Klik di mana saja untuk lanjut, hanya label kecil yang terlihat. */
 #jump,#jump[open] { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; max-block-size: none; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: transparent; box-shadow: none; opacity: 1; transform: none; transition: none; animation: none; cursor: pointer; outline: none; }
 #jump::backdrop,#jump[open]::backdrop { background: transparent; opacity: 1; transition: none; }
 /* Label di atas layar, di area header, supaya isi fitur dan tombol di bawahnya tidak tertutup */
 .jump-label { position: absolute; inset: max(8px,env(safe-area-inset-top)) auto auto 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 5px 13px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 12.5px; font-weight: 600; white-space: nowrap; pointer-events: none; }
 .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.tour-count { color: var(--accent); font-size: 12px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+.tour-count { color: var(--accent); font-size: 13px; font-weight: 750; }
 .tour-x { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--layer-high); }
 .tour-x .icon { width: 18px; height: 18px; }
 #tourTitle { margin-block: 2px 4px; font-size: 20px; }
@@ -844,6 +853,8 @@ dialog[data-swipe-exit] { --dialog-rest: translateY(100%); }
 @keyframes tour-pulse { 50% { outline-color: color-mix(in srgb,var(--accent) 30%,transparent); } }
 /* --tour-h = tinggi yang ditempati kartu dari tepi layar tempat ia menempel */
 html[data-tour] #dialog { --dialog-height: min(89dvh,850px,calc(100dvh - var(--tour-h,170px) - 32px)); max-height: var(--dialog-height); inset-block-end: calc(var(--tour-h,170px) + 16px); }
+/* Ruang kosong di bawah halaman agar kolom paling bawah bisa digulir ke atas kartu tutorial, tidak tertutup */
+@media (min-width:721px) { html[data-tour] .shell { padding-block-end: calc(var(--tour-h,170px) + 16px); } }
 @media (max-width:720px) {
   #tour { inset: max(10px,env(safe-area-inset-top)) 10px auto 10px; translate: none; width: auto; padding: 12px 15px 14px; }
   html[data-tour] #dialog { inset-block: calc(var(--tour-h,170px) + 16px) 0; }
@@ -6046,8 +6057,9 @@ const tourAgencyInput={
 };
 const tourStop=Symbol('tour-stop');
 const tourLive=run=>{if(!tour.on||tour.run!==run)throw tourStop};
-// Kecepatan tutorial: 1 = kecepatan awal, 0.5 = dua kali lebih pelan. Semua jeda isi formulir ikut berubah.
-const tourSpeed=.5;
+// Kecepatan tutorial: 1 = kecepatan awal, 0.5 = dua kali lebih pelan, 0.25 = empat kali lebih pelan.
+// Semua jeda isi formulir ikut berubah. Perjalanan kursor hanya ikut melambat separuhnya agar tidak terasa menyeret.
+const tourSpeed=.25;
 // scaled=false dipakai untuk memeriksa kondisi berkala, bukan untuk jeda yang dilihat pengguna
 function tourWait(ms,run,scaled=true){return new Promise((done,fail)=>setTimeout(()=>{try{tourLive(run);done()}catch(e){fail(e)}},scaled?ms/tourSpeed:ms))}
 async function tourUntil(test,run,limit=5000){
@@ -6080,45 +6092,137 @@ function tourReveal(target){
  const section=target.closest('.profile-section');
  if(section)showProfileSection(section);
 }
-// Isi formulir kolom demi kolom, seolah diketik, lalu sorot tombol kirimnya.
+// ---------- Kursor tutorial ----------
+// Panah kecil yang meluncur ke elemen yang sedang dipakai, menekannya, lalu menghilang. Mengikuti elemen saat layar bergulir.
+const tourCursor={el:null,x:0,y:0,target:null,frame:0,placed:false,hide:0};
+function tourCursorEl(){
+ if(!tourCursor.el){
+  const el=document.createElement('div');
+  el.id='tourCursor';el.setAttribute('popover','manual');el.setAttribute('aria-hidden','true');
+  el.innerHTML='<span class="tour-ripple"></span><svg class="tour-pointer" viewBox="0 0 28 28"><path d="M3 2v20.5l5.6-5.2 3.9 8.6 4-1.8-3.9-8.5h8L3 2z" fill="#fff" stroke="#1a1a2e" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  document.body.append(el);
+  tourCursor.el=el;
+ }
+ return tourCursor.el;
+}
+// Titik di elemen yang ditekan: tengah untuk tombol, sedikit dari kiri untuk kolom yang lebar
+function tourCursorSpot(el){
+ if(!el?.isConnected)return null;
+ const box=el.getBoundingClientRect();
+ if(!box.width&&!box.height)return null;
+ return {x:box.left+Math.min(box.width/2,150),y:box.top+box.height/2};
+}
+function tourCursorDraw(){tourCursorEl().style.transform=`translate(${tourCursor.x}px,${tourCursor.y}px)`}
+// Setelah tiba, kursor tetap menempel pada elemennya walau halaman bergulir atau dialog berubah ukuran
+function tourCursorFollow(){
+ cancelAnimationFrame(tourCursor.frame);
+ const stick=()=>{
+  if(!tour.on)return;
+  const spot=tourCursorSpot(tourCursor.target);
+  if(spot){tourCursor.x=spot.x;tourCursor.y=spot.y;tourCursorDraw()}
+  tourCursor.frame=requestAnimationFrame(stick);
+ };
+ stick();
+}
+function tourCursorGlide(el,run){
+ return new Promise((done,fail)=>{
+  const cursor=tourCursorEl(),goal=tourCursorSpot(el);
+  clearTimeout(tourCursor.hide);
+  cancelAnimationFrame(tourCursor.frame);
+  tourCursor.target=el;
+  if(!goal){done();return}
+  if(!tourCursor.placed){tourCursor.x=Math.min(innerWidth-20,goal.x+160);tourCursor.y=Math.min(innerHeight-20,goal.y+110);tourCursor.placed=true}
+  // Naikkan ke lapisan paling atas supaya tampil di atas dialog yang dibuka belakangan
+  cursor.hidePopover?.();cursor.showPopover?.();
+  tourCursorDraw();
+  requestAnimationFrame(()=>cursor.classList.add('is-on'));
+  const from={x:tourCursor.x,y:tourCursor.y},far=Math.hypot(goal.x-from.x,goal.y-from.y);
+  const ms=reducedMotion.matches?0:Math.min(700,260+far*.6)/Math.sqrt(tourSpeed),start=performance.now();
+  const step=now=>{
+   try{tourLive(run)}catch(error){fail(error);return}
+   const t=ms?Math.min(1,(now-start)/ms):1,ease=1-(1-t)**3,spot=tourCursorSpot(el)||goal;
+   tourCursor.x=from.x+(spot.x-from.x)*ease;tourCursor.y=from.y+(spot.y-from.y)*ease;
+   tourCursorDraw();
+   if(t<1)tourCursor.frame=requestAnimationFrame(step);
+   else{tourCursorFollow();done()}
+  };
+  step(start);
+ });
+}
+// Kursor memudar dulu sambil tetap menempel pada elemennya, baru dilepas
+function tourCursorHide(){
+ const cursor=tourCursor.el;
+ if(!cursor)return;
+ cursor.classList.remove('is-on','is-press','is-click');
+ clearTimeout(tourCursor.hide);
+ tourCursor.hide=setTimeout(()=>{cancelAnimationFrame(tourCursor.frame);cursor.hidePopover?.()},400);
+}
+function tourCursorReset(){tourCursorHide();tourCursor.placed=false;tourCursor.target=null}
+function tourSeen(el){
+ if(!el?.isConnected)return false;
+ const box=el.getBoundingClientRect();
+ return (box.width||box.height)&&getComputedStyle(el).visibility!=='hidden'&&Number(getComputedStyle(el).opacity)>.05;
+}
+// Kursor meluncur ke elemen lalu menekannya. Elemen yang tidak terlihat dilewati tanpa membuat tutorial berhenti.
+// quick=true hanya menekan sebentar, dipakai untuk kolom yang diisi satu per satu.
+async function tourClick(target,run,quick=false){
+ const el=typeof target==='string'?document.querySelector(target):target;
+ if(!tourSeen(el))return false;
+ el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
+ await tourCursorGlide(el,run);
+ const cursor=tourCursorEl();
+ cursor.classList.remove('is-click');void cursor.offsetWidth;
+ cursor.classList.add('is-press','is-click');
+ await tourWait(reducedMotion.matches?0:quick?80:130,run);
+ cursor.classList.remove('is-press');
+ if(!quick)await tourWait(reducedMotion.matches?0:220,run);
+ return true;
+}
+// Isi formulir kolom demi kolom: kursor menuju tiap kolom lalu mengisinya seolah diketik, lalu sorot tombol kirimnya.
 // Nilai berupa fungsi dipakai untuk isian khusus; fungsi itu mengembalikan elemen yang disorot.
-// quick=true mengisi seketika tanpa sorotan, dipakai tur fitur
+// quick=true mengisi seketika tanpa kursor dan sorotan, dipakai tur fitur.
 async function tourFill(formEl,values,run,quick=false){
  const pace=quick||reducedMotion.matches?0:120;
  for(const [name,value] of Object.entries(values)){
   const boxes=[...formEl.querySelectorAll(`input[type=checkbox][name="${name}"]`)],control=formEl.elements[name];
+  const picker=['list','date'].includes(control?.dataset?.picker);
   let target=null;
+  if(typeof value!=='function'){
+   const group=boxes.length?boxes[0].closest('.multi-field'):null;
+   target=boxes.length?group?.querySelector(phoneQuery.matches?'.multi-trigger':'.filters')||group:picker?$(control.id+'-trigger'):control;
+   if(target&&!quick){tourReveal(target);tourMark(target,false);await tourClick(target,run,true)}
+  }
   if(typeof value==='function'){
    target=value(formEl);
   }else if(boxes.length){
    let changed=null;
    boxes.forEach(box=>{const on=value.includes(box.value);if(box.checked!==on){box.checked=on;changed=box}});
    (changed||boxes[0]).dispatchEvent(new Event('change',{bubbles:true}));
-   const group=boxes[0].closest('.multi-field');
-   target=group?.querySelector(phoneQuery.matches?'.multi-trigger':'.filters')||group;
-  }else if(['list','date'].includes(control?.dataset?.picker)){
+  }else if(picker){
    control.value=value;
    reflectPick(control,control.dataset.picker==='date'?showDate(value):readOptions(control).find(o=>String(o.value)===String(value))?.label||value);
    control.dispatchEvent(new Event('change',{bubbles:true}));
-   target=$(control.id+'-trigger');
   }else if(control){
    control.value=control.hasAttribute('data-money')?groupDigits(String(value)):value;
-   target=control;
   }
   if(!target)continue;
-  tourReveal(target);
-  if(!quick)tourMark(target,false);
+  if(quick){tourReveal(target);continue}
+  if(typeof value==='function'){tourReveal(target);tourMark(target,false);await tourClick(target,run,true)}
   if(pace)await tourWait(pace,run);
  }
  if(!quick)tourMark(formEl.querySelector('button[type="submit"]'),false);
 }
+// Kursor menekan tombol kirim formulir, lalu formulir dikirim lewat kode yang sama dengan aplikasi biasa
 async function tourSubmit(id,run){
  const formEl=$(id);
  if(!formEl)throw Error('Formulir '+id+' tidak ditemukan');
- await tourWait(reducedMotion.matches?0:280,run);
+ const button=formEl.querySelector('button[type="submit"]');
+ if(!await tourClick(button,run))await tourWait(reducedMotion.matches?0:280,run);
  formEl.requestSubmit();
 }
-async function tourOpen(open,formId,values,run,quick=false){
+// trigger: tombol di layar yang "ditekan" kursor sebelum panel ini terbuka
+async function tourOpen(open,formId,values,run,quick=false,trigger=null){
+ if(trigger&&!quick)await tourClick(trigger,run);
  open();
  if(!await tourUntil(()=>$('dialog').open&&$(formId),run))throw Error('Panel '+formId+' tidak terbuka');
  await tourWait(quick||reducedMotion.matches?0:200,run);
@@ -6149,7 +6253,8 @@ async function tourPayment(run,title,noun,landed){
  tourSay(title,`Tagihan dibuat. Tinggal konfirmasi pembayaran, lalu ${noun} aktif.`);
  await tourWait(300,run);
  tourMark($('outcome-trigger'),false);
- await tourWait(reducedMotion.matches?0:1300,run);
+ await tourClick($('outcome-trigger'),run);
+ await tourWait(reducedMotion.matches?0:500,run);
  await tourSubmit('invoiceDecision',run);
  if(!await tourUntil(landed,run))throw Error('Pembayaran belum selesai');
  await tourWait(350,run);
@@ -6185,10 +6290,10 @@ const tourUmkmSteps=[
  {title:'Mulai dari verifikasi akun',
   text:'Setelah mendaftar, akun UMKM diverifikasi dulu sebelum bisa memilih paket dan mencari agensi. Tekan OK untuk membuka halaman verifikasi.',
   async ready(run){await tourPage('home',run);tourMark($('view').querySelector('[data-do="verification"]'))},
-  async ok(run){await tourPage('verification',run)}},
+  async ok(run){await tourClick('#view [data-do="verification"]',run);await tourPage('verification',run)}},
  {title:'Lengkapi data usaha',dialog:true,
   text:'Isi bentuk usaha, NIB, kontak penanggung jawab, alamat, dan bukti usaha aktif. Kolom ini terisi otomatis. Tekan OK untuk mengirim data.',
-  async ready(run){await tourPage('verification',run,true);await tourOpen(verificationForm,'verificationForm',tourInput.verification,run)},
+  async ready(run){await tourPage('verification',run,true);await tourOpen(verificationForm,'verificationForm',tourInput.verification,run,false,'[data-do="verifyData"]')},
   async ok(run){
    await tourSubmit('verificationForm',run);
    if(!await tourUntil(()=>verified(me())&&!$('dialog').open,run))throw Error('Verifikasi belum selesai');
@@ -6200,7 +6305,7 @@ const tourUmkmSteps=[
   async ok(){}},
  {title:'Pembayaran',dialog:true,
   text:'Pilih metode pembayaran lalu buat tagihan. Setelah pembayaran dikonfirmasi, paketmu langsung aktif.',
-  async ready(run){await tourPage('account',run);await tourOpen(()=>checkout('single'),'invoiceForm',tourInput.payment,run)},
+  async ready(run){await tourPage('account',run);await tourOpen(()=>checkout('single'),'invoiceForm',tourInput.payment,run,false,'[data-do="checkout:single"]')},
   ok:run=>tourPayment(run,'Pembayaran','paketmu',()=>page==='diagnosis'&&$('diagnosisForm')&&!$('dialog').open)},
  {title:'Ceritakan kebutuhan usahamu',
   text:'Pilih tujuan pemasaran, kendala utama, kanal aktif, industri, dan anggaran. MarkMatch memakainya untuk mencari agensi yang cocok.',
@@ -6218,7 +6323,7 @@ const tourUmkmSteps=[
    tourSay('Hasil diagnosis',`MarkMatch menyarankan ${serviceLabel(recommendation(brief).service)} untuk mengatasi kendala “${brief.obstacle}”. ${found} agensi sesuai dengan kebutuhan dan anggaranmu.`);
    tourMark($('view').querySelector('.panel.result'));
   },
-  async ok(run){await tourPage('matches',run)}},
+  async ok(run){await tourClick('#view [data-do="matches"]',run);await tourPage('matches',run)}},
  {title:'Daftar agensi yang cocok',
   text:'Setiap kartu menampilkan spesialisasi, alasan cocok, dan harga penawaran. Paket Sekali bayar menampilkan hingga tiga agensi, mulai dari harga terendah. Kita buka salah satunya.',
   async ready(run){
@@ -6235,6 +6340,7 @@ const tourUmkmSteps=[
    const agency=tourAgency();
    if(!agency)throw Error('Belum ada agensi yang bisa diajak bekerja sama');
    tourSay('Profil '+agency.name,'Baca profil, portofolio, dan penawaran layanannya. Jika sudah yakin, ajukan kerja sama.');
+   await tourClick(`#view [data-card="${CSS.escape(agency.id)}"] [data-do^="detail:"]`,run);
    details(agency.id);
    if(!await tourUntil(()=>$('dialog').open,run))throw Error('Detail agensi tidak terbuka');
    await tourWait(reducedMotion.matches?0:400,run);
@@ -6246,7 +6352,7 @@ const tourUmkmSteps=[
   async ready(run){
    await tourPage('matches',run);
    const agency=tourAgency();
-   await tourOpen(()=>inviteProject(agency.id),'projectInviteForm',tourInput.invite,run);
+   await tourOpen(()=>inviteProject(agency.id),'projectInviteForm',tourInput.invite,run,false,'#dialog [data-do^="projectInvite:"]');
   },
   async ok(run){
    await tourSubmit('projectInviteForm',run);
@@ -6310,9 +6416,14 @@ function tourCover(formEl,key){
  return preview;
 }
 // Buka formulir ruang kerja di tab yang sesuai
-function tourSpaceForm(tab,spec,values,run){
+async function tourSpaceForm(tab,spec,values,run){
  setWorkspace(tourProject().id);
- return tourPage('partnerships',run,true).then(()=>tourOpen(()=>{changeWorkspaceTab(tab);workspaceItemForm(spec)},'workspaceItemForm',values,run));
+ await tourPage('partnerships',run,true);
+ if(await tourClick(`.project-tabs [data-do="workspaceTab:${tab}"]`,run)){
+  changeWorkspaceTab(tab);
+  await tourWait(250,run);
+ }
+ return tourOpen(()=>{changeWorkspaceTab(tab);workspaceItemForm(spec)},'workspaceItemForm',values,run,false,`#view [data-do="workspaceItem:${spec}"]`);
 }
 async function tourSpaceSave(run,check,failure){
  await tourSubmit('workspaceItemForm',run);
@@ -6326,11 +6437,11 @@ const tourAgencySteps=[
   async ok(){}},
  {title:'Pembayaran',dialog:true,
   text:'Pilih metode pembayaran lalu buat tagihan. Setelah pembayaran dikonfirmasi, langgananmu langsung aktif.',
-  async ready(run){await tourPage('account',run);await tourOpen(()=>checkout('monthly'),'invoiceForm',tourInput.payment,run)},
+  async ready(run){await tourPage('account',run);await tourOpen(()=>checkout('monthly'),'invoiceForm',tourInput.payment,run,false,'[data-do="checkout:monthly"]')},
   ok:run=>tourPayment(run,'Pembayaran','langgananmu',()=>active(me())&&!$('dialog').open)},
  {title:'Verifikasi agensi',dialog:true,
   text:'Isi data badan usaha, penanggung jawab, alamat kantor, dan tautan karya. Kolom ini terisi otomatis. Tekan OK untuk mengirim data.',
-  async ready(run){await tourPage('verification',run,true);await tourOpen(verificationForm,'verificationForm',tourAgencyInput.verification,run)},
+  async ready(run){await tourPage('verification',run,true);await tourOpen(verificationForm,'verificationForm',tourAgencyInput.verification,run,false,'[data-do="verifyData"]')},
   async ok(run){
    await tourSubmit('verificationForm',run);
    if(!await tourUntil(()=>verified(me())&&!$('dialog').open,run))throw Error('Verifikasi belum selesai');
@@ -6338,7 +6449,7 @@ const tourAgencySteps=[
   }},
  {title:'Lengkapi profil agensi',dialog:true,
   text:'Isi nama, deskripsi, lokasi, spesialisasi, industri klien, dan kapasitas penerimaan. Profil inilah yang dilihat UMKM saat mencocokkan.',
-  async ready(run){await tourPage('settings',run,true,'profile');await tourOpen(editProfile,'profileForm',tourAgencyInput.profile,run)},
+  async ready(run){await tourPage('settings',run,true,'profile');await tourOpen(editProfile,'profileForm',tourAgencyInput.profile,run,false,'[data-do="editProfile"]')},
   async ok(run){
    await tourSubmit('profileForm',run);
    if(!await tourUntil(()=>!$('dialog').open&&tourSelf().profile.specialties.length,run))throw Error('Profil belum tersimpan');
@@ -6349,7 +6460,7 @@ const tourAgencySteps=[
   async ready(run){
    await tourPage('studio',run,true);
    const {cover,...work}=tourAgencyInput.work;
-   await tourOpen(()=>editWork(-1),'workForm',{...work,workYear:String(Number(today().slice(0,4))-1),workCover:form=>tourCover(form,cover)},run);
+   await tourOpen(()=>editWork(-1),'workForm',{...work,workYear:String(Number(today().slice(0,4))-1),workCover:form=>tourCover(form,cover)},run,false,'[data-do="editWork:-1"]');
   },
   async ok(run){
    await tourSubmit('workForm',run);
@@ -6358,7 +6469,7 @@ const tourAgencySteps=[
   }},
  {title:'Buat penawaran layanan',dialog:true,
   text:'Tulis penawaran lengkap dengan jenis layanan, harga, durasi, dan hasil kerja. Penawaran inilah yang dicocokkan dengan kebutuhan dan anggaran UMKM.',
-  async ready(run){await tourPage('packages',run,true);await tourOpen(()=>editPack(-1),'packageForm',tourAgencyInput.offer,run)},
+  async ready(run){await tourPage('packages',run,true);await tourOpen(()=>editPack(-1),'packageForm',tourAgencyInput.offer,run,false,'[data-do="editPack:-1"]')},
   async ok(run){
    await tourSubmit('packageForm',run);
    if(!await tourUntil(()=>!$('dialog').open&&tourSelf().profile.packages.length,run))throw Error('Penawaran belum tersimpan');
@@ -6378,6 +6489,7 @@ const tourAgencySteps=[
   text:'Baca tujuan, kendala utama, kanal aktif, dan anggaran UMKM sebelum memutuskan.',
   async ready(run){
    await tourPage('leads',run);
+   await tourClick('#view [data-do="client:tour-client"]',run);
    showClient('tour-client');
    if(!await tourUntil(()=>$('dialog').open&&$('dialog').querySelector('.client-needs'),run))throw Error('Detail UMKM tidak terbuka');
    await tourWait(reducedMotion.matches?0:400,run);
@@ -6392,7 +6504,7 @@ const tourAgencySteps=[
    const project=tourProject();
    setWorkspace(project.id);
    await tourPage('partnerships',run,true);
-   await tourOpen(()=>confirmProject(project.id+'/accept'),'projectDecisionForm',{},run);
+   await tourOpen(()=>confirmProject(project.id+'/accept'),'projectDecisionForm',{},run,false,`#view [data-do="projectDecision:${project.id}/accept"]`);
   },
   async ok(run){
    await tourSubmit('projectDecisionForm',run);
@@ -6530,7 +6642,7 @@ function tourCard(i){
  $('tourNext').textContent=step.last?'Selesai':'OK';
  tourSize();
 }
-function tourBusy(on){$('tourNext').disabled=on;$('tourBack').disabled=on}
+function tourBusy(on){$('tourNext').disabled=on;$('tourBack').disabled=on;if(!on)tourCursorHide()}
 async function tourEnter(i,run){
  const step=tour.steps[i];
  tour.step=i;tourCard(i);
@@ -6573,6 +6685,7 @@ function startTour(kind){
  dbKey=tourKeys.db;sessionKey=tourKeys.session;
  if(!write(dbKey,data)){dbKey=realKeys.db;sessionKey=realKeys.session;return}
  tour.saved={authTab};
+ tourCursorReset();
  tour.on=true;tour.kind=kind;tour.steps=flow.steps||[];tour.busy=false;tour.run=0;tour.snaps=[];
  cachedDB=db=data;
  // Tur fitur tidak punya kartu, jadi tidak perlu ruang di bawah atau atas layar
@@ -6591,6 +6704,7 @@ function startTour(kind){
 function endTour(fromHistory=false){
  if(!tour.on)return;
  tour.on=false;tour.run++;tour.busy=false;
+ tourCursorReset();
  tour.observer?.disconnect();
  document.querySelectorAll('.tour-focus').forEach(x=>x.classList.remove('tour-focus'));
  if($('tour').open)$('tour').close();
