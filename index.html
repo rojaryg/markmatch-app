@@ -835,8 +835,19 @@ dialog[data-swipe-exit] { --dialog-rest: translateY(100%); }
 /* Tur fitur: lapisan transparan di seluruh layar. Klik di mana saja untuk lanjut, hanya label kecil yang terlihat. */
 #jump,#jump[open] { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; max-block-size: none; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: transparent; box-shadow: none; opacity: 1; transform: none; transition: none; animation: none; cursor: pointer; outline: none; }
 #jump::backdrop,#jump[open]::backdrop { background: transparent; opacity: 1; transition: none; }
-/* Label di atas layar, di area header, supaya isi fitur dan tombol di bawahnya tidak tertutup */
-.jump-label { position: absolute; inset: max(8px,env(safe-area-inset-top)) auto auto 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 5px 13px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 12.5px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+/* Label di bawah layar, cukup besar untuk terbaca di rekaman. --jump-space menyisihkan ruangnya agar halaman dan formulir tidak tertutup. */
+html[data-jump] { --jump-space: calc(88px + env(safe-area-inset-bottom)); }
+.jump-label { position: absolute; inset: auto auto max(18px,calc(env(safe-area-inset-bottom) + 10px)) 50%; translate: -50% 0; display: flex; align-items: center; max-width: calc(100vw - 24px); padding: 12px 30px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 22px; font-weight: 650; line-height: 1.25; white-space: nowrap; pointer-events: none; box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 10px 28px rgb(0 0 0 / .28); }
+html[data-jump] .shell { padding-block-end: var(--jump-space); }
+html[data-jump] #dialog { --dialog-height: min(89dvh,850px,calc(100dvh - var(--jump-space) - 20px)); max-height: var(--dialog-height); inset-block-end: var(--jump-space); }
+html[data-jump] input,html[data-jump] select,html[data-jump] textarea,html[data-jump] .form-actions { scroll-margin-block-end: calc(var(--jump-space) + 8px); }
+@media (max-width:720px) {
+  html[data-jump] { --jump-space: calc(76px + env(safe-area-inset-bottom)); }
+  .jump-label { padding: 10px 24px; font-size: 19px; }
+  /* Tombol form yang menempel di bawah naik ke atas label, bukan tertimpa */
+  html[data-jump] #view form>.form-actions { bottom: var(--jump-space); }
+  html[data-jump] input,html[data-jump] select,html[data-jump] textarea { scroll-margin-block-end: calc(var(--jump-space) + 84px); }
+}
 .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tour-count { color: var(--accent); font-size: 13px; font-weight: 750; }
 .tour-x { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--layer-high); }
@@ -6594,7 +6605,13 @@ const jumpStops=[
  {label:'Verifikasi UMKM',
   async show(run){await tourPage('verification',run,true);await tourOpen(verificationForm,'verificationForm',tourInput.verification,run,true)}},
  {label:'Diagnosis kebutuhan',
-  async show(run){await tourPage('diagnosis',run,true);await tourFill($('diagnosisForm'),tourInput.diagnosis,run,true)}},
+  async show(run){
+   await tourPage('diagnosis',run,true);
+   await tourFill($('diagnosisForm'),tourInput.diagnosis,run,true);
+   // Kolom terakhir digulir ke atas label supaya ikut terlihat di layar pendek
+   $('diagnosisForm').elements.wa?.scrollIntoView({block:'nearest',behavior:'instant'});
+   $('diagnosisForm').querySelector('.form-actions')?.scrollIntoView({block:'nearest',behavior:'instant'});
+  }},
  {label:'Rekomendasi',
   async show(run){await tourPage('matches',run,true)}},
  {label:'Kerja sama',
@@ -6717,8 +6734,8 @@ function startTour(kind){
  tourCursorReset();
  tour.on=true;tour.kind=kind;tour.steps=flow.steps||[];tour.busy=false;tour.run=0;tour.snaps=[];
  cachedDB=db=data;
- // Tur fitur tidak punya kartu, jadi tidak perlu ruang di bawah atau atas layar
- if(kind!=='jump')document.documentElement.dataset.tour='';
+ // Tur fitur tidak punya kartu. Ia hanya menyisihkan ruang kecil di bawah untuk labelnya.
+ document.documentElement.dataset[kind==='jump'?'jump':'tour']='';
  history.pushState({tour:true},'');
  enter(db.accounts.find(a=>a.id===flow.user.id),flow.landing);
  if(kind==='jump'){startJump();return}
@@ -6742,6 +6759,7 @@ function endTour(fromHistory=false){
  try{localStorage.removeItem(tourKeys.db);localStorage.removeItem(tourKeys.session)}catch{}
  dbKey=realKeys.db;sessionKey=realKeys.session;
  delete document.documentElement.dataset.tour;
+ delete document.documentElement.dataset.jump;
  document.documentElement.style.removeProperty('--tour-h');
  cachedDB=null;db=loadDB();sessionId=readSession();
  workspaceId=null;authTab=tour.saved?.authTab??'login';
