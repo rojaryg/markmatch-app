@@ -3218,9 +3218,22 @@ function formError(form,msg,control){
 // ---------- Ilustrasi portofolio ----------
 function autoArt(a){
  const hash=[...String(a.id)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7);
- const words=String(a.works?.[0]?.title||a.name).trim().split(/\s+/).filter(Boolean).map(w=>w.slice(0,12));
+ // Judul poster adalah nama klien dari karya unggulan, misalnya "Teh Lestari", bukan potongan judul karya.
+ const work=a.works?.[0],words=String(work?.client||a.name).trim().split(/\s+/).filter(Boolean).map(w=>w.slice(0,12));
  const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
- return {style:hash%3,kicker:String(a.name).slice(0,26),title:[cap(words[0]||'Portofolio'),cap(words[1]||'Agensi')+'.'],tag:serviceLabel(a.specialties[0]||'Agensi')};
+ const lines=posterLines(words,work?.sector||serviceLabel(a.specialties[0]||'Agensi'));
+ return {style:hash%3,kicker:String(a.name).slice(0,26),title:[cap(lines[0]),cap(lines[1])+'.'],tag:serviceLabel(a.specialties[0]||'Agensi')};
+}
+// Bagi nama menjadi dua baris yang panjangnya paling seimbang. Nama satu kata dilengkapi bidang usahanya.
+function posterLines(words,fallback){
+ if(words.length<2)return [words[0]||'Portofolio',fallback];
+ let best=null;
+ for(let k=1;k<words.length;k++){
+  const first=words.slice(0,k).join(' '),second=words.slice(k).join(' ');
+  const longest=Math.max(first.length,second.length);
+  if(!best||longest<best.longest)best={first,second,longest};
+ }
+ return [best.first,best.second];
 }
 function poster(el,a){
  const art=a.art||autoArt(a),i=art.style;
