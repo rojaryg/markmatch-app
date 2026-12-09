@@ -493,16 +493,26 @@ dialog::backdrop { background: var(--scrim); }
 .choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .choice input:focus-visible { outline: none; }
 @media (max-width:840px) {
- .auth { --auth-field-gap: 18px; --auth-control-size: 50px; }
+ .auth { --auth-page-inset: clamp(12px,3.2vh,40px); --auth-field-gap: 18px; --auth-control-size: 50px; }
  .auth-shell { grid-template-columns: minmax(0,1fr); min-block-size: 0; max-width: 520px; padding: clamp(18px,4vw,32px); gap: 20px; border-radius: 28px; }
- .auth-story { grid-area: 1 / 1; }
+ .auth-story { display: contents; }
+ .auth-brand { grid-area: 1 / 1; }
  .auth-card { grid-area: 2 / 1; }
+ .auth-tour { grid-area: 3 / 1; max-width: none; margin-block-start: 0; padding-block-start: 16px; border-top: 1px solid var(--line); text-align: center; }
  .auth-brand { font-size: 22px; }
  .auth-brand .logo { height: 23px; }
  .auth-story h2,.auth-story>p { display: none; }
  .seg { margin-block: 16px 20px; }
  .seg button { min-height: 44px; }
  .auth .form-actions { margin-block-start: 22px; }
+}
+/* Layar lebar yang pendek (laptop): rapatkan jarak supaya halaman masuk muat tanpa perlu scroll */
+@media (min-width:841px) and (max-height:820px) {
+ .auth { --auth-page-inset: clamp(12px,3vh,28px); --auth-field-gap: 16px; --auth-control-size: 48px; }
+ .auth-shell { padding-block: clamp(20px,4vh,40px); }
+ .seg { margin-block: 16px 20px; }
+ .seg button { min-height: 44px; }
+ .auth .form-actions { margin-block-start: 20px; }
 }
 @media (max-width:520px) {
  #signupForm .formgrid { grid-template-columns: minmax(0,1fr); }
@@ -806,10 +816,11 @@ dialog[open] {
 dialog[open][data-dragging] { transform: translateY(var(--sheet-drag,0px)); transition: none; animation: none; }
 dialog[data-swipe-exit] { --dialog-rest: translateY(100%); }
 /* Tutorial: kartu panduan di atas layar. Layar asli tetap tampil di bawahnya. */
-.auth-tour { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-block-start: 20px; padding-block-start: 16px; border-top: 1px solid var(--line); }
+/* Tutorial: teks di atas, semua tombol sebaris di bawahnya. Di layar lebar berada di bawah teks sambutan; di HP di bawah formulir. */
+.auth-tour { display: flex; flex-direction: column; align-items: stretch; gap: 12px; max-width: 440px; margin-block-start: clamp(24px,3vw,40px); }
 .auth-tour p { font-size: 14px; }
-.auth-tour-actions { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.auth-tour .secondary { flex: none; }
+.auth-tour-actions { display: flex; gap: 8px; }
+.auth-tour-actions .secondary { flex: 1; }
 #tour,#tour[open] { opacity: 1; transform: none; transition: none; animation: none; }
 #tour { position: fixed; inset: auto auto max(14px,env(safe-area-inset-bottom)) 50%; translate: -50% 0; margin: 0; width: min(580px,calc(100vw - 24px)); max-height: none; overflow: visible; padding: 14px 18px 16px; border-radius: 24px; }
 #tour::backdrop,#tour[open]::backdrop { background: transparent; opacity: 1; transition: none; }
@@ -840,8 +851,6 @@ html[data-tour] #dialog { --dialog-height: min(89dvh,850px,calc(100dvh - var(--t
   html[data-tour] .shell { padding-block-start: var(--tour-h,170px); }
   .tour-focus { scroll-margin-block-start: calc(var(--tour-h,170px) + 12px); }
   #tourTitle { font-size: 18px; }
-  .auth-tour { flex-direction: column; align-items: stretch; text-align: center; }
-  .auth-tour-actions .secondary { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .tour-focus { animation: none; } .tour-bar span { transition: none; } }
 .form-pending { display: flex; gap: 8px; align-items: center; margin-top: 9px; font-size: 13px; }
@@ -4885,12 +4894,12 @@ function authHTML(){
  return `<div class="auth-shell">
   <section class="auth-card" aria-labelledby="authTitle">
    <h1 id="authTitle">${authHeading()}</h1>${tabs}<div id="authBody">${authBody()}</div>
-   <div class="auth-tour"><p>Baru pertama kali? Lihat cara kerja MarkMatch dari awal.</p><div class="auth-tour-actions">${btn('Tutorial UMKM','tour:umkm')}${btn('Tutorial agensi','tour:agency')}${btn('Tur fitur','tour:jump')}</div></div>
   </section>
   <aside class="auth-story">
    <div class="auth-brand">${LOGO}</div>
    <h2>Cocokkan kebutuhan, bukan coba-coba.</h2>
    <p>Temukan layanan pemasaran dan agensi terverifikasi yang sesuai dengan kebutuhan usahamu.</p>
+   <div class="auth-tour"><p>Baru pertama kali? Lihat cara kerja MarkMatch dari awal.</p><div class="auth-tour-actions">${btn('Tutorial UMKM','tour:umkm')}${btn('Tutorial agensi','tour:agency')}${btn('Tur fitur','tour:jump')}</div></div>
   </aside>
  </div>`;
 }
